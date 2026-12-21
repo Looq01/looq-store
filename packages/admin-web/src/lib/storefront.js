@@ -8,6 +8,7 @@ export function mergeConfig(cfg) {
     ...d,
     ...c,
     hero: { ...d.hero, ...(c.hero || {}) },
+    layout: { ...d.layout, ...(c.layout || {}), density: DENSITIES.some((o) => o.value === c.layout?.density) ? c.layout.density : d.layout.density },
     footer: {
       ...d.footer,
       ...(c.footer || {}),
@@ -18,6 +19,12 @@ export function mergeConfig(cfg) {
     social: { ...d.social, ...(c.social || {}) },
   };
 }
+
+export const DENSITIES = [
+  { value: "compact", label: "Compact" },
+  { value: "comfortable", label: "Comfortable" },
+  { value: "spacious", label: "Spacious" },
+];
 
 export const SWATCHES = ["#d6001c", "#111111", "#2563eb", "#15803d", "#c2410c", "#7c3aed", "#be185d"];
 

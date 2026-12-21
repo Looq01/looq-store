@@ -8,6 +8,7 @@ import { api } from "../lib/api";
 import { isEmail, isInternal, safeHref, socialHref } from "../lib/format";
 import Container from "./Container";
 import Logo from "./Logo";
+import ClampText from "./ClampText";
 
 const SOCIALS = [
   { key: "instagram", label: "Instagram", Icon: InstagramLogo },
@@ -156,8 +157,8 @@ export default function Footer() {
           <address className="mt-10 grid gap-4 rounded-card border border-border bg-surface p-5 not-italic sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
             {contact.email && <ContactItem Icon={EnvelopeSimple} label="Email" href={`mailto:${contact.email}`}>{contact.email}</ContactItem>}
             {contact.phone && <ContactItem Icon={Phone} label="Phone" href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>{contact.phone}</ContactItem>}
-            {contact.address && <ContactItem Icon={MapPin} label="Address">{contact.address}</ContactItem>}
-            {contact.hours && <ContactItem Icon={Clock} label="Hours">{contact.hours}</ContactItem>}
+            {contact.address && <ContactItem Icon={MapPin} label="Address" clamp>{contact.address}</ContactItem>}
+            {contact.hours && <ContactItem Icon={Clock} label="Hours" clamp>{contact.hours}</ContactItem>}
           </address>
         )}
 
@@ -192,14 +193,14 @@ export default function Footer() {
   );
 }
 
-function ContactItem({ Icon, label, href, children }) {
-  const body = href ? <a href={href} className="break-words underline-offset-2 hover:underline">{children}</a> : <span className="break-words">{children}</span>;
+function ContactItem({ Icon, label, href, clamp = false, children }) {
+  const body = href ? <a href={href} className="break-words underline-offset-2 hover:underline">{children}</a> : clamp ? <ClampText lines={3}>{children}</ClampText> : <span className="break-words">{children}</span>;
   return (
     <div className="flex items-start gap-3">
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-tile bg-tile text-ink" aria-hidden="true"><Icon size={18} /></span>
       <div className="min-w-0">
         <p className="text-caption text-ink-muted">{label}</p>
-        <p className="text-body text-ink">{body}</p>
+        <div className="text-body text-ink">{body}</div>
       </div>
     </div>
   );

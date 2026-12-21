@@ -1,110 +1,120 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CaretRight, ShoppingBag, Lightning } from "@phosphor-icons/react";
-import { Button, EmptyState, toast } from "@looq-store/core/ui";
+import { CaretRight, Heart, ShoppingBag, Storefront, Truck } from "@phosphor-icons/react";
+import { Button, EmptyState, Input } from "@looq-store/core/ui";
 import { percentOff } from "@looq-store/core";
 import { api } from "../lib/api";
 import { useSWR } from "../lib/swr";
 import { available } from "../lib/format";
+import { findVariant, initialSelection } from "../lib/options";
 import { useStore } from "../store/StoreProvider";
+import { useWishlist } from "../store/WishlistProvider";
 import usePageTitle, { setMetaDescription } from "../hooks/usePageTitle";
 import Container from "../components/Container";
-import Gallery from "../components/Gallery";
-import PriceTag from "../components/PriceTag";
-import QtyStepper from "../components/QtyStepper";
+import ProductImages from "../components/ProductImages";
+import ProductOptions from "../components/ProductOptions";
+import MobileProductBar from "../components/MobileProductBar";
 import Accordion from "../components/Accordion";
+import ClampText from "../components/ClampText";
 import ProductRail from "../components/ProductRail";
 import SectionHeading from "../components/SectionHeading";
 import CheckoutBanner from "../components/CheckoutBanner";
 import ErrorState from "../components/ErrorState";
 import { ProductPageSkeleton } from "../components/Skeletons";
 
-const hasOptions = (p) => p.options?.length > 0 && p.variants.some((v) => Object.keys(v.options || {}).length > 0);
-
-function initialSelection(p) {
-  const v = p.variants.find(available) || p.variants[0];
-  if (!v) return {};
-  return hasOptions(p) ? { ...v.options } : { __variant: v.id };
-}
-
-function findVariant(p, sel) {
-  if (!hasOptions(p)) return p.variants.find((v) => v.id === sel.__variant) || p.variants[0];
-  return p.variants.find((v) => p.options.every((o) => v.options[o.name] === sel[o.name]));
-}
-
-function Options({ product, sel, setSel }) {
-  if (!hasOptions(product)) {
-    if (product.variants.length <= 1) return null;
-    return (
-      <fieldset className="min-w-0">
-        <legend className="mb-2 text-label font-semibold text-ink">Option</legend>
-        <div className="flex flex-wrap gap-2">
-          {product.variants.map((v) => <OptionChip key={v.id} label={v.label} selected={sel.__variant === v.id} disabled={!available(v)} onClick={() => setSel({ __variant: v.id })} />)}
-        </div>
-      </fieldset>
-    );
-  }
-  const ok = (name, value) =>
-    product.variants.some((v) => available(v) && v.options[name] === value && product.options.every((o) => o.name === name || v.options[o.name] === sel[o.name]));
-  return (
-    <div className="space-y-5">
-      {product.options.map((o) => (
-        <fieldset key={o.name} className="min-w-0">
-          <legend className="mb-2 text-label text-ink"><span className="font-semibold">{o.name}:</span> <span className="text-ink-muted">{sel[o.name]}</span></legend>
-          <div className="flex flex-wrap gap-2">
-            {o.values.map((val) => <OptionChip key={val} label={val} selected={sel[o.name] === val} disabled={!ok(o.name, val)} onClick={() => setSel({ ...sel, [o.name]: val })} />)}
-          </div>
-        </fieldset>
-      ))}
-    </div>
-  );
-}
-
-function OptionChip({ label, selected, disabled, onClick }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      aria-disabled={disabled || undefined}
-      disabled={disabled}
-      onClick={onClick}
-      className={`relative inline-flex h-11 min-w-[3rem] items-center justify-center overflow-hidden rounded-tile border px-4 text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2
-        ${selected ? "border-ink bg-ink text-bg" : "border-border bg-surface text-ink hover:border-ink"}
-        ${disabled ? "cursor-not-allowed border-dashed text-ink-muted opacity-50 hover:border-border" : ""}`}
-    >
-      {label}
-      {disabled && <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top_right,transparent_calc(50%-0.5px),currentColor_calc(50%-0.5px),currentColor_calc(50%+0.5px),transparent_calc(50%+0.5px))] opacity-40" />}
-      {disabled && <span className="sr-only"> (unavailable)</span>}
-    </button>
-  );
-}
+const HeartOutline = (p) => <Heart {...p} weight="regular" />;
+const HeartFilled = (p) => <Heart {...p} weight="fill" />;
 
 export default function ProductDetail() {
   const { handle } = useParams();
   const navigate = useNavigate();
   const { data: product, error, loading, refetch } = useSWR(`product:${handle}`, () => api.product(handle), { ttl: 20000 });
-  if (loading) return <ProductPageSkeleton />;
-  if (error && !product) {
-    if (error.status === 404) {
-      return (
-        <Container className="py-10">
-          <EmptyState title="Product not found" description="It may have been removed or is no longer available." actionLabel="Browse the shop" onAction={() => navigate("/shop")} />
-        </Container>
-      );
-    }
-    return <Container className="py-10"><ErrorState error={error} onRetry={refetch} /></Container>;
-  }
-  if (!product) return null;
-  return <Detail key={product.id} product={product} />;
+  let body;
+  if (loading) body = <ProductPageSkeleton />;
+  else if (error && !product) {
+    body = error.status === 404 ? (
+      <Container className="py-10">
+        <EmptyState title="Product not found" description="It may have been removed or is no longer available." actionLabel="Browse the shop" onAction={() => navigate("/shop")} />
+      </Container>
+    ) : (
+      <Container className="py-10"><ErrorState error={error} onRetry={refetch} /></Container>
+    );
+  } else if (!product) body = null;
+  else body = <Detail key={product.id} product={product} />;
+  return (
+    <>
+      <MobileProductBar />
+      {body}
+    </>
+  );
+}
+
+/** Keeps a tall column in view: sticks below the header, or (when taller than the screen) scrolls until its bottom is visible and then sticks. */
+function StickyColumn({ children, offset = 96, className = "" }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const apply = () => { el.style.top = `${Math.min(offset, window.innerHeight - el.offsetHeight - 24)}px`; };
+    apply();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(apply) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", apply);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", apply); };
+  }, [offset]);
+  return <div ref={ref} className={`lg:sticky lg:self-start ${className}`}>{children}</div>;
+}
+
+const dayFmt = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short" });
+const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return dayFmt.format(d); };
+
+/** Client-side estimate only: no serviceability lookup exists, so this says so. */
+function DeliveryCheck({ cod }) {
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState("");
+  const [result, setResult] = useState(null);
+  const submit = (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(pin)) { setError("Enter a valid 6-digit PIN code"); setResult(null); return; }
+    setError("");
+    setResult({ pin, from: addDays(3), to: addDays(5) });
+  };
+  return (
+    <section aria-label="Delivery options" className="rounded-card border border-border p-4">
+      <h2 className="flex items-center gap-2 text-label font-semibold uppercase tracking-[0.06em] text-ink"><Truck size={18} aria-hidden="true" /> Delivery options</h2>
+      <form onSubmit={submit} noValidate className="mt-3 flex items-start gap-2">
+        <Input
+          aria-label="PIN code"
+          inputMode="numeric"
+          autoComplete="postal-code"
+          maxLength={6}
+          placeholder="Enter PIN code"
+          value={pin}
+          onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); if (error) setError(""); }}
+          error={error}
+        />
+        <Button type="submit" variant="secondary" size="lg" className="shrink-0">Check</Button>
+      </form>
+      <div role="status" aria-live="polite">
+        {result && (
+          <ul className="mt-3 space-y-1.5 text-body text-ink">
+            <li><span className="font-semibold">Delivery by {result.from} – {result.to}</span> <span className="text-ink-muted">to {result.pin}</span></li>
+            {cod && <li>Cash on delivery available</li>}
+            <li className="text-caption text-ink-muted">This is an estimate. The final date is confirmed at checkout.</li>
+          </ul>
+        )}
+      </div>
+    </section>
+  );
 }
 
 function Detail({ product }) {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
-  const { source, addItem, cart, money } = useStore();
+  const { source, addItem, cart, money, config } = useStore();
+  const { has, toggle } = useWishlist();
   const [sel, setSel] = useState(() => initialSelection(product));
-  const [qty, setQty] = useState(1);
   const [ok, setOk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [barVisible, setBarVisible] = useState(false);
@@ -117,7 +127,6 @@ function Detail({ product }) {
 
   // keep the selection valid after a live update replaces `product`
   const variant = useMemo(() => findVariant(product, sel), [product, sel]);
-  useEffect(() => { setQty(1); }, [variant?.id]);
 
   useEffect(() => {
     const el = ctaRef.current;
@@ -130,33 +139,54 @@ function Detail({ product }) {
   const inCart = cart.lines.find((l) => l.variantId === variant?.id)?.qty || 0;
   const stock = variant ? variant.stock : 0;
   const soldOut = !variant || !available(variant);
-  const maxQty = variant && stock !== null && stock !== undefined ? Math.max(0, stock - inCart) : 99;
   const lowStock = variant && stock !== null && stock !== undefined && stock > 0 && stock <= 5;
   const off = variant ? percentOff(variant.price, variant.compareAtPrice) : 0;
   const currency = product.currency;
-  const crumbs = [{ to: "/shop", label: "Shop" }, product.category && { to: `/c/${encodeURIComponent(product.category)}`, label: product.category }].filter(Boolean);
+  const wished = has(product.id);
   const attrs = Object.entries(product.attributes || {}).filter(([, v]) => v);
+  const cod = (source.paymentMethods || []).includes("cod");
+  const crumbs = [
+    product.category && { to: `/c/${encodeURIComponent(product.category)}`, label: product.category },
+    product.brand && { to: `/shop?brand=${encodeURIComponent(product.brand)}`, label: product.brand },
+  ].filter(Boolean);
+  const specs = [
+    ["Brand", product.brand], ["Type", product.productType], ["Gender", product.gender], ...attrs, ["SKU", variant?.sku],
+  ].filter(([, v]) => v);
 
-  const add = async (e, { buyNow = false } = {}) => {
-    if (!variant || soldOut || busy) return false;
-    if (maxQty < qty) { toast.error(maxQty === 0 ? "You already have the maximum available in your cart." : `Only ${maxQty} more available.`); return false; }
+  const inBag = inCart > 0;
+  const addLabel = soldOut ? "Sold out" : inBag ? "Go to bag" : "Add to bag";
+  const add = async (e) => {
+    if (inBag) { navigate("/cart"); return; }
+    if (!variant || soldOut || busy) return;
     const r = e?.currentTarget?.getBoundingClientRect?.();
     setBusy(true);
-    const done = await addItem(product, variant, qty, { silent: buyNow, from: !buyNow && r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null });
+    const done = await addItem(product, variant, 1, { from: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null });
     setBusy(false);
-    if (done) {
-      if (buyNow) navigate("/checkout");
-      else setOk(true);
+    if (done) setOk(true);
+  };
+  const buyNow = async () => {
+    if (!variant || soldOut || busy) return;
+    if (!inBag) {
+      setBusy(true);
+      const done = await addItem(product, variant, 1, { silent: true });
+      setBusy(false);
+      if (!done) return;
     }
-    return done;
+    navigate("/checkout");
   };
 
-  const ctaDisabledReason = soldOut ? "This variant is sold out" : undefined;
+  const ctaReason = soldOut ? "This option is sold out" : undefined;
+  const checkoutBlocked = !source.checkoutEnabled;
 
   return (
     <>
-      <Container className="pb-6 pt-4 sm:pt-6 lg:pb-10">
-        <nav aria-label="Breadcrumb" className="mb-4 hidden text-caption text-ink-muted sm:block">
+      {/* phones: full-bleed swipeable gallery above the content */}
+      <div className="lg:hidden">
+        <ProductImages part="mobile" images={product.images} title={product.title} focusImage={variant?.image} />
+      </div>
+
+      <Container className="pb-6 pt-4 lg:pb-10 lg:pt-5">
+        <nav aria-label="Breadcrumb" className="mb-5 hidden text-caption text-ink-muted lg:block">
           <ol className="flex flex-wrap items-center gap-1">
             <li><Link to="/" className="hover:text-ink">Home</Link></li>
             {crumbs.map((c) => (
@@ -166,70 +196,101 @@ function Detail({ product }) {
           </ol>
         </nav>
 
-        <div className="grid gap-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <Gallery images={product.images} title={product.title} focusImage={variant?.image} />
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-10 xl:gap-14">
+          <div className="hidden lg:block">
+            <ProductImages part="desktop" images={product.images} title={product.title} />
           </div>
 
-          <div className="min-w-0">
-            {product.brand && <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-muted">{product.brand}</p>}
-            <h1 className="mt-1 text-[26px] font-extrabold leading-8 tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-10">{product.title}</h1>
-            <div className="mt-3">
-              {variant ? <PriceTag price={variant.price} compareAt={variant.compareAtPrice} currency={currency} size="lg" /> : <p className="text-body text-ink-muted">Unavailable</p>}
-              <p className="mt-1 text-caption text-ink-muted">{off > 0 && variant ? `You save ${money(variant.compareAtPrice - variant.price, currency)}. ` : ""}Inclusive of all taxes</p>
+          <StickyColumn className="min-w-0">
+            {product.brand && (
+              <Link to={`/shop?brand=${encodeURIComponent(product.brand)}`} className="inline-block rounded-[4px] text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+                {product.brand}
+              </Link>
+            )}
+            <h1 className="mt-1 text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8 lg:text-[28px] lg:leading-9">{product.title}</h1>
+
+            <div className="mt-3 border-b border-border pb-4">
+              {variant ? (
+                <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                  <span className="text-[24px] font-bold leading-8 text-ink">{money(variant.price, currency)}</span>
+                  {off > 0 && <span className="text-[16px] text-ink-muted line-through">MRP {money(variant.compareAtPrice, currency)}</span>}
+                  {off > 0 && <span className="text-[16px] font-semibold text-accent">({off}% OFF)</span>}
+                </p>
+              ) : <p className="text-body text-ink-muted">Unavailable</p>}
+              <p className="mt-1 text-caption font-medium text-success">inclusive of all taxes</p>
             </div>
 
-            <div className="mt-6 space-y-6">
-              <Options product={product} sel={sel} setSel={setSel} />
+            <div className="mt-5 space-y-5">
+              <ProductOptions product={product} sel={sel} onSelect={setSel} />
 
               <div aria-live="polite" className="min-h-5">
                 {soldOut ? <p className="text-label font-semibold text-danger">Out of stock</p>
                   : lowStock ? <p className="text-label font-semibold text-warning">Only {stock} left</p>
-                  : variant ? <p className="text-label font-medium text-success">In stock</p> : null}
+                  : null}
               </div>
 
               <div ref={ctaRef} className="space-y-3">
-                <div className="flex items-center gap-4">
-                  <QtyStepper value={qty} onChange={setQty} min={1} max={Math.max(1, maxQty)} disabled={soldOut || maxQty === 0} />
-                  {inCart > 0 && <p className="text-caption text-ink-muted">{inCart} in your cart</p>}
+                <div className="grid grid-cols-2 gap-3">
+                  <Button size="lg" fullWidth icon={ShoppingBag} loading={busy} success={ok} onSuccessDone={() => setOk(false)} disabled={soldOut} disabledReason={ctaReason} onClick={add} className="uppercase tracking-[0.04em]">
+                    {addLabel}
+                  </Button>
+                  <Button size="lg" fullWidth variant="secondary" icon={wished ? HeartFilled : HeartOutline} aria-pressed={wished} onClick={() => toggle(product.id)} className="uppercase tracking-[0.04em]">
+                    Wishlist
+                  </Button>
                 </div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <Button size="lg" fullWidth icon={ShoppingBag} loading={busy} success={ok} onSuccessDone={() => setOk(false)} disabled={soldOut || maxQty === 0} disabledReason={ctaDisabledReason} onClick={add}>
-                    {soldOut ? "Sold out" : "Add to cart"}
-                  </Button>
-                  <Button size="lg" fullWidth variant="accent" icon={Lightning} disabled={soldOut || maxQty === 0 || !source.checkoutEnabled} disabledReason={ctaDisabledReason || (!source.checkoutEnabled ? source.checkoutDisabledReason : undefined)} onClick={(e) => add(e, { buyNow: true })}>
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={buyNow}
+                    disabled={soldOut || busy || checkoutBlocked}
+                    title={checkoutBlocked ? source.checkoutDisabledReason : ctaReason}
+                    className="rounded-[4px] text-label font-semibold text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 disabled:no-underline"
+                  >
                     Buy now
-                  </Button>
+                  </button>
                 </div>
                 <CheckoutBanner compact />
               </div>
+
+              <DeliveryCheck cod={cod} />
+
+              <p className="flex items-center gap-2 text-label text-ink-muted"><Storefront size={18} aria-hidden="true" /> Sold by <span className="font-semibold text-ink">{config.storeName}</span></p>
             </div>
 
-            <div className="mt-8 border-t border-border">
-              {product.description && <Accordion title="Description" defaultOpen><p className="whitespace-pre-line">{product.description}</p></Accordion>}
-              {(product.material || product.care || product.brand || attrs.length > 0 || variant?.sku) && (
-                <Accordion title="Details">
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-                    {product.brand && <><dt className="font-medium text-ink">Brand</dt><dd>{product.brand}</dd></>}
-                    {product.material && <><dt className="font-medium text-ink">Material</dt><dd>{product.material}</dd></>}
-                    {product.care && <><dt className="font-medium text-ink">Care</dt><dd>{product.care}</dd></>}
-                    {attrs.map(([k, v]) => <Fragment key={k}><dt className="font-medium text-ink">{k}</dt><dd>{v}</dd></Fragment>)}
-                    {variant?.sku && <><dt className="font-medium text-ink">SKU</dt><dd>{variant.sku}</dd></>}
+            <div className="mt-6 border-t border-border">
+              {product.description && (
+                <Accordion title="Product details" defaultOpen>
+                  <ClampText lines={4} className="whitespace-pre-line">{product.description}</ClampText>
+                </Accordion>
+              )}
+              {(product.material || product.care) && (
+                <Accordion title="Material &amp; care">
+                  <div className="space-y-3">
+                    {product.material && <div><p className="font-medium text-ink">Material</p><ClampText lines={3} className="whitespace-pre-line">{product.material}</ClampText></div>}
+                    {product.care && <div><p className="font-medium text-ink">Care</p><ClampText lines={3} className="whitespace-pre-line">{product.care}</ClampText></div>}
+                  </div>
+                </Accordion>
+              )}
+              {specs.length > 0 && (
+                <Accordion title="Specifications">
+                  <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-6 gap-y-2">
+                    {specs.map(([k, v]) => <Fragment key={k}><dt className="font-medium text-ink">{k}</dt><dd className="break-words">{v}</dd></Fragment>)}
                   </dl>
                 </Accordion>
               )}
-              <Accordion title="Shipping &amp; returns">
-                <p>
+              <Accordion title="Returns &amp; exchange">
+                <p>Unused items can be returned or exchanged within 7 days of delivery. See our <Link to="/p/returns" className="font-medium text-ink underline underline-offset-2">returns policy</Link> for the details.</p>
+                <p className="mt-2">
                   {source.freeShippingOver > 0 ? `Free shipping on orders over ${money(source.freeShippingOver)}; otherwise a flat ${money(source.shippingFlat)}.` : `Flat shipping of ${money(source.shippingFlat)}.`} Express delivery is available at checkout.
                 </p>
-                <p className="mt-2">Not the right fit? See our <Link to="/p/returns" className="font-medium text-ink underline underline-offset-2">returns policy</Link>.</p>
               </Accordion>
             </div>
-          </div>
+          </StickyColumn>
         </div>
       </Container>
 
-      <Related product={product} />
+      {product.brand && <MoreFromBrand product={product} />}
+      <Similar product={product} />
 
       {barVisible && <div className="h-20 lg:hidden" aria-hidden="true" />}
       <AnimatePresence>
@@ -246,8 +307,8 @@ function Detail({ product }) {
                 <p className="truncate text-caption text-ink-muted">{product.title}</p>
                 {variant && <p className="text-body font-semibold text-ink">{money(variant.price, currency)}</p>}
               </div>
-              <Button icon={ShoppingBag} loading={busy} success={ok} onSuccessDone={() => setOk(false)} disabled={soldOut || maxQty === 0} onClick={add} className="shrink-0 px-6">
-                {soldOut ? "Sold out" : "Add to cart"}
+              <Button icon={ShoppingBag} loading={busy} success={ok} onSuccessDone={() => setOk(false)} disabled={soldOut} onClick={add} className="shrink-0 px-6">
+                {addLabel}
               </Button>
             </div>
           </motion.div>
@@ -257,15 +318,29 @@ function Detail({ product }) {
   );
 }
 
-function Related({ product }) {
-  const { data, loading } = useSWR(`products:related:${product.category}`, () => api.products({ category: product.category || undefined, limit: 9 }), { ttl: 60000 });
-  const items = (data?.items || []).filter((p) => p.id !== product.id).slice(0, 8);
+function MoreFromBrand({ product }) {
+  const { data, loading } = useSWR(`products:brand:${product.brand}`, () => api.products({ brand: product.brand, limit: 13 }), { ttl: 60000 });
+  const items = (data?.items || []).filter((p) => p.id !== product.id).slice(0, 12);
   if (!loading && items.length === 0) return null;
   return (
-    <section aria-label="You may also like" className="pt-6 sm:pt-10">
+    <section aria-label={`More from ${product.brand}`} className="pt-8 sm:pt-12">
       <Container>
-        <SectionHeading title="You may also like" to={product.category ? `/c/${encodeURIComponent(product.category)}` : "/shop"} />
-        <ProductRail products={items} loading={loading} />
+        <SectionHeading title={`More from ${product.brand}`} to={`/shop?brand=${encodeURIComponent(product.brand)}`} />
+        <ProductRail products={items} loading={loading} label={`More from ${product.brand}`} />
+      </Container>
+    </section>
+  );
+}
+
+function Similar({ product }) {
+  const { data, loading } = useSWR(`products:related:${product.category}`, () => api.products({ category: product.category || undefined, limit: 13 }), { ttl: 60000 });
+  const items = (data?.items || []).filter((p) => p.id !== product.id).slice(0, 12);
+  if (!loading && items.length === 0) return null;
+  return (
+    <section aria-label="Similar products" className="pt-8 sm:pt-12">
+      <Container>
+        <SectionHeading title="Similar products" to={product.category ? `/c/${encodeURIComponent(product.category)}` : "/shop"} />
+        <ProductRail products={items} loading={loading} label="Similar products" />
       </Container>
     </section>
   );

@@ -8,9 +8,8 @@ import usePageTitle from "../hooks/usePageTitle";
 import useMediaQuery from "../hooks/useMediaQuery";
 import { useStore } from "../store/StoreProvider";
 import Container from "../components/Container";
-import ProductCard from "../components/ProductCard";
+import ProductGrid from "../components/ProductGrid";
 import ErrorState from "../components/ErrorState";
-import { ProductGridSkeleton } from "../components/Skeletons";
 
 const SORTS = [
   { value: "newest", label: "Sort: Newest" },
@@ -61,19 +60,20 @@ export default function Listing() {
   const isSearch = pathname === "/search";
   const q = isSearch ? sp.get("q") || "" : "";
   const category = routeCat ? decodeURIComponent(routeCat) : sp.get("category") || "";
+  const brand = sp.get("brand") || "";
   const gender = sp.get("gender") || "";
   const minPrice = sp.get("minPrice") || "";
   const maxPrice = sp.get("maxPrice") || "";
   const sort = sp.get("sort") || (isSearch ? "featured" : "newest");
 
   const params = useMemo(
-    () => ({ q: q || undefined, category: category || undefined, gender: gender || undefined, minPrice: minPrice || undefined, maxPrice: maxPrice || undefined, sort }),
-    [q, category, gender, minPrice, maxPrice, sort]
+    () => ({ q: q || undefined, category: category || undefined, brand: brand || undefined, gender: gender || undefined, minPrice: minPrice || undefined, maxPrice: maxPrice || undefined, sort }),
+    [q, category, brand, gender, minPrice, maxPrice, sort]
   );
   const { items, total, categories, loading, loadingMore, error, hasMore, loadMore, reload } = useProductList(params);
 
-  const title = isSearch ? (q ? `Results for “${q}”` : "Search") : category || "All products";
-  usePageTitle(isSearch ? (q ? `Search: ${q}` : "Search") : category || "Shop");
+  const title = isSearch ? (q ? `Results for “${q}”` : "Search") : category || brand || "All products";
+  usePageTitle(isSearch ? (q ? `Search: ${q}` : "Search") : category || brand || "Shop");
 
   const update = (patch) => {
     const n = new URLSearchParams(sp);
@@ -93,8 +93,9 @@ export default function Listing() {
     else navigate("/shop", { replace: true });
   };
 
-  const activeCount = [gender, minPrice, maxPrice].filter(Boolean).length;
+  const activeCount = [brand, gender, minPrice, maxPrice].filter(Boolean).length;
   const chips = [
+    brand && { k: "brand", label: `Brand: ${brand}`, clear: () => update({ brand: "" }) },
     gender && { k: "gender", label: gender, clear: () => update({ gender: "" }) },
     (minPrice || maxPrice) && { k: "price", label: `${minPrice ? source.currency + " " + minPrice : "Any"} – ${maxPrice ? maxPrice : "Any"}`, clear: () => update({ minPrice: "", maxPrice: "" }) },
   ].filter(Boolean);
@@ -102,21 +103,18 @@ export default function Listing() {
   const openSheet = () => { setDraft({ gender, minPrice, maxPrice }); setSheet(true); };
   const filtersValue = { gender, minPrice, maxPrice };
 
-  const grid = (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
-      {items.map((p, i) => <ProductCard key={p.id} product={p} index={i} priority={i < 4} />)}
-    </div>
-  );
+  const side = desktop;
+  const grid = <ProductGrid products={items} side={side} />;
 
   return (
-    <Container className="py-6 sm:py-10">
+    <Container className="py-6 sm:py-8 lg:py-10">
       <header className="mb-5">
         <h1 className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] text-ink sm:text-[36px] sm:leading-[44px]">{title}</h1>
         <p className="mt-1 text-body text-ink-muted" aria-live="polite">{loading ? "Loading…" : `${total} ${total === 1 ? "product" : "products"}`}</p>
       </header>
 
       {categories.length > 0 && (
-        <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0" role="group" aria-label="Categories">
+        <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:-mx-6 md:px-6 lg:mx-0 lg:px-0" role="group" aria-label="Categories">
           <Chip label="All" selected={!category} onClick={() => setCategory("")} />
           {categories.map((c) => <Chip key={c.name} label={c.name} count={c.count} selected={category === c.name} onClick={() => setCategory(category === c.name ? "" : c.name)} />)}
         </div>
@@ -137,15 +135,15 @@ export default function Listing() {
         </div>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-10">
+      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-10 xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-12">
         {desktop && (
-          <aside aria-label="Filters" className="sticky top-24 self-start">
+          <aside aria-label="Filters" className="sticky top-24 self-start rounded-card border border-border p-5">
             <Filters value={filtersValue} onChange={update} currency={source.currency} />
           </aside>
         )}
         <div className="min-w-0">
           {loading ? (
-            <ProductGridSkeleton count={8} className="xl:grid-cols-4" />
+            <ProductGrid loading skeletons={desktop ? 8 : 6} side={side} />
           ) : error && items.length === 0 ? (
             <ErrorState error={error} onRetry={reload} />
           ) : items.length === 0 ? (
@@ -167,7 +165,7 @@ export default function Listing() {
       <BottomSheet open={sheet} onClose={() => setSheet(false)} title="Filters">
         <Filters value={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} currency={source.currency} />
         <div className="sticky bottom-0 mt-6 grid grid-cols-2 gap-2 bg-surface pt-3">
-          <Button variant="secondary" size="lg" onClick={() => { update({ gender: "", minPrice: "", maxPrice: "" }); setSheet(false); }}>Reset</Button>
+          <Button variant="secondary" size="lg" onClick={() => { update({ brand: "", gender: "", minPrice: "", maxPrice: "" }); setSheet(false); }}>Reset</Button>
           <Button size="lg" onClick={() => { update(draft); setSheet(false); }}>Show results</Button>
         </div>
       </BottomSheet>

@@ -140,7 +140,7 @@ export default function Checkout() {
   });
 
   if (cartLoaded && cart.lines.length === 0 && !placing && !placed) {
-    return <Container className="py-16"><EmptyState icon={ShoppingBag} title="Your cart is empty" description="Add something to your cart to check out." actionLabel="Continue shopping" onAction={() => navigate("/shop")} /></Container>;
+    return <Container size="narrow" className="py-16"><EmptyState icon={ShoppingBag} title="Your cart is empty" description="Add something to your cart to check out." actionLabel="Continue shopping" onAction={() => navigate("/shop")} /></Container>;
   }
 
   const next = (from, ok) => {
@@ -194,7 +194,7 @@ export default function Checkout() {
   const orderBlocked = !source.checkoutEnabled;
 
   return (
-    <Container className="py-6 sm:py-10">
+    <Container size="narrow" className="py-6 sm:py-10">
       <h1 className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] sm:text-[36px]">Checkout</h1>
       <CheckoutBanner className="mt-4" />
 

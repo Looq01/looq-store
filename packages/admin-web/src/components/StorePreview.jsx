@@ -1,5 +1,7 @@
 import { isHex } from "../lib/util";
 
+const GAPS = { compact: "gap-x-1 gap-y-1.5", comfortable: "gap-x-1.5 gap-y-3", spacious: "gap-x-2.5 gap-y-5" };
+
 /** Tiny, non-interactive rendition of the storefront header / hero / footer driven by the draft config. */
 export default function StorePreview({ cfg }) {
   const accent = isHex(cfg.accent) ? cfg.accent : "#d6001c";
@@ -33,8 +35,8 @@ export default function StorePreview({ cfg }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-1.5 p-3">
-        {[0, 1, 2].map((i) => (
+      <div className={`grid grid-cols-3 p-3 ${GAPS[cfg.layout?.density] || GAPS.comfortable}`}>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
           <div key={i}>
             <div className="aspect-[4/5] rounded-tile bg-tile" />
             <div className="mt-1 h-1.5 w-3/4 rounded-pill bg-border" />

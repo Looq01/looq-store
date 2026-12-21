@@ -1,29 +1,42 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
-import { IconButton, ProductSkeleton } from "@looq-store/core/ui";
+import { IconButton } from "@looq-store/core/ui";
+import useDensity from "../hooks/useDensity";
 import ProductCard from "./ProductCard";
+import { CardSkeleton } from "./Skeletons";
 
-/** Horizontally snapping product rail with desktop arrows. */
-export default function ProductRail({ products, loading = false, count = 4 }) {
+/** Horizontally scrolling product rail (same card width as the grid) with desktop arrows. Card "Add" chips show on touch devices. */
+export default function ProductRail({ products, loading = false, count = 6, label = "Products" }) {
+  const density = useDensity();
   const ref = useRef(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
   const scroll = (dir) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.85, behavior: "smooth" });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const update = () => setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    return () => { el.removeEventListener("scroll", update); ro?.disconnect(); };
+  }, [products, loading]);
+
+  const scrollable = !loading && !(edge.start && edge.end);
   return (
     <div className="relative">
-      <div ref={ref} className="no-scrollbar snap-rail -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:gap-5 sm:px-6 lg:mx-0 lg:px-0">
+      <div ref={ref} data-density={density} role="list" aria-label={label} className="ls-rail ls-rail--bleed">
         {loading
-          ? Array.from({ length: count }, (_, i) => <ProductSkeleton key={i} className="w-[44vw] shrink-0 sm:w-[28vw] lg:w-[calc((100%-3.75rem)/4)]" />)
+          ? Array.from({ length: count }, (_, i) => <CardSkeleton key={i} />)
           : products.map((p, i) => (
-              <div key={p.id} className="w-[44vw] shrink-0 sm:w-[28vw] lg:w-[calc((100%-3.75rem)/4)]">
-                <ProductCard product={p} index={i} />
+              <div key={p.id} role="listitem">
+                <ProductCard product={p} index={i} rail />
               </div>
             ))}
       </div>
-      {!loading && products.length > 4 && (
-        <>
-          <IconButton icon={CaretLeft} label="Scroll left" variant="solid" className="absolute -left-5 top-[38%] hidden bg-surface shadow-float lg:grid" onClick={() => scroll(-1)} tooltip={false} />
-          <IconButton icon={CaretRight} label="Scroll right" variant="solid" className="absolute -right-5 top-[38%] hidden bg-surface shadow-float lg:grid" onClick={() => scroll(1)} tooltip={false} />
-        </>
-      )}
+      {scrollable && !edge.start && <IconButton icon={CaretLeft} label="Scroll left" variant="solid" className="absolute -left-4 top-[34%] hidden bg-surface shadow-float lg:grid" onClick={() => scroll(-1)} tooltip={false} />}
+      {scrollable && !edge.end && <IconButton icon={CaretRight} label="Scroll right" variant="solid" className="absolute -right-4 top-[34%] hidden bg-surface shadow-float lg:grid" onClick={() => scroll(1)} tooltip={false} />}
     </div>
   );
 }

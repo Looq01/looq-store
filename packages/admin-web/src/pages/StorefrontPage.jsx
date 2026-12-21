@@ -8,7 +8,7 @@ import { useAdmin } from "../lib/context";
 import { SWATCHES, mergeConfig } from "../lib/storefront";
 import { contrastWithWhite, downloadBlob, errMsg, isHex, safeHttpUrl, useAsync, useStorefrontUrl } from "../lib/util";
 import { Card, ErrorState, Notice, PageHeader } from "../components/common";
-import { ColumnsEditor, ContactFields, LinkListEditor, LogoField, NewsletterSwitch, SocialFields } from "../components/StorefrontFields";
+import { ColumnsEditor, ContactFields, DensityField, LinkListEditor, LogoField, NewsletterSwitch, SocialFields } from "../components/StorefrontFields";
 import StorePreview from "../components/StorePreview";
 
 const stable = (o) => JSON.stringify(o);
@@ -165,6 +165,10 @@ export default function StorefrontPage() {
 
           <Card title="Announcement bar" description="A thin strip above the header. Leave empty to hide it.">
             <Input label="Announcement" value={draft.announcement} onChange={(e) => set({ announcement: e.target.value })} maxLength={140} placeholder="Free shipping on orders over ₹1,999" />
+          </Card>
+
+          <Card title="Product grid spacing" description="How much air sits between products in grids and rails. Row gaps are always larger than column gaps.">
+            <DensityField layout={draft.layout} onChange={(layout) => set({ layout })} />
           </Card>
 
           <Card title="Contact" description="Shown in the footer and on the order-tracking page.">

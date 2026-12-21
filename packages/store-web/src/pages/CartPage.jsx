@@ -16,14 +16,14 @@ export default function CartPage() {
 
   if (cartLoaded && cart.lines.length === 0) {
     return (
-      <Container className="py-16">
+      <Container size="narrow" className="py-16">
         <EmptyState icon={ShoppingBag} title="Your cart is empty" description="Looks like you haven't added anything yet." actionLabel="Continue shopping" onAction={() => navigate("/shop")} />
       </Container>
     );
   }
 
   return (
-    <Container className="py-6 sm:py-10">
+    <Container size="narrow" className="py-6 sm:py-10">
       <h1 className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] sm:text-[36px]">
         Your cart <span className="text-[18px] font-normal text-ink-muted">({cart.itemCount} {cart.itemCount === 1 ? "item" : "items"})</span>
       </h1>

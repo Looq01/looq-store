@@ -14,7 +14,8 @@ export default function FlyLayer() {
 }
 
 function Flight({ f, done }) {
-  const t = document.querySelector("[data-cart-target]")?.getBoundingClientRect();
+  // the header exists twice (desktop + compact product header); fly to whichever is on screen
+  const t = [...document.querySelectorAll("[data-cart-target]")].map((n) => n.getBoundingClientRect()).find((r) => r.width > 0 && r.height > 0);
   const size = 64;
   const skip = !t || t.bottom < 0;
   useEffect(() => { if (skip) done(); }, [skip]); // eslint-disable-line react-hooks/exhaustive-deps

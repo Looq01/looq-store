@@ -33,6 +33,7 @@ function mergeConfig(remote) {
     ...d,
     ...r,
     hero: { ...d.hero, ...(r.hero || {}) },
+    layout: { ...d.layout, ...(r.layout || {}), density: ["compact", "comfortable", "spacious"].includes(r.layout?.density) ? r.layout.density : d.layout.density },
     footer: { ...d.footer, ...(r.footer || {}), columns: r.footer?.columns ?? d.footer.columns, legalLinks: r.footer?.legalLinks ?? d.footer.legalLinks },
     contact: { ...d.contact, ...(r.contact || {}) },
     social: { ...d.social, ...(r.social || {}) },
@@ -75,6 +76,7 @@ export default function StoreProvider({ children }) {
     if (meta) meta.setAttribute("content", "#ffffff");
   }, [config.accent]);
   useEffect(() => { setStoreName(config.storeName); }, [config.storeName]);
+  useEffect(() => { document.documentElement.dataset.density = config.layout.density; }, [config.layout.density]);
 
   /* ---------- live updates (SSE) ---------- */
   useEffect(() => {
@@ -180,8 +182,8 @@ export default function StoreProvider({ children }) {
     );
     if (ok) {
       setBump((b) => b + 1);
-      setAnnouncement(`${product.title} added to cart`);
-      if (!opts.silent) toast.success("Added to cart", { action: { label: "View cart", onClick: () => setCartOpen(true) } });
+      setAnnouncement(`${product.title} added to bag`);
+      if (!opts.silent) toast.success("Added to bag", { action: { label: "View bag", onClick: () => setCartOpen(true) } });
     }
     return ok;
   }, [cart, mutate, reprice]);

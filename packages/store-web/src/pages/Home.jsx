@@ -11,9 +11,7 @@ import Container from "../components/Container";
 import Reveal from "../components/Reveal";
 import SectionHeading from "../components/SectionHeading";
 import ProductRail from "../components/ProductRail";
-import ProductCard from "../components/ProductCard";
 import ErrorState from "../components/ErrorState";
-import { ProductGridSkeleton } from "../components/Skeletons";
 import usePageTitle from "../hooks/usePageTitle";
 
 const ease = [0.22, 1, 0.36, 1];
@@ -25,7 +23,7 @@ function Hero() {
   const item = (i) => ({ initial: reduced ? false : { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay: 0.08 * i, ease } });
   return (
     <section aria-label="Featured" className="bg-tile">
-      <Container className="grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-2 lg:gap-14 lg:py-16">
+      <Container className="grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-2 lg:gap-14 lg:py-14 xl:gap-20">
         <div className="order-2 lg:order-1">
           {h.eyebrow && <motion.p {...item(0)} className="mb-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">{h.eyebrow}</motion.p>}
           <motion.h1 {...item(1)} className="text-balance text-[36px] font-extrabold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[48px] lg:text-[60px]">{h.title || config.storeName}</motion.h1>
@@ -44,8 +42,43 @@ function Hero() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease }}
         >
-          <Img src={h.imageUrl} alt={h.title || config.storeName} ratio={null} priority sizes="(min-width:1024px) 50vw, 100vw" className="h-[300px] sm:h-[420px] lg:h-[540px]" />
+          <Img src={h.imageUrl} alt={h.title || config.storeName} ratio={null} priority sizes="(min-width:1024px) 50vw, 100vw" className="h-[300px] sm:h-[420px] lg:h-[520px] xl:h-[600px]" />
         </motion.div>
+      </Container>
+    </section>
+  );
+}
+
+/** Cover photo for a category: first product we already have, otherwise a tiny 1-item query (cached). */
+function useCover(name, known) {
+  const need = !known;
+  const { data } = useSWR(`products:cover:${name}`, () => api.products({ category: name, limit: 1 }), { ttl: 300000, enabled: need });
+  return known || data?.items?.[0]?.images?.[0] || "";
+}
+
+function RoundTile({ category, known }) {
+  const cover = useCover(category.name, known);
+  return (
+    <li className="w-[76px] shrink-0">
+      <Link to={`/c/${encodeURIComponent(category.name)}`} className="group flex flex-col items-center gap-1.5 rounded-tile text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+        <span className="block h-[72px] w-[72px] overflow-hidden rounded-full bg-tile ring-1 ring-border transition-transform duration-300 group-active:scale-95">
+          <Img src={cover} alt="" ratio={null} sizes="72px" />
+        </span>
+        <span className="line-clamp-2 w-full break-words text-[12px] font-medium leading-4 text-ink">{category.name}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** Phones: a swipeable row of round category tiles (no scrollbar), like a shopping-app home screen. */
+function RoundCategories({ categories, covers }) {
+  if (!categories.length) return null;
+  return (
+    <section aria-label="Shop by category" className="pt-4 md:hidden">
+      <Container>
+        <ul className="no-scrollbar -mx-4 flex gap-3.5 overflow-x-auto px-4 pb-1">
+          {categories.slice(0, 16).map((c) => <RoundTile key={c.name} category={c} known={covers[c.name]} />)}
+        </ul>
       </Container>
     </section>
   );
@@ -54,28 +87,35 @@ function Hero() {
 function CategoryTiles({ categories, covers }) {
   if (!categories.length) return null;
   return (
-    <section aria-label="Shop by category" className="pt-12 sm:pt-16">
+    <section aria-label="Shop by category" className="hidden pt-12 md:block lg:pt-16">
       <Container>
         <SectionHeading eyebrow="Browse" title="Shop by category" to="/shop" cta="Shop all" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-3 gap-5 lg:grid-cols-4 lg:gap-6">
           {categories.slice(0, 8).map((c, i) => (
             <Reveal key={c.name} delay={Math.min(i, 6) * 0.05}>
-              <Link to={`/c/${encodeURIComponent(c.name)}`} className="group relative block overflow-hidden rounded-card bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
-                <Img src={covers[c.name]} alt="" ratio="4/5" imgClassName="transition-transform duration-700 ease-ls-out group-hover:scale-105" />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-3.5 text-white sm:p-4">
-                  <div className="min-w-0">
-                    <p className="truncate text-[17px] font-bold leading-6 tracking-[-0.01em]">{c.name}</p>
-                    <p className="text-caption text-white/80">{c.count} {c.count === 1 ? "item" : "items"}</p>
-                  </div>
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-pill bg-white/90 text-ink transition-transform duration-300 group-hover:translate-x-0.5"><ArrowRight size={14} weight="bold" aria-hidden="true" /></span>
-                </div>
-              </Link>
+              <CategoryTile category={c} known={covers[c.name]} />
             </Reveal>
           ))}
         </div>
       </Container>
     </section>
+  );
+}
+
+function CategoryTile({ category: c, known }) {
+  const cover = useCover(c.name, known);
+  return (
+    <Link to={`/c/${encodeURIComponent(c.name)}`} className="group relative block overflow-hidden rounded-card bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+      <Img src={cover} alt="" ratio="4/5" imgClassName="transition-transform duration-700 ease-ls-out group-hover:scale-105" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-white">
+        <div className="min-w-0">
+          <p className="truncate text-[17px] font-bold leading-6 tracking-[-0.01em]">{c.name}</p>
+          <p className="text-caption text-white/80">{c.count} {c.count === 1 ? "item" : "items"}</p>
+        </div>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-pill bg-white/90 text-ink transition-transform duration-300 group-hover:translate-x-0.5"><ArrowRight size={14} weight="bold" aria-hidden="true" /></span>
+      </div>
+    </Link>
   );
 }
 
@@ -110,8 +150,8 @@ export default function Home() {
   const { config, source } = useStore();
   usePageTitle(null);
   const { categories, error: catError } = useCategories();
-  const fresh = useSWR("products:home:new", () => api.products({ sort: "newest", limit: 12 }), { ttl: 30000 });
-  const featured = useSWR("products:home:featured", () => api.products({ sort: "featured", limit: 8 }), { ttl: 30000 });
+  const fresh = useSWR("products:home:new", () => api.products({ sort: "newest", limit: 14 }), { ttl: 30000 });
+  const featured = useSWR("products:home:featured", () => api.products({ sort: "featured", limit: 14 }), { ttl: 30000 });
 
   const covers = useMemo(() => {
     const m = {};
@@ -126,6 +166,7 @@ export default function Home() {
 
   return (
     <>
+      {!down && !catError && <RoundCategories categories={categories} covers={covers} />}
       <Hero />
       {down && <Container className="py-10"><ErrorState error={fresh.error} onRetry={() => { fresh.refetch(); featured.refetch(); }} /></Container>}
       {!down && !source.catalogLive && (
@@ -144,7 +185,7 @@ export default function Home() {
         <section aria-label="New arrivals" className="pt-12 sm:pt-16">
           <Container>
             <SectionHeading eyebrow="Just in" title="New arrivals" to="/shop?sort=newest" />
-            <ProductRail products={newItems} loading={fresh.loading} />
+            <ProductRail products={newItems} loading={fresh.loading} label="New arrivals" />
           </Container>
         </section>
       )}
@@ -153,11 +194,7 @@ export default function Home() {
         <section aria-label="Featured" className="pt-14 sm:pt-20">
           <Container>
             <SectionHeading eyebrow="Handpicked" title="Featured" to="/shop?sort=featured" />
-            {featured.loading ? <ProductGridSkeleton count={4} /> : (
-              <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
-                {featItems.slice(0, 8).map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
-              </div>
-            )}
+            <ProductRail products={featItems.slice(0, 12)} loading={featured.loading} label="Featured" />
           </Container>
         </section>
       )}

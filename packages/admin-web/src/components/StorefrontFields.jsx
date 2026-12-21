@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { Plus, Trash, UploadSimple, X } from "@phosphor-icons/react";
 import { Button, Input, Switch, toast } from "@looq-store/core/ui";
-import { SOCIALS } from "../lib/storefront";
+import { DENSITIES, SOCIALS } from "../lib/storefront";
 import { MAX_LOGO_BYTES, errMsg, readAsDataUrl } from "../lib/util";
-import { MiniInput, Thumb } from "./common";
+import { MiniInput, Segmented, Thumb } from "./common";
 
 export function LogoField({ value, onChange }) {
   const ref = useRef(null);
@@ -106,4 +106,20 @@ export function ColumnsEditor({ columns, onChange }) {
 
 export function NewsletterSwitch({ checked, onChange }) {
   return <Switch label="Newsletter sign-up in the footer" description="Shoppers can leave their email; you can see subscribers in the admin API." checked={checked} onChange={onChange} />;
+}
+
+const DENSITY_HINT = {
+  compact: "Tighter gaps: more products visible at once.",
+  comfortable: "Balanced spacing (recommended).",
+  spacious: "Airy, editorial feel with larger gaps.",
+};
+
+export function DensityField({ layout, onChange }) {
+  const value = layout?.density || "comfortable";
+  return (
+    <div className="flex flex-col gap-3">
+      <Segmented label="Product grid spacing" value={value} onChange={(density) => onChange({ ...layout, density })} options={DENSITIES} />
+      <p className="text-caption text-ink-muted">{DENSITY_HINT[value]} Applies to every product grid and rail on the storefront.</p>
+    </div>
+  );
 }

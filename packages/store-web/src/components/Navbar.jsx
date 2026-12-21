@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "motion/react";
-import { List, MagnifyingGlass, Package, ShoppingBag } from "@phosphor-icons/react";
+import { Link, NavLink, useLocation, useMatch } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Heart, List, MagnifyingGlass, Package } from "@phosphor-icons/react";
 import { BottomSheet, IconButton } from "@looq-store/core/ui";
-import { useStore, useCategories } from "../store/StoreProvider";
+import { useCategories } from "../store/StoreProvider";
 import useScrollDirection from "../hooks/useScrollDirection";
 import Logo from "./Logo";
 import SearchBox from "./SearchBox";
 import Container from "./Container";
+import { BagAction, ProfileAction, WishlistAction } from "./HeaderBits";
 
 const linkCls = (active) =>
   `relative py-1 text-label font-medium transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:rounded-pill after:bg-ink after:transition-transform after:duration-300 after:ease-ls-out
@@ -15,21 +16,16 @@ const linkCls = (active) =>
    ${active ? "text-ink after:scale-x-100" : "text-ink-muted hover:text-ink after:scale-x-0 hover:after:scale-x-100"}`;
 
 export default function Navbar() {
-  const { cart, openCart, bump } = useStore();
   const { categories } = useCategories();
   const { pathname } = useLocation();
   const reduced = useReducedMotion();
+  const onProduct = !!useMatch("/product/:handle"); // phones get the compact product header instead (see MobileProductBar)
   const { hidden, scrolled } = useScrollDirection();
   const [menu, setMenu] = useState(false);
   const [searching, setSearching] = useState(false);
   const [peek, setPeek] = useState(false);
-  const bumpCtl = useAnimationControls();
 
   useEffect(() => { setMenu(false); setSearching(false); }, [pathname]);
-  useEffect(() => {
-    if (!bump || reduced) return;
-    bumpCtl.start({ scale: [1, 1.3, 0.92, 1], transition: { duration: 0.5 } });
-  }, [bump, reduced, bumpCtl]);
   useEffect(() => {
     let t;
     const show = () => { setPeek(true); clearTimeout(t); t = setTimeout(() => setPeek(false), 1600); };
@@ -37,35 +33,33 @@ export default function Navbar() {
     return () => { window.removeEventListener("looq:show-nav", show); clearTimeout(t); };
   }, []);
 
-  const shop = categories.slice(0, 5);
+  const shop = categories.slice(0, 6);
   const offscreen = hidden && !peek && !searching && !menu;
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b bg-surface/90 backdrop-blur-md transition-[transform,border-color] duration-300 ease-ls-out ${scrolled ? "border-border" : "border-transparent"} ${offscreen ? "-translate-y-full" : "translate-y-0"}`}
+      className={`sticky top-0 z-40 border-b bg-surface/90 backdrop-blur-md transition-[transform,border-color] duration-300 ease-ls-out ${scrolled ? "border-border" : "border-transparent"} ${offscreen ? "-translate-y-full" : "translate-y-0"} ${onProduct ? "max-lg:hidden" : ""}`}
     >
-      <Container className="flex h-16 items-center gap-3 lg:gap-8">
-        <div className="flex items-center gap-1 lg:hidden">
-          <IconButton icon={List} label="Open menu" onClick={() => setMenu(true)} className="-ml-2" />
-        </div>
+      <Container size="full" className="flex h-16 items-center gap-2 lg:h-[76px] lg:gap-6 xl:gap-8">
+        <IconButton icon={List} label="Open menu" onClick={() => setMenu(true)} className="-ml-2 lg:hidden" />
         <Logo />
 
-        <nav aria-label="Main" className="ml-2 hidden items-center gap-6 lg:flex">
+        <nav aria-label="Main" className="hidden shrink-0 items-center gap-5 lg:flex xl:gap-6">
           <NavLink to="/shop" end className={({ isActive }) => linkCls(isActive)}>Shop all</NavLink>
-          {shop.map((c) => (
-            <NavLink key={c.name} to={`/c/${encodeURIComponent(c.name)}`} className={({ isActive }) => linkCls(isActive)}>{c.name}</NavLink>
+          {shop.map((c, i) => (
+            <NavLink key={c.name} to={`/c/${encodeURIComponent(c.name)}`} className={({ isActive }) => `${linkCls(isActive)} ${i >= 2 ? "hidden xl:inline-block" : ""} ${i >= 4 ? "!hidden 2xl:!inline-block" : ""}`}>{c.name}</NavLink>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5">
-          <SearchBox className="hidden w-64 xl:w-80 lg:block" />
+        <div className="mx-auto hidden min-w-0 max-w-[720px] flex-1 lg:block">
+          <SearchBox />
+        </div>
+
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 lg:ml-0 lg:gap-1">
           <IconButton icon={MagnifyingGlass} label="Search" className="lg:hidden" onClick={() => setSearching((s) => !s)} aria-expanded={searching} />
-          <Link to="/track" className="hidden h-10 items-center gap-1.5 rounded-pill px-3 text-label font-medium text-ink-muted transition-colors hover:bg-tile hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink xl:inline-flex">
-            <Package size={18} aria-hidden="true" /> Track order
-          </Link>
-          <motion.span animate={bumpCtl} data-cart-target className="inline-grid">
-            <IconButton icon={ShoppingBag} label={`Cart, ${cart.itemCount} ${cart.itemCount === 1 ? "item" : "items"}`} badge={cart.itemCount} onClick={openCart} tooltip={false} />
-          </motion.span>
+          <ProfileAction />
+          <WishlistAction />
+          <BagAction />
         </div>
       </Container>
 
@@ -94,6 +88,7 @@ export default function Navbar() {
               {l.count != null && <span className="text-caption text-ink-muted">{l.count}</span>}
             </Link>
           ))}
+          <Link to="/wishlist" onClick={() => setMenu(false)} className="flex min-h-12 items-center gap-2 border-b border-border text-[17px] font-medium text-ink"><Heart size={20} aria-hidden="true" /> Wishlist</Link>
           <Link to="/track" onClick={() => setMenu(false)} className="flex min-h-12 items-center gap-2 border-b border-border text-[17px] font-medium text-ink"><Package size={20} aria-hidden="true" /> Track your order</Link>
           <Link to="/p/contact" onClick={() => setMenu(false)} className="flex min-h-12 items-center text-[17px] font-medium text-ink">Contact us</Link>
         </nav>

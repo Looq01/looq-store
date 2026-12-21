@@ -25,7 +25,7 @@ export default function Layout() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg font-inter text-ink">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-bg font-inter text-ink">
       <a href="#main" className="sr-only z-[10050] rounded-pill bg-ink px-4 py-2 text-label text-bg focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
       {boot === "error" && (
         <div role="alert" className="bg-warning/15 px-4 py-2 text-center text-caption text-ink">

@@ -1,10 +1,24 @@
-import { Skeleton, ProductSkeleton } from "@looq-store/core/ui";
+import { Skeleton } from "@looq-store/core/ui";
+import useDensity from "../hooks/useDensity";
 import Container from "./Container";
 
-export function ProductGridSkeleton({ count = 8, className = "" }) {
+/** Skeleton with the same 3:4 photo + text block as ProductCard, so loading never shifts the layout. */
+export function CardSkeleton({ className = "" }) {
   return (
-    <div className={`grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 ${className}`} role="status" aria-label="Loading products">
-      {Array.from({ length: count }, (_, i) => <ProductSkeleton key={i} />)}
+    <div className={`min-w-0 ${className}`} aria-hidden="true">
+      <Skeleton className="aspect-[3/4] w-full" />
+      <Skeleton className="mt-2.5 h-3 w-1/3" rounded="rounded-pill" />
+      <Skeleton className="mt-1.5 h-3.5 w-4/5" rounded="rounded-pill" />
+      <Skeleton className="mt-1.5 h-4 w-1/4" rounded="rounded-pill" />
+    </div>
+  );
+}
+
+export function ProductGridSkeleton({ count = 8, className = "", side = false }) {
+  const density = useDensity();
+  return (
+    <div data-density={density} className={`ls-grid ${side ? "ls-grid--side" : ""} ${className}`} role="status" aria-label="Loading products">
+      {Array.from({ length: count }, (_, i) => <CardSkeleton key={i} />)}
     </div>
   );
 }
@@ -21,8 +35,12 @@ export function PageSkeleton() {
 
 export function ProductPageSkeleton() {
   return (
-    <Container className="grid gap-8 py-6 lg:grid-cols-2 lg:gap-14 lg:py-10" role="status" aria-label="Loading product">
-      <Skeleton className="aspect-[4/5] w-full" rounded="rounded-card" />
+    <div role="status" aria-label="Loading product">
+      <Skeleton className="aspect-[4/5] max-h-[78dvh] w-full lg:hidden" rounded="rounded-none" />
+    <Container className="grid gap-8 py-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14 lg:py-10">
+      <div className="hidden grid-cols-2 gap-3 lg:grid">
+        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="aspect-[3/4] w-full" rounded="rounded-tile" />)}
+      </div>
       <div className="space-y-4">
         <Skeleton className="h-4 w-24" rounded="rounded-pill" />
         <Skeleton className="h-8 w-4/5" rounded="rounded-pill" />
@@ -31,5 +49,6 @@ export function ProductPageSkeleton() {
         <Skeleton className="h-12 w-full" />
       </div>
     </Container>
+    </div>
   );
 }
