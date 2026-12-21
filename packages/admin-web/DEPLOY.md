@@ -10,7 +10,7 @@ VITE_STORE_API_URL=https://api.example.com npm run build:admin   # output: packa
 ```
 
 * `VITE_STORE_API_URL` is read **at build time**. Leave it empty only if the admin and the API share one origin (e.g. a reverse proxy sends `/api/*` to the server).
-* **Never put the admin key in an env var or in the build.** It is typed into the sign-in screen and kept in `sessionStorage` (forgotten when the tab closes).
+* **Never put a password, token or setup key in an env var or in the build.** Sign-in is email + password; the access token is kept in `sessionStorage` only (forgotten when the tab closes).
 
 ## 2. Host
 
@@ -24,23 +24,28 @@ Shipped security headers: strict CSP (`default-src 'self'`, no inline scripts, `
 
 ## 3. Let the API accept the admin origin
 
-On the **server**, add the admin origin to the CORS allow-list (`CORS_ORGINS`; use the exact variable name in the server's `.env.example`), e.g.
+On the **server**, add the admin origin to the CORS allow-list (use the exact variable name in the server's `.env.example`), e.g.
 
 ```
 CORS_ORGINS=https://shop.example.com,https://admin.example.com
 ```
 
-Requests send `X-Admin-Key` without cookies (`credentials: "omit"`), so no wildcard-with-credentials is needed — and a wildcard should not be used.
+The admin signs in with `X-Auth-Mode: bearer` and sends `Authorization: Bearer <token>` on every call, so the API's CORS must allow the request headers `Authorization`, `X-Auth-Mode`, `X-Admin-Key` (first-run setup only), `X-CSRF-Token` and `Content-Type`. Never use a wildcard origin.
 
-## 4. Protect it
+"Continue with Google" (optional, enabled in Settings > Sign-in) uses a cookie session instead: the API redirects back to `<admin origin>/?signin=google`, and the admin then calls `GET /api/auth/me` with credentials. That path needs `Access-Control-Allow-Credentials: true` for the exact admin origin, and cross-site cookies (`SameSite=None; Secure`) if the admin and API are on different sites. The Google redirect URI to register is shown in Settings > Sign-in (`<API base>/api/auth/google/callback`).
 
-The admin key is the only login. Put one more layer in front:
+## 4. First run and protecting it
 
-* **Cloudflare Access** (Zero Trust → Access → Applications) in front of the admin hostname — SSO or one-time email codes — **recommended**; or
+1. Open the admin. A fresh store shows **Set up this store**: paste the one-time setup key (the server's `ADMIN_KEY`), then enter your name, email and password. The key is sent once as `X-Admin-Key` to `POST /api/admin/bootstrap-admin` and is never stored; you are signed in straight after.
+2. Add more admins or staff in **Settings > Users**.
+
+Put one more layer in front:
+
+* **Cloudflare Access** (Zero Trust > Access > Applications) in front of the admin hostname — SSO or one-time email codes — **recommended**; or
 * an IP allow-list at your CDN / firewall; or
 * a separate, hard-to-guess hostname that is not linked from the storefront.
 
-Use a long random `ADMIN_KEY` (32+ chars). The API rate-limits wrong keys (the admin shows "too many attempts" on HTTP 429).
+Use a long random `ADMIN_KEY` (32+ chars) and rotate it after setup. The API rate-limits sign-in; the admin shows a countdown on HTTP 429.
 
 ## Local development
 

@@ -148,6 +148,7 @@ export function SuggestInput({ kind, value, onChange, onEnter, placeholder, "ari
 
 const PAD = [{ value: "none", label: "None" }, { value: "sm", label: "S" }, { value: "md", label: "M" }, { value: "lg", label: "L" }];
 const WIDTH = [{ value: "contained", label: "Contained" }, { value: "full", label: "Full width" }];
+const ANIMATIONS = [{ value: "none", label: "None" }, { value: "fade", label: "Fade in" }, { value: "slide-up", label: "Slide up" }, { value: "zoom", label: "Zoom" }];
 const RADIUS = [{ value: "none", label: "Square" }, { value: "tile", label: "Soft" }, { value: "card", label: "Round" }];
 
 /** Style controls shared by every section type. */
@@ -171,6 +172,7 @@ export function StyleControls({ style, onChange }) {
         <SegField label="Width" value={st.width || "contained"} onChange={(width) => set({ width })} options={WIDTH} />
         <SegField label="Corners" value={st.radius || "tile"} onChange={(radius) => set({ radius })} options={RADIUS} />
       </div>
+      <SegField label="Entrance animation (when scrolled into view)" value={st.animation || "none"} onChange={(animation) => set({ animation: animation === "none" ? "" : animation })} options={ANIMATIONS} />
     </div>
   );
 }

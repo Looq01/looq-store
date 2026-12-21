@@ -1,9 +1,10 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate, useOutlet } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowSquareOut, DotsThreeOutline, Layout, Megaphone, Package, PlugsConnected, Receipt, SignOut, SquaresFour, Storefront, UploadSimple } from "@phosphor-icons/react";
+import { ArrowSquareOut, Columns, DotsThreeOutline, Gear, Layout, LockKey, Megaphone, Package, PlugsConnected, Receipt, SignOut, SquaresFour, Storefront, UploadSimple, UsersThree } from "@phosphor-icons/react";
 import { IconButton, Button, BottomSheet } from "@looq-store/shared/ui";
 import { useAdmin } from "../lib/context";
+import { AskAIButton, AssistantPanel } from "../assistant";
 import { safeHttpUrl, useStorefrontUrl } from "../lib/util";
 import SourceBadge from "./SourceBadge";
 import { PageFallback } from "./common";
@@ -15,13 +16,20 @@ const NAV = [
   { to: "/homepage", label: "Homepage", icon: Layout },
   { to: "/storefront", label: "Storefront", icon: Storefront },
   { to: "/ads", label: "Ads", icon: Megaphone },
-  { to: "/source", label: "Source", icon: PlugsConnected },
+  { to: "/source", label: "Source", icon: PlugsConnected, end: true },
+  { to: "/source/mapping", label: "Map columns", icon: Columns },
   { to: "/import", label: "Import", icon: UploadSimple },
+];
+/** Owner/admin-only settings group. */
+const SETTINGS = [
+  { to: "/settings/auth", label: "Sign-in & accounts", icon: LockKey },
+  { to: "/settings/users", label: "Users", icon: UsersThree },
+  { to: "/settings/store", label: "Store", icon: Gear },
 ];
 const PRIMARY = NAV.slice(0, 4); // mobile tab bar; the rest live in the "More" sheet
 const MORE = NAV.slice(4);
 /** Pages with a side-by-side live preview get extra width. */
-const WIDE = ["/homepage", "/storefront", "/ads"];
+const WIDE = ["/homepage", "/storefront", "/ads", "/source/mapping"];
 
 const SPRING = { type: "spring", stiffness: 420, damping: 36 };
 
@@ -41,29 +49,41 @@ export function Brand({ className = "" }) {
   );
 }
 
-function SideNav() {
+function SideLink({ to, label, icon: Icon, end }) {
   return (
-    <nav aria-label="Main" className="flex flex-col gap-1">
-      {NAV.map(({ to, label, icon: Icon, end }) => (
-        <NavLink key={to} to={to} end={end} className="group relative rounded-tile outline-none focus-visible:ring-2 focus-visible:ring-ink">
-          {({ isActive }) => (
-            <span className={`relative flex h-11 items-center gap-3 px-3 text-label transition-colors ${isActive ? "text-bg" : "text-ink-muted group-hover:text-ink"}`}>
-              {isActive && <motion.span layoutId="side-active" transition={SPRING} className="absolute inset-0 rounded-tile bg-ink" aria-hidden="true" />}
-              {!isActive && <span className="absolute inset-0 rounded-tile bg-tile opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />}
-              <Icon size={20} weight={isActive ? "fill" : "regular"} className="relative" aria-hidden="true" />
-              <span className="relative">{label}</span>
-            </span>
-          )}
-        </NavLink>
-      ))}
-    </nav>
+    <NavLink to={to} end={end} className="group relative rounded-tile outline-none focus-visible:ring-2 focus-visible:ring-ink">
+      {({ isActive }) => (
+        <span className={`relative flex h-11 items-center gap-3 px-3 text-label transition-colors ${isActive ? "text-bg" : "text-ink-muted group-hover:text-ink"}`}>
+          {isActive && <motion.span layoutId="side-active" transition={SPRING} className="absolute inset-0 rounded-tile bg-ink" aria-hidden="true" />}
+          {!isActive && <span className="absolute inset-0 rounded-tile bg-tile opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />}
+          <Icon size={20} weight={isActive ? "fill" : "regular"} className="relative" aria-hidden="true" />
+          <span className="relative">{label}</span>
+        </span>
+      )}
+    </NavLink>
   );
 }
 
-function TabBar() {
+function SideNav({ showSettings }) {
+  return (
+    <div className="flex min-h-0 flex-col gap-5 overflow-y-auto">
+      <nav aria-label="Main" className="flex flex-col gap-1">
+        {NAV.map((n) => <SideLink key={n.to} {...n} />)}
+      </nav>
+      {showSettings && (
+        <nav aria-labelledby="settings-nav" className="flex flex-col gap-1">
+          <p id="settings-nav" className="px-3 pb-1 text-caption font-semibold uppercase tracking-widest text-ink-muted">Settings</p>
+          {SETTINGS.map((n) => <SideLink key={n.to} {...n} />)}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+function TabBar({ showSettings }) {
   const loc = useLocation();
   const [more, setMore] = useState(false);
-  const moreActive = MORE.some((m) => loc.pathname.startsWith(m.to));
+  const moreActive = [...MORE, ...(showSettings ? SETTINGS : [])].some((m) => loc.pathname.startsWith(m.to));
   useEffect(() => setMore(false), [loc.pathname]);
   const cell = "relative flex h-16 w-full flex-col items-center justify-center gap-1 outline-none focus-visible:bg-tile";
   return (
@@ -98,9 +118,9 @@ function TabBar() {
       </nav>
       <BottomSheet open={more} onClose={() => setMore(false)} title="More">
         <ul className="grid grid-cols-2 gap-2 pb-2">
-          {MORE.map(({ to, label, icon: Icon }) => (
+          {[...MORE, ...(showSettings ? SETTINGS : [])].map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
-              <NavLink to={to} className={({ isActive }) => `flex h-14 items-center gap-3 rounded-card border px-4 text-body font-medium outline-none focus-visible:ring-2 focus-visible:ring-ink ${isActive ? "border-ink bg-ink text-bg" : "border-border bg-surface text-ink hover:bg-tile"}`}>
+              <NavLink to={to} end={end} className={({ isActive }) => `flex h-14 items-center gap-3 rounded-card border px-4 text-body font-medium outline-none focus-visible:ring-2 focus-visible:ring-ink ${isActive ? "border-ink bg-ink text-bg" : "border-border bg-surface text-ink hover:bg-tile"}`}>
                 <Icon size={22} aria-hidden="true" /> {label}
               </NavLink>
             </li>
@@ -112,7 +132,7 @@ function TabBar() {
 }
 
 export default function Shell() {
-  const { info, storefront, signOut } = useAdmin();
+  const { info, storefront, signOut, user, isAdmin } = useAdmin();
   const [storeUrl] = useStorefrontUrl();
   const reduced = useReducedMotion();
   const loc = useLocation();
@@ -134,13 +154,21 @@ export default function Shell() {
   useEffect(() => { window.scrollTo?.({ top: 0 }); }, [loc.pathname]);
 
   return (
-    <div className="min-h-dvh bg-tile/50 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-tile/50 transition-[padding] duration-300 ease-ls-out lg:grid lg:grid-cols-[248px_minmax(0,1fr)]" style={{ paddingRight: "var(--ai-w, 0px)" }}>
       <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-border bg-surface px-3 py-5 lg:flex">
         <Brand className="px-2" />
-        <SideNav />
-        <div className="mt-auto rounded-card bg-tile p-3 text-caption text-ink-muted">
-          <p className="font-medium text-ink">Your data stays yours</p>
-          <p className="mt-0.5">Sheets & files are never modified — orders go to their own tabs.</p>
+        <SideNav showSettings={isAdmin} />
+        <div className="mt-auto flex flex-col gap-2">
+          {user && (
+            <div className="rounded-card border border-border px-3 py-2">
+              <p className="truncate text-label font-semibold text-ink">{user.name || user.email}</p>
+              <p className="truncate text-caption text-ink-muted">{user.email} · {user.role}</p>
+            </div>
+          )}
+          <div className="rounded-card bg-tile p-3 text-caption text-ink-muted">
+            <p className="font-medium text-ink">Your data stays yours</p>
+            <p className="mt-0.5">Sheets & files are never modified — orders go to their own tabs.</p>
+          </div>
         </div>
       </aside>
 
@@ -149,6 +177,7 @@ export default function Shell() {
           <Brand className="lg:hidden [&>div]:hidden sm:[&>div]:block" />
           <div className="min-w-0 flex-1 lg:flex-none"><div className="flex justify-end lg:justify-start"><SourceBadge info={info} /></div></div>
           <div className="hidden flex-1 lg:block" />
+          <AskAIButton />
           {href ? (
             <a href={href} target="_blank" rel="noopener noreferrer"
               className="hidden h-9 items-center gap-1.5 rounded-pill px-3 text-label text-ink transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:inline-flex">
@@ -187,7 +216,8 @@ export default function Shell() {
           </AnimatePresence>
         </main>
       </div>
-      <TabBar />
+      <TabBar showSettings={isAdmin} />
+      <AssistantPanel />
     </div>
   );
 }

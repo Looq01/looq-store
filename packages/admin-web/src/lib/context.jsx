@@ -1,62 +1,117 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, keyStore, setUnauthorizedHandler } from "./api";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { ApiError, api, session, setUnauthorizedHandler } from "./api";
 
 const Ctx = createContext(null);
 export const useAdmin = () => useContext(Ctx);
 
+const ADMIN_ROLES = ["admin", "staff"];
+const noAccess = () => new ApiError(403, "no_admin_access", "This account has no admin access.");
+
 /**
- * Holds the admin key (sessionStorage), the SourceInfo from /ping and the storefront config.
- * boot: "locked" (show key prompt) | "checking" | "ready" | "error" (API unreachable, retry)
+ * Auth + shared admin state.
+ * boot: "checking" | "anon" (show sign-in) | "ready" | "error" (API unreachable, retry)
+ * The access token lives only in sessionStorage (see lib/api.js). The one-time setup key is never stored.
  */
 export function AdminProvider({ children }) {
-  const [key, setKey] = useState(() => keyStore.get());
-  const [info, setInfo] = useState(null);
-  const [boot, setBoot] = useState(() => (keyStore.get() ? "checking" : "locked"));
+  const [boot, setBoot] = useState(() => (session.mode() !== "none" || /[?&]signin=google\b/.test(window.location.search) ? "checking" : "anon"));
   const [bootError, setBootError] = useState(null);
-  const [notice, setNotice] = useState("");
+  const [user, setUser] = useState(null);
+  const [tenant, setTenant] = useState(null); // GET /api/tenant/public (best effort)
+  const [info, setInfo] = useState(null);
   const [storefront, setStorefront] = useState(null);
+  const [notice, setNotice] = useState("");
+  const alive = useRef(true);
+  useEffect(() => () => { alive.current = false; }, []);
 
-  const lock = useCallback((msg = "") => {
-    keyStore.clear();
-    setKey("");
+  const reset = useCallback((msg = "") => {
+    session.clear();
+    setUser(null);
     setInfo(null);
     setStorefront(null);
-    setBoot("locked");
     setNotice(msg);
+    setBoot("anon");
   }, []);
 
-  useEffect(() => setUnauthorizedHandler(() => lock("Your session ended — enter the admin key again.")), [lock]);
+  useEffect(() => setUnauthorizedHandler(() => reset("Your session ended — please sign in again.")), [reset]);
 
-  const connect = useCallback(async (candidate) => {
-    const res = await api.ping(candidate); // throws ApiError (401 / 429 / network)
-    keyStore.set(candidate);
-    setKey(candidate);
-    setInfo(res.source);
+  const loadTenant = useCallback(() => api.tenantPublic().then((t) => { if (alive.current) setTenant(t); return t; }).catch(() => null), []);
+  useEffect(() => { loadTenant(); }, [loadTenant]);
+
+  /** Finish signing in: role check, then load SourceInfo. Throws when the account can't use the admin. */
+  const enter = useCallback(async (u) => {
+    if (!u || !ADMIN_ROLES.includes(u.role)) throw noAccess();
+    const ping = await api.ping();
+    setUser(u);
+    setInfo(ping?.source || null);
     setNotice("");
     setBoot("ready");
-    return res.source;
   }, []);
 
   const bootstrap = useCallback(async () => {
-    const k = keyStore.get();
-    if (!k) { setBoot("locked"); return; }
     setBoot("checking");
     setBootError(null);
     try {
-      await connect(k);
+      let mode = session.mode();
+      if (mode === "none" && /[?&]signin=google\b/.test(window.location.search)) {
+        // returned from "Continue with Google": the API set its session cookie
+        const probe = await api.me({ cookies: true, auth: false });
+        if (probe?.user) session.setCookieMode(probe.csrfToken);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("signin");
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+        mode = session.mode();
+        if (mode === "none") { setNotice("Google sign-in didn't complete. Try again."); setBoot("anon"); return; }
+        await enter(probe.user);
+        return;
+      }
+      if (mode === "none") { setBoot("anon"); return; }
+      const me = await api.me();
+      if (me?.csrfToken && mode === "cookie") session.setCookieMode(me.csrfToken);
+      if (!me?.user) { reset(""); return; }
+      await enter(me.user);
     } catch (e) {
-      if (e.status === 401) lock("Your session ended — enter the admin key again.");
-      else if (e.status === 429) { setBootError(e); setBoot("error"); }
+      if (e.code === "no_admin_access") {
+        try { await api.logout(); } catch { /* ignore */ }
+        reset("This account has no admin access.");
+      } else if (e.status === 401) reset("Your session ended — please sign in again.");
+      else if (e.status === 403) reset("This account has no admin access.");
       else { setBootError(e); setBoot("error"); }
     }
-  }, [connect, lock]);
+  }, [enter, reset]);
 
-  useEffect(() => { if (keyStore.get()) bootstrap(); }, [bootstrap]);
+  useEffect(() => { if (boot === "checking") bootstrap(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+
+  /** Email + password sign-in (bearer mode). Throws ApiError (401 / 403 / 429 / no_admin_access / network). */
+  const login = useCallback(async (email, password) => {
+    const res = await api.login(email.trim(), password);
+    const token = res?.accessToken;
+    if (!token) throw new ApiError(500, "no_token", "The server didn't return an access token. Check that it supports bearer sign-in.");
+    session.setToken(token);
+    try {
+      await enter(res.user);
+    } catch (e) {
+      if (e.code === "no_admin_access") { try { await api.logout(); } catch { /* ignore */ } }
+      session.clear();
+      setUser(null);
+      throw e;
+    }
+  }, [enter]);
+
+  /** First run: create the first admin with the one-time setup key, then sign in. The key is not kept. */
+  const setupStore = useCallback(async (setupKey, { name, email, password }) => {
+    await api.bootstrapAdmin(setupKey, { name: name.trim(), email: email.trim(), password });
+    await login(email, password);
+  }, [login]);
+
+  const signOut = useCallback(async () => {
+    try { await api.logout(); } catch { /* token may already be dead */ }
+    reset("");
+  }, [reset]);
 
   const refreshInfo = useCallback(async () => {
-    const res = await api.ping(keyStore.get());
-    setInfo(res.source);
-    return res.source;
+    const res = await api.ping();
+    setInfo(res?.source || null);
+    return res?.source;
   }, []);
 
   const loadStorefront = useCallback(async () => {
@@ -64,14 +119,11 @@ export function AdminProvider({ children }) {
     setStorefront(cfg);
     return cfg;
   }, []);
-
-  useEffect(() => {
-    if (boot === "ready") loadStorefront().catch(() => {});
-  }, [boot, loadStorefront]);
+  useEffect(() => { if (boot === "ready") loadStorefront().catch(() => {}); }, [boot, loadStorefront]);
 
   const value = useMemo(
-    () => ({ key, info, boot, bootError, notice, storefront, setStorefront, loadStorefront, connect, bootstrap, refreshInfo, setInfo, signOut: () => lock("") }),
-    [key, info, boot, bootError, notice, storefront, loadStorefront, connect, bootstrap, refreshInfo, lock]
+    () => ({ boot, bootError, user, tenant, info, notice, storefront, setStorefront, loadStorefront, login, setupStore, signOut, bootstrap, refreshInfo, setInfo, loadTenant, isAdmin: user?.role === "admin" }),
+    [boot, bootError, user, tenant, info, notice, storefront, loadStorefront, login, setupStore, signOut, bootstrap, refreshInfo, loadTenant]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

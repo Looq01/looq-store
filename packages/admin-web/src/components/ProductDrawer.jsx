@@ -5,6 +5,8 @@ import { slugify } from "@looq-store/shared";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { errMsg } from "../lib/util";
+import { useAssistantApplier, useAssistantContext } from "../assistant";
+import { productFormReducers } from "../assistant/reducers";
 import { Drawer, MiniInput, Notice, Pill, Segmented, StatusPill, Thumb } from "./common";
 
 const STATUS_OPTS = [
@@ -21,14 +23,14 @@ const numStr = (v) => (v === undefined || v === null ? "" : String(v));
 function toForm(p, currency) {
   if (!p) {
     return {
-      id: undefined, handle: "", title: "", description: "", brand: "", category: "", subCategory: "", productType: "", gender: "",
+      id: undefined, handle: "", title: "", shortDescription: "", description: "", brand: "", category: "", subCategory: "", productType: "", gender: "",
       tagsText: "", status: "draft", images: [], options: [], variants: [blankVariant()], currency,
       material: "", care: "", seoTitle: "", seoDescription: "", attrs: [], isFeatured: false,
       keep: {},
     };
   }
   return {
-    id: p.id, handle: p.handle || "", title: p.title || "", description: p.description || "", brand: p.brand || "",
+    id: p.id, handle: p.handle || "", title: p.title || "", shortDescription: p.shortDescription || "", description: p.description || "", brand: p.brand || "",
     category: p.category || "", subCategory: p.subCategory || "", productType: p.productType || "", gender: p.gender || "",
     tagsText: (p.tags || []).join(", "), status: p.status || "active", images: [...(p.images || [])],
     options: (p.options || []).map((o) => ({ name: o.name, valuesText: (o.values || []).join(", ") })),
@@ -75,7 +77,7 @@ function toPayload(f) {
   const attributes = {};
   f.attrs.forEach(({ k, v }) => { if (k.trim()) attributes[k.trim()] = v.trim(); });
   const payload = {
-    title: f.title.trim(), handle: f.handle.trim() || slugify(f.title), description: f.description, brand: f.brand.trim(),
+    title: f.title.trim(), handle: f.handle.trim() || slugify(f.title), shortDescription: f.shortDescription.trim(), description: f.description, brand: f.brand.trim(),
     category: f.category.trim(), subCategory: f.subCategory.trim(), productType: f.productType.trim(), gender: f.gender.trim(),
     tags: f.tagsText.split(",").map((t) => t.trim()).filter(Boolean), status: f.status, images: f.images.map((i) => i.trim()).filter(Boolean),
     options: f.options.filter((o) => o.name.trim()).map((o) => ({ name: o.name.trim(), values: o.valuesText.split(",").map((x) => x.trim()).filter(Boolean) })),
@@ -209,6 +211,20 @@ export default function ProductDrawer({ open, product, isNew, onClose, onSaved, 
     if (open) { setF(toForm(isNew ? null : product, info?.currency)); setErrors({}); }
   }, [open, product, isNew, info?.currency]);
 
+  // Ask AI: what it can see while this drawer is open, and how product-copy proposals land in this form (not saved until you press Save)
+  useAssistantContext(open ? {
+    entityType: "product",
+    label: f.title || (isNew ? "New product" : undefined),
+    entity: product ? { id: product.id, handle: product.handle, category: product.categoryPath?.length ? product.categoryPath.join(" > ") : product.category, brand: product.brand, price: product.price, currency: product.currency, status: product.status } : { isNew: true },
+    draft: { title: f.title, shortDescription: f.shortDescription, description: f.description, brand: f.brand, category: f.category, tags: f.tagsText.split(",").map((t) => t.trim()).filter(Boolean), seoTitle: f.seoTitle, seoDescription: f.seoDescription, material: f.material, care: f.care },
+    readOnly: ro,
+    readOnlyReason: `Products come from ${info?.label || "your source"} — edit them there. Copy the suggestion instead.`,
+  } : null, 10);
+  useAssistantApplier("product", open && !ro ? {
+    draft: f, setDraft: setF, reducers: productFormReducers,
+    peek: () => ({ title: f.title, shortDescription: f.shortDescription, description: f.description, seoTitle: f.seoTitle, seoDescription: f.seoDescription, tags: f.tagsText }),
+  } : null, 10);
+
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e?.target ? e.target.value : e }));
   const setVariant = (i, patch) => setF((s) => ({ ...s, variants: s.variants.map((v, n) => (n === i ? { ...v, ...patch } : v)) }));
   const setOption = (i, patch) => setF((s) => {
@@ -285,6 +301,7 @@ export default function ProductDrawer({ open, product, isNew, onClose, onSaved, 
                 <Select value={f.status} onChange={set("status")} options={STATUS_OPTS} disabled={ro} label="Status" />
               </div>
             </div>
+            <Input label="Short description" hint="One line shown near the price" value={f.shortDescription} onChange={set("shortDescription")} readOnly={ro} maxLength={400} />
             <Textarea label="Description" value={f.description} onChange={set("description")} readOnly={ro} rows={4} />
             <Switch label="Featured" description="Show in featured sorting & hero rails" checked={f.isFeatured} onChange={(v) => setF((s) => ({ ...s, isFeatured: v }))} disabled={ro} />
           </Section>

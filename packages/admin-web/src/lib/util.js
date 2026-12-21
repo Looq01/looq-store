@@ -184,3 +184,76 @@ export function useMedia(query) {
 }
 
 export const MAX_MEDIA_BYTES = 300 * 1024;
+
+/* ---- immutable deep set by path ("hero.title", "/hero/title", "footer.columns.0.title") ---- */
+const BAD_SEG = new Set(["__proto__", "constructor", "prototype"]);
+export function pathSegments(path) {
+  const s = String(path ?? "").trim();
+  const segs = (s.startsWith("/") ? s.slice(1).split("/") : s.split(".")).map((x) => x.trim()).filter(Boolean);
+  if (!segs.length || segs.some((x) => BAD_SEG.has(x))) return null;
+  return segs;
+}
+export function getByPath(obj, path) {
+  const segs = Array.isArray(path) ? path : pathSegments(path);
+  if (!segs) return undefined;
+  let cur = obj;
+  for (const k of segs) { if (cur == null || typeof cur !== "object") return undefined; cur = cur[k]; }
+  return cur;
+}
+/** Returns a new object with `value` at `path`; null when the path is unsafe or crosses a non-container. */
+export function setByPath(obj, path, value) {
+  const segs = Array.isArray(path) ? path : pathSegments(path);
+  if (!segs) return null;
+  const rec = (node, i) => {
+    const k = segs[i];
+    const isArr = Array.isArray(node);
+    if (isArr && !/^\d+$/.test(k)) return null;
+    const base = isArr ? [...node] : { ...node };
+    if (i === segs.length - 1) { base[k] = value; return base; }
+    const child = node[k];
+    if (child === undefined || child === null) return null; // never invent containers
+    if (typeof child !== "object") return null;
+    const next = rec(child, i + 1);
+    if (!next) return null;
+    base[k] = next;
+    return base;
+  };
+  return rec(obj, 0);
+}
+
+/** Seconds left until `until` (ms epoch), ticking each second. 0 when done. */
+export function useCountdown(until) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!until || until <= Date.now()) return undefined;
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(t);
+  }, [until]);
+  return until ? Math.max(0, Math.ceil((until - now) / 1000)) : 0;
+}
+export const fmtClock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+/**
+ * Warn before leaving with unsaved work: tab close/reload (beforeunload) and in-app link clicks.
+ * (Browser back/forward is covered by beforeunload only.)
+ */
+export function useUnsavedGuard(dirty, message = "You have unsaved changes. Leave without saving?") {
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const before = (e) => { e.preventDefault(); e.returnValue = ""; };
+    const click = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target instanceof Element ? e.target.closest("a[href]") : null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      let url;
+      try { url = new URL(a.href, window.location.href); } catch { return; }
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+      if (!window.confirm(message)) { e.preventDefault(); e.stopPropagation(); }
+    };
+    window.addEventListener("beforeunload", before);
+    document.addEventListener("click", click, true);
+    return () => { window.removeEventListener("beforeunload", before); document.removeEventListener("click", click, true); };
+  }, [dirty, message]);
+}

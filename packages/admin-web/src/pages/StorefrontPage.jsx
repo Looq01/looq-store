@@ -10,6 +10,8 @@ import { contrastWithWhite, downloadBlob, errMsg, isHex, safeHttpUrl, useAsync, 
 import { Card, ErrorState, Notice, PageHeader } from "../components/common";
 import { ColumnsEditor, ContactFields, DensityField, LinkListEditor, LogoField, NewsletterSwitch, SocialFields } from "../components/StorefrontFields";
 import { PreviewLayout } from "../components/LivePreview";
+import { useAssistantApplier, useAssistantContext } from "../assistant";
+import { storefrontReducers } from "../assistant/reducers";
 
 const stable = (o) => JSON.stringify(o);
 
@@ -38,6 +40,9 @@ export default function StorefrontPage() {
     window.addEventListener("beforeunload", h);
     return () => window.removeEventListener("beforeunload", h);
   }, [dirty]);
+
+  useAssistantContext(draft ? { entityType: "storefront", label: draft.storeName, draft: { ...draft, home: undefined } } : null, 5);
+  useAssistantApplier("storefront", draft ? { draft, setDraft, reducers: storefrontReducers } : null, 5);
 
   if (q.error && !draft) return (<><PageHeader title="Storefront" /><Card><ErrorState error={q.error} onRetry={q.reload} title="Couldn't load your storefront settings" /></Card></>);
   if (!draft) return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DownloadSimple, FileCsv, FileXls, ShieldCheck, Table } from "@phosphor-icons/react";
+import { ArrowRight, Columns, DownloadSimple, FileCsv, FileXls, PlugsConnected, ShieldCheck, Table } from "@phosphor-icons/react";
 import { Button, SkeletonBlock, toast } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
@@ -7,6 +7,8 @@ import { SOURCES } from "../lib/sources";
 import { downloadBlob, errMsg, useAsync } from "../lib/util";
 import { Card, Collapsible, ErrorState, Notice, PageHeader } from "../components/common";
 import ColumnGuide from "../components/ColumnGuide";
+import SourceConnect from "../components/SourceConnect";
+import { Link } from "react-router-dom";
 import SourceBadge, { CapabilityChips, sourceHealth } from "../components/SourceBadge";
 import { CapabilityMatrix, ConnectionDetails } from "../components/SourceParts";
 import ValidationReport from "../components/ValidationReport";
@@ -52,7 +54,7 @@ export default function Source() {
 
   return (
     <>
-      <PageHeader title="Data source" description="Where your products and orders live. The source is chosen on the server, so your data never passes through the browser." />
+      <PageHeader title="Data source" description="Where your products and orders live. We read your Google Sheet, file or Medusa for you — you don't host anything." />
 
       {q.loading && !d ? (
         <div role="status" aria-label="Loading" className="flex flex-col gap-4">
@@ -103,6 +105,25 @@ export default function Source() {
           </div>
 
           <ValidationReport report={shownReport} onRevalidate={revalidate} revalidating={validating} title="Last validation" />
+
+          {["gsheet", "excel", "csv"].includes(live?.source) && (
+            <Card bodyClassName="p-5 sm:p-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-start gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-tile bg-tile text-ink"><Columns size={22} aria-hidden="true" /></span>
+                  <div className="min-w-0">
+                    <h2 className="text-[1.0625rem] font-semibold text-ink">Column mapping</h2>
+                    <p className="text-body text-ink-muted">Keep your own column names. Match them to our fields, preview the result and fix any row problems — all without touching your sheet.</p>
+                  </div>
+                </div>
+                <Link to="/source/mapping"><Button icon={ArrowRight}>Map columns</Button></Link>
+              </div>
+            </Card>
+          )}
+
+          <Collapsible title="Connect or change your data source" icon={PlugsConnected}>
+            <SourceConnect currentKind={live?.source} connection={d?.connection} compact submitLabel="Save & re-check" onConnected={(r) => { if (r) setReport(r); refreshInfo().catch(() => {}); q.reload(); }} />
+          </Collapsible>
 
           <Collapsible title="Column guide" icon={Table}><ColumnGuide /></Collapsible>
 

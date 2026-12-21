@@ -1,21 +1,22 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, ShieldCheck } from "@phosphor-icons/react";
-import { Button, Chip, Input, SkeletonBlock, toast } from "@looq-store/shared/ui";
+import { ArrowLeft, ArrowRight, ArrowSquareOut, ArrowsClockwise, CheckCircle, ShieldCheck, WarningCircle } from "@phosphor-icons/react";
+import { Button, Input, SkeletonBlock, toast } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
-import { SOURCES, SOURCE_ORDER } from "../lib/sources";
+import { SOURCES } from "../lib/sources";
 import { mergeConfig } from "../lib/storefront";
 import { errMsg, useAsync } from "../lib/util";
 import { Brand } from "../components/Shell";
-import { CodeBlock, Notice } from "../components/common";
+import { Notice, Pill } from "../components/common";
+import SourceConnect from "../components/SourceConnect";
 import SourceBadge, { CapabilityChips } from "../components/SourceBadge";
 import ValidationReport from "../components/ValidationReport";
 import { ContactFields, LogoField, NewsletterSwitch, SocialFields } from "../components/StorefrontFields";
 import { ConnectionDetails } from "../components/SourceParts";
 
-const STEPS = ["Name", "Logo", "Connect", "Validate", "Footer", "Done"];
+const STEPS = ["Name", "Logo", "Connect", "Map columns", "Validate", "Footer", "Done"];
 const EASE = [0.22, 1, 0.36, 1];
 
 function StepHead({ eyebrow, title, text }) {
@@ -41,6 +42,49 @@ function DoneMark() {
   );
 }
 
+const MAP_COPY = {
+  ok: { tone: "success", title: "Your columns are mapped", text: "Every required field has a column. You can review or change the mapping any time." },
+  needs_mapping: { tone: "warning", title: "Match your columns to ours", text: "Your catalogue stays offline until you confirm how your sheet's columns match our fields. We've pre-filled our best guesses." },
+  needs_remap: { tone: "warning", title: "Your sheet's columns changed", text: "Open the mapping screen to fix what changed. Rows whose columns still exist keep working meanwhile." },
+  unsupported: { tone: "info", title: "Nothing to map", text: "This source has its own product structure, so there are no column names to match. Continue to the next step." },
+};
+function MapColumnsStep({ onState }) {
+  const [st, setSt] = useState({ loading: true, data: null, error: null });
+  const load = () => {
+    setSt((s) => ({ ...s, loading: true, error: null }));
+    api.mapping().then((data) => { setSt({ loading: false, data, error: null }); onState?.(data.state); }).catch((error) => { setSt({ loading: false, data: null, error }); onState?.("unknown"); });
+  };
+  useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (st.loading && !st.data) return <div role="status" aria-label="Loading" className="flex flex-col gap-3"><SkeletonBlock className="h-20 w-full" rounded="rounded-card" /><SkeletonBlock className="h-10 w-48" rounded="rounded-pill" /></div>;
+  if (st.error) {
+    const na = [404, 405, 501].includes(st.error.status);
+    return <Notice tone={na ? "info" : "error"} title={na ? "Column mapping isn't available on this server yet" : "Couldn't read your columns"} action={na ? null : <Button size="sm" variant="secondary" onClick={load}>Retry</Button>}>{na ? "You can continue — your standard column names will be used." : st.error.message}</Notice>;
+  }
+  const d = st.data;
+  const c = MAP_COPY[d.state] || MAP_COPY.ok;
+  const missing = d.suggestions?.missingRequired?.length || 0;
+  return (
+    <div className="flex flex-col gap-4">
+      <Notice tone={c.tone} title={c.title}>{c.text}</Notice>
+      {d.state !== "unsupported" && (
+        <>
+          <dl className="grid grid-cols-3 gap-2 text-center">
+            {[["Columns found", d.headers?.length ?? 0], ["Required missing", missing], ["Issues", d.issues?.length ?? 0]].map(([k, v]) => (
+              <div key={k} className="rounded-tile bg-tile px-3 py-2.5"><dt className="text-caption text-ink-muted">{k}</dt><dd className="text-title tabular-nums text-ink">{v}</dd></div>
+            ))}
+          </dl>
+          <div className="flex flex-wrap gap-2">
+            {/* opens in a new tab on purpose (no rel=noopener) so the sign-in carries over; the wizard keeps your answers */}
+            <a href="/source/mapping" target="_blank" className="inline-flex"><Button type="button" icon={ArrowSquareOut}>{d.state === "ok" ? "Review mapping" : "Open the mapping screen"}</Button></a>
+            <Button type="button" variant="secondary" icon={ArrowsClockwise} loading={st.loading} onClick={load}>I'm done — check again</Button>
+          </div>
+          <p className="flex items-start gap-2 text-caption text-ink-muted"><ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden="true" />We only read your sheet — we never write to your product rows.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Onboarding() {
   const { info, storefront, setStorefront, refreshInfo } = useAdmin();
   const navigate = useNavigate();
@@ -53,7 +97,7 @@ export default function Onboarding() {
   const [validating, setValidating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const [snippetKind, setSnippetKind] = useState(null);
+  const [mapState, setMapState] = useState(null);
   const [nameErr, setNameErr] = useState("");
 
   const src = useAsync(() => api.source(), []);
@@ -73,7 +117,7 @@ export default function Onboarding() {
       const r = await api.validateSource();
       setReport(r);
       refreshInfo().catch(() => {});
-      if (advance) go(3);
+      if (advance) go(4);
     } catch (e) {
       toast.error(errMsg(e));
     } finally { setValidating(false); }
@@ -85,7 +129,7 @@ export default function Onboarding() {
     try {
       const res = await api.saveStorefront({ ...form, onboarded: true });
       setStorefront(mergeConfig(res));
-      go(5);
+      go(6);
     } catch (e) {
       setSaveError(errMsg(e));
     } finally { setSaving(false); }
@@ -101,18 +145,16 @@ export default function Onboarding() {
       if (!form.storeName.trim()) { setNameErr("Give your store a name"); return; }
       setNameErr("");
     }
-    if (step === 2) { validate(true); return; }
-    if (step === 4) { finish(); return; }
+    if (step === 3) { validate(true); return; }
+    if (step === 5) { finish(); return; }
     go(step + 1);
   };
 
-  const kind = snippetKind || live?.source || "gsheet";
-  const doc = SOURCES[kind];
-  const blocked = step === 3 && report && !report.live;
-  const warn = step === 3 && report?.live && (report.issues?.length || 0) > 0;
-  const last = step === 5;
+  const blocked = step === 4 && report && !report.live;
+  const warn = step === 4 && report?.live && (report.issues?.length || 0) > 0;
+  const last = step === 6;
 
-  const primaryLabel = step === 2 ? "Validate & continue" : step === 3 ? (warn ? "Continue anyway" : "Continue") : step === 4 ? "Finish setup" : "Continue";
+  const primaryLabel = step === 3 ? (mapState === "needs_mapping" || mapState === "needs_remap" ? "Skip for now & validate" : "Validate & continue") : step === 4 ? (warn ? "Continue anyway" : "Continue") : step === 5 ? "Finish setup" : "Continue";
   const progress = ((step + 1) / STEPS.length) * 100;
 
   return (
@@ -171,33 +213,21 @@ export default function Onboarding() {
 
                 {step === 2 && (
                   <>
-                    <StepHead eyebrow="Step 3" title="Your data source" text="This is where your products and orders live." />
+                    <StepHead eyebrow="Step 3" title="Connect your data" text="Tell us where your products live. You don't host anything — we read it for you." />
                     {src.loading && !src.data && !live ? (
                       <div role="status" aria-label="Loading" className="flex flex-col gap-3"><SkeletonBlock className="h-10 w-64" rounded="rounded-pill" /><SkeletonBlock className="h-32 w-full" rounded="rounded-card" /></div>
-                    ) : src.error && !live ? (
-                      <Notice tone="error" title="Couldn't read the source" action={<Button size="sm" variant="secondary" onClick={src.reload}>Retry</Button>}>{src.error.message}</Notice>
                     ) : (
                       <div className="flex flex-col gap-5">
                         <div className="flex flex-col gap-3 rounded-card border border-border p-4">
-                          <SourceBadge info={live} size="lg" interactive={false} className="self-start" />
+                          <div className="flex flex-wrap items-center gap-2"><span className="text-label text-ink-muted">Connected now</span><SourceBadge info={live} interactive={false} /></div>
                           <CapabilityChips capabilities={live?.capabilities} />
                           <ConnectionDetails connection={src.data?.connection} />
                         </div>
-
-                        <div className="flex items-start gap-2 rounded-card bg-tile px-4 py-3 text-body text-ink">
-                          <ShieldCheck size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
-                          <p>{SOURCES[live?.source]?.explain[0]}</p>
-                        </div>
-
-                        <details className="rounded-card border border-border px-4 py-3">
-                          <summary className="cursor-pointer select-none text-label font-semibold text-ink">How do I switch to a different source?</summary>
-                          <p className="mt-2 text-body text-ink-muted">The source is chosen by the <code className="rounded bg-tile px-1">STORE_SOURCE</code> setting in your server's <code className="rounded bg-tile px-1">.env</code> file — not here — so your credentials never touch the browser. Set it, restart the server, and this page will show the new source.</p>
-                          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto py-0.5" role="group" aria-label="Source type">
-                            {SOURCE_ORDER.map((k) => <Chip key={k} label={SOURCES[k].name} selected={kind === k} onClick={() => setSnippetKind(k)} />)}
-                          </div>
-                          <p className="mt-3 text-body text-ink-muted">{doc.short}</p>
-                          <div className="mt-3"><CodeBlock code={doc.env} label={`.env — ${doc.name}`} /></div>
-                        </details>
+                        <SourceConnect currentKind={live?.source} connection={src.data?.connection} submitLabel="Connect & check"
+                          onConnected={(r) => { if (r) setReport(r); refreshInfo().catch(() => {}); src.reload(); go(3); }} />
+                        {SOURCES[live?.source]?.explain?.[0] && (
+                          <div className="flex items-start gap-2 rounded-card bg-tile px-4 py-3 text-body text-ink"><ShieldCheck size={20} className="mt-0.5 shrink-0" aria-hidden="true" /><p>{SOURCES[live.source].explain[0]}</p></div>
+                        )}
                       </div>
                     )}
                   </>
@@ -205,20 +235,27 @@ export default function Onboarding() {
 
                 {step === 3 && (
                   <>
-                    <StepHead eyebrow="Step 4" title="Checking your data" text="We read your source and make sure the columns we need are there." />
-                    {validating && !report ? (
-                      <div role="status" aria-label="Validating" className="h-40 animate-pulse rounded-card bg-tile" />
-                    ) : (
-                      <ValidationReport report={report} onRevalidate={() => validate(false)} revalidating={validating} collapsible={false} title="Validation report" />
-                    )}
-                    {blocked && <Notice tone="error" className="mt-4" title="Fix the missing columns first">Add the red column headers to your {live?.label || "source"}, then press “Re-validate”. Your store can't go live without them.</Notice>}
-                    {warn && <Notice tone="warning" className="mt-4" title="A few things to look at">Your store works, but some rows have issues. You can fix them later from the Source page.</Notice>}
+                    <StepHead eyebrow="Step 4" title="Map your columns" text="Your sheet can keep its own column names. Tell us which one is the price, the title and so on." />
+                    <MapColumnsStep onState={setMapState} />
                   </>
                 )}
 
                 {step === 4 && (
                   <>
-                    <StepHead eyebrow="Step 5" title="Footer basics" text="Shoppers look here for ways to reach you. Everything is optional." />
+                    <StepHead eyebrow="Step 5" title="Checking your data" text="We read your source and make sure the columns we need are there." />
+                    {validating && !report ? (
+                      <div role="status" aria-label="Validating" className="h-40 animate-pulse rounded-card bg-tile" />
+                    ) : (
+                      <ValidationReport report={report} onRevalidate={() => validate(false)} revalidating={validating} collapsible={false} title="Validation report" />
+                    )}
+                    {blocked && <Notice tone="error" className="mt-4" title="Fix the missing columns first">Go back and map the required columns (or add the missing headers to your {live?.label || "source"}), then press “Re-validate”. Your store can't go live without them.</Notice>}
+                    {warn && <Notice tone="warning" className="mt-4" title="A few things to look at">Your store works, but some rows have issues. You can fix them later from the Source page.</Notice>}
+                  </>
+                )}
+
+                {step === 5 && (
+                  <>
+                    <StepHead eyebrow="Step 6" title="Footer basics" text="Shoppers look here for ways to reach you. Everything is optional." />
                     <div className="flex flex-col gap-6">
                       <ContactFields contact={form.contact} onChange={(contact) => set({ contact })} />
                       <div>
@@ -232,7 +269,7 @@ export default function Onboarding() {
                   </>
                 )}
 
-                {step === 5 && (
+                {step === 6 && (
                   <div className="py-6 text-center">
                     <DoneMark />
                     <h1 className="mt-4 text-display text-ink">You're all set</h1>
@@ -247,7 +284,7 @@ export default function Onboarding() {
           {!last && (
             <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-5">
               <Button variant="ghost" icon={ArrowLeft} onClick={() => go(step - 1)} disabled={step === 0 || saving || validating}>Back</Button>
-              <Button type="button" size="lg" loading={saving || (validating && step === 2)} disabled={blocked || (step === 3 && !report)} disabledReason={blocked ? "Add the missing columns, then re-validate" : undefined} onClick={next}>
+              <Button type="button" size="lg" loading={saving || (validating && step === 3)} disabled={blocked || (step === 4 && !report)} disabledReason={blocked ? "Add the missing columns, then re-validate" : undefined} onClick={next}>
                 {primaryLabel}
               </Button>
             </div>

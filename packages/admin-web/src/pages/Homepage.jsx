@@ -9,6 +9,8 @@ import { useAdmin } from "../lib/context";
 import { MAX_SECTIONS, SECTION_TYPES, cleanSections, defaultSections, newSection, normalizeSections, sectionSummary, typeLabel, validateAll } from "../lib/home";
 import { mergeConfig } from "../lib/storefront";
 import { clone, errMsg, stable, useAsync } from "../lib/util";
+import { useAssistantApplier, useAssistantContext } from "../assistant";
+import { homepageReducers } from "../assistant/reducers";
 import { Card, ErrorState, Notice, PageHeader, Pill } from "../components/common";
 import { PreviewLayout } from "../components/LivePreview";
 import SectionEditor from "../components/home/SectionEditors";
@@ -174,6 +176,15 @@ export default function Homepage() {
 
   const previewConfig = useMemo(() => (cfg && sections ? { ...cfg, home: { sections: cleanSections(sections) } } : null), [cfg, sections]);
   const previewProps = useMemo(() => ({ config: previewConfig, defaultRoute: "/" }), [previewConfig]);
+
+  const openSection = sections?.find((s) => s.id === openId) || null;
+  useAssistantContext(sections ? {
+    entityType: "homepage",
+    label: openSection ? typeLabel(openSection.type) : undefined,
+    entity: openSection ? { openSection: { id: openSection.id, type: openSection.type } } : undefined,
+    draft: { sections },
+  } : null, 5);
+  useAssistantApplier("homepage", sections ? { draft: sections, setDraft: setSections, reducers: homepageReducers } : null, 5);
 
   const update = useCallback((id, next) => setSections((list) => list.map((s) => (s.id === id ? next : s))), []);
   const moveBy = useCallback((id, d) => setSections((list) => {

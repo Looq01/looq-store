@@ -99,7 +99,7 @@ function CreativeDialog({ open, initial, onClose, onSaved }) {
   );
 }
 
-export default function Creatives() {
+export default function Creatives({ prefill, onPrefillUsed }) {
   const reduced = useReducedMotion();
   const list = useAsync(async () => {
     const [c, s] = await Promise.all([api.adCreatives(), api.adStats().catch(() => null)]);
@@ -108,6 +108,12 @@ export default function Creatives() {
   const [dlg, setDlg] = useState({ open: false, initial: null });
   const [del, setDel] = useState(null);
   const [delBusy, setDelBusy] = useState(false);
+  // the assistant proposed a creative: open the "New direct ad" dialog filled in (paused, nothing saved)
+  useEffect(() => {
+    if (!prefill) return;
+    setDlg({ open: true, initial: prefill });
+    onPrefillUsed?.();
+  }, [prefill, onPrefillUsed]);
 
   const rows = list.data?.creatives || [];
   const stats = list.data?.stats || {};

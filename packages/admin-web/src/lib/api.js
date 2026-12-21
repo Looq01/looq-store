@@ -1,20 +1,32 @@
 import { toast } from "@looq-store/shared/ui";
 
-/** Base URL of the store API. Empty = same origin (Vite dev proxy / reverse proxy). Set at BUILD time. */
+/** Base URL of the platform API. Empty = same origin (Vite dev proxy / reverse proxy). Set at BUILD time. */
 export const API_BASE = (import.meta.env.VITE_STORE_API_URL || "").replace(/\/+$/, "");
+/** Absolute API origin (shown to owners, e.g. the Google redirect URI). */
+export const apiOrigin = () => API_BASE || (typeof window !== "undefined" ? window.location.origin : "");
+/** The one place the admin assistant endpoint lives. */
+export const ASSISTANT_PATH = "/api/admin/assistant";
 
-const KEY = "looq.adminKey";
-/** The admin key lives ONLY in sessionStorage (cleared when the tab closes). Never in env / bundle. */
-export const keyStore = {
-  get: () => {
-    try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; }
-  },
-  set: (k) => {
-    try { sessionStorage.setItem(KEY, k); } catch { /* storage blocked */ }
-  },
-  clear: () => {
-    try { sessionStorage.removeItem(KEY); } catch { /* storage blocked */ }
-  },
+/* ------------------------------------------------------------------ session
+ * Bearer mode: the admin is usually hosted on another origin than the API, so we log in with
+ * `X-Auth-Mode: bearer`, keep the access token in sessionStorage ONLY and send `Authorization: Bearer`
+ * (no CSRF needed). Cookie mode is a fallback used only after "Continue with Google" (the API sets its
+ * session cookie in that flow); it needs `X-CSRF-Token` on writes.
+ */
+const TOKEN_KEY = "looq.accessToken";
+const MODE_KEY = "looq.authMode";
+let csrf = "";
+const ss = {
+  get: (k) => { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } },
+  set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* storage blocked */ } },
+  del: (k) => { try { sessionStorage.removeItem(k); } catch { /* storage blocked */ } },
+};
+export const session = {
+  token: () => ss.get(TOKEN_KEY),
+  mode: () => (ss.get(TOKEN_KEY) ? "bearer" : ss.get(MODE_KEY) === "cookie" ? "cookie" : "none"),
+  setToken: (t) => { ss.set(TOKEN_KEY, t); ss.del(MODE_KEY); },
+  setCookieMode: (csrfToken) => { ss.del(TOKEN_KEY); ss.set(MODE_KEY, "cookie"); csrf = csrfToken || ""; },
+  clear: () => { ss.del(TOKEN_KEY); ss.del(MODE_KEY); csrf = ""; },
 };
 
 let onUnauthorized = () => {};
@@ -24,45 +36,61 @@ export const setUnauthorizedHandler = (fn) => {
 };
 
 export class ApiError extends Error {
-  constructor(status, code, message, details) {
+  constructor(status, code, message, details, retryAfter) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.details = details;
+    /** seconds, on 429 */
+    this.retryAfter = retryAfter;
   }
 }
 
 let lastRateToast = 0;
 
-async function request(path, { method = "GET", json, raw, headers = {}, key, silent401 = false, response = "json", signal } = {}) {
-  const h = { Accept: "application/json", "X-Admin-Key": key ?? keyStore.get(), ...headers };
+async function request(path, { method = "GET", json, raw, headers = {}, auth = true, adminKey, bearerLogin = false, silent401 = false, quiet429 = false, response = "json", signal, cookies } = {}) {
+  const h = { Accept: "application/json", ...headers };
+  const mode = session.mode();
+  let credentials = cookies ? "include" : "omit";
+  const sendsSession = auth && !adminKey && mode !== "none";
+  if (auth && !adminKey) {
+    if (mode === "bearer") h.Authorization = `Bearer ${session.token()}`;
+    else if (mode === "cookie") {
+      credentials = "include";
+      if (method !== "GET" && method !== "HEAD" && csrf) h["X-CSRF-Token"] = csrf;
+    }
+  }
+  if (bearerLogin) h["X-Auth-Mode"] = "bearer";
+  if (adminKey) h["X-Admin-Key"] = adminKey; // one-time setup key: sent for this single call, never stored
   let body;
   if (json !== undefined) { h["Content-Type"] = "application/json"; body = JSON.stringify(json); }
   else if (raw !== undefined) { h["Content-Type"] = "application/octet-stream"; body = raw; }
 
   let res;
   try {
-    res = await fetch(`${API_BASE}${path}`, { method, headers: h, body, signal, credentials: "omit", cache: "no-store" });
+    res = await fetch(`${API_BASE}${path}`, { method, headers: h, body, signal, credentials, cache: "no-store" });
   } catch (e) {
     if (e?.name === "AbortError") throw e;
-    throw new ApiError(0, "network", `Can't reach the store API${API_BASE ? ` at ${API_BASE}` : ""}. Is the server running?`);
+    throw new ApiError(0, "network", `Can't reach the platform API${API_BASE ? ` at ${API_BASE}` : ""}. Check your connection or the API address.`);
   }
 
   if (!res.ok) {
     let payload = null;
     try { payload = await res.json(); } catch { /* not json */ }
     const err = payload?.error || {};
-    if (res.status === 401 && !silent401) onUnauthorized();
-    if (res.status === 429 && Date.now() - lastRateToast > 3000) {
+    const retry = Number(err.details?.retryAfterSeconds ?? err.retryAfterSeconds ?? payload?.retryAfterSeconds ?? res.headers.get("retry-after"));
+    if (res.status === 401 && sendsSession && !silent401) onUnauthorized();
+    if (res.status === 429 && !quiet429 && Date.now() - lastRateToast > 3000) {
       lastRateToast = Date.now();
-      toast.warning("Too many attempts — please wait a minute and try again.");
+      toast.warning("Too many requests — please wait a moment and try again.");
     }
     throw new ApiError(
       res.status,
-      err.code || (res.status === 401 ? "unauthorized" : res.status === 429 ? "rate_limited" : "error"),
-      err.message || (res.status === 401 ? "Admin key rejected." : res.status === 429 ? "Too many attempts, wait a bit." : `Request failed (${res.status})`),
-      err.details
+      err.code || (res.status === 401 ? "unauthorized" : res.status === 403 ? "forbidden" : res.status === 429 ? "rate_limited" : "error"),
+      err.message || (res.status === 401 ? "Please sign in again." : res.status === 403 ? "You don't have access to this." : res.status === 429 ? "Too many requests, wait a bit." : `Request failed (${res.status})`),
+      err.details,
+      Number.isFinite(retry) && retry > 0 ? retry : undefined
     );
   }
   if (response === "blob") {
@@ -80,24 +108,50 @@ const qs = (params = {}) => {
   const s = p.toString();
   return s ? `?${s}` : "";
 };
+const enc = encodeURIComponent;
+/** Tolerate `{ items: [] }`, `{ users: [] }` or a bare array. */
+export const listOf = (r, ...keys) => (Array.isArray(r) ? r : keys.map((k) => r?.[k]).find(Array.isArray) || r?.items || []);
 
 export const api = {
-  /** Validate a candidate key without triggering the global "signed out" handler. */
-  ping: (key) => request("/api/admin/ping", { key, silent401: true }),
+  /* ---- auth (public + session) ---- */
+  tenantPublic: () => request("/api/tenant/public", { auth: false }),
+  authProviders: () => request("/api/auth/providers", { auth: false }),
+  login: (email, password) => request("/api/auth/login", { method: "POST", json: { email, password }, auth: false, bearerLogin: true, quiet429: true }),
+  logout: () => request("/api/auth/logout", { method: "POST", silent401: true }),
+  me: (opts = {}) => request("/api/auth/me", { silent401: true, ...opts }),
+  forgot: (email) => request("/api/auth/forgot", { method: "POST", json: { email }, auth: false, quiet429: true }),
+  reset: (token, password) => request("/api/auth/reset", { method: "POST", json: { token, password }, auth: false, quiet429: true }),
+  resendVerification: (email) => request("/api/auth/resend", { method: "POST", json: { email }, auth: false, quiet429: true }),
+  /** First run: creates the first admin. `setupKey` (ADMIN_KEY) is sent as X-Admin-Key for this one call and never stored. */
+  bootstrapAdmin: (setupKey, body) => request("/api/admin/bootstrap-admin", { method: "POST", json: body, adminKey: setupKey, bearerLogin: true, quiet429: true }),
+  googleStartUrl: (redirect = "/?signin=google") => `${API_BASE}/api/auth/google/start${qs({ redirect })}`,
+
+  /* ---- admin: overview + source ---- */
+  ping: () => request("/api/admin/ping", { silent401: true }),
   stats: () => request("/api/admin/stats"),
   source: () => request("/api/admin/source"),
   validateSource: () => request("/api/admin/source/validate", { method: "POST" }),
   template: (format) => request(`/api/admin/source/template${qs({ format })}`, { response: "blob" }),
+  sourceConfig: () => request("/api/admin/source/config"),
+  saveSourceConfig: (cfg) => request("/api/admin/source/config", { method: "PUT", json: cfg }),
 
+  /* ---- column mapping ---- */
+  mapping: (signal) => request("/api/admin/source/mapping", { signal }),
+  checkMapping: () => request("/api/admin/source/mapping/check", { method: "POST" }),
+  previewMapping: (draft, signal) => request("/api/admin/source/mapping/preview", { method: "POST", json: draft, signal }),
+  saveMapping: (draft) => request("/api/admin/source/mapping", { method: "PUT", json: draft }),
+  mappingHistory: () => request("/api/admin/source/mapping/history"),
+
+  /* ---- products / orders ---- */
   products: (params) => request(`/api/admin/products${qs(params)}`),
   createProduct: (p) => request("/api/admin/products", { method: "POST", json: p }),
-  updateProduct: (id, p) => request(`/api/admin/products/${encodeURIComponent(id)}`, { method: "PUT", json: p }),
-  deleteProduct: (id) => request(`/api/admin/products/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  adjustStock: (id, body) => request(`/api/admin/products/${encodeURIComponent(id)}/stock`, { method: "PATCH", json: body }),
+  updateProduct: (id, p) => request(`/api/admin/products/${enc(id)}`, { method: "PUT", json: p }),
+  deleteProduct: (id) => request(`/api/admin/products/${enc(id)}`, { method: "DELETE" }),
+  adjustStock: (id, body) => request(`/api/admin/products/${enc(id)}/stock`, { method: "PATCH", json: body }),
 
   orders: (params) => request(`/api/admin/orders${qs(params)}`),
-  order: (id) => request(`/api/admin/orders/${encodeURIComponent(id)}`),
-  setOrderStatus: (id, status) => request(`/api/admin/orders/${encodeURIComponent(id)}/status`, { method: "PATCH", json: { status } }),
+  order: (id) => request(`/api/admin/orders/${enc(id)}`),
+  setOrderStatus: (id, status) => request(`/api/admin/orders/${enc(id)}/status`, { method: "PATCH", json: { status } }),
 
   importProducts: (buffer, filename, dryRun) =>
     request(`/api/admin/import${qs({ filename, dryRun: dryRun ? 1 : undefined })}`, { method: "POST", raw: buffer }),
@@ -105,9 +159,21 @@ export const api = {
   storefront: () => request("/api/admin/storefront"),
   saveStorefront: (cfg) => request("/api/admin/storefront", { method: "PUT", json: cfg }),
   importStorefront: (buffer, filename) => request(`/api/admin/storefront/import${qs({ filename })}`, { method: "POST", raw: buffer }),
+
+  /* ---- settings ---- */
+  adminAuth: () => request("/api/admin/auth"),
+  saveAdminAuth: (cfg) => request("/api/admin/auth", { method: "PUT", json: cfg }),
+  users: () => request("/api/admin/users"),
+  createUser: (u) => request("/api/admin/users", { method: "POST", json: u }),
+  updateUser: (id, patch) => request(`/api/admin/users/${enc(id)}`, { method: "PATCH", json: patch }),
+  tenant: () => request("/api/admin/tenant"),
+  saveTenant: (t) => request("/api/admin/tenant", { method: "PUT", json: t }),
+
+  /* ---- admin AI ---- */
+  assistant: (body, signal) => request(ASSISTANT_PATH, { method: "POST", json: body, signal }),
 };
 
-/* ---- v2: ads, sponsored products, public catalogue helpers (best-effort, used by pickers/preview) ---- */
+/* ---- ads, sponsored products, public catalogue helpers (pickers/preview) ---- */
 const publicGet = async (path, signal) => {
   const res = await fetch(`${API_BASE}${path}`, { headers: { Accept: "application/json" }, signal, credentials: "omit" });
   if (!res.ok) throw new ApiError(res.status, "error", `Request failed (${res.status})`);
@@ -119,12 +185,11 @@ Object.assign(api, {
   saveAds: (cfg) => request("/api/admin/ads", { method: "PUT", json: cfg }),
   adCreatives: () => request("/api/admin/ads/creatives"),
   createCreative: (c) => request("/api/admin/ads/creatives", { method: "POST", json: c }),
-  updateCreative: (id, c) => request(`/api/admin/ads/creatives/${encodeURIComponent(id)}`, { method: "PUT", json: c }),
-  deleteCreative: (id) => request(`/api/admin/ads/creatives/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  updateCreative: (id, c) => request(`/api/admin/ads/creatives/${enc(id)}`, { method: "PUT", json: c }),
+  deleteCreative: (id) => request(`/api/admin/ads/creatives/${enc(id)}`, { method: "DELETE" }),
   adStats: () => request("/api/admin/ads/stats"),
-  setSponsored: (id, sponsored) => request(`/api/admin/products/${encodeURIComponent(id)}/sponsored`, { method: "PATCH", json: { sponsored } }),
+  setSponsored: (id, sponsored) => request(`/api/admin/products/${enc(id)}/sponsored`, { method: "PATCH", json: { sponsored } }),
 
-  /** Public, unauthenticated catalogue reads (category / collection pickers, preview routes). */
   categoriesTop: (signal) => publicGet("/api/categories?depth=1", signal),
   categorySearch: (q, signal) => publicGet(`/api/categories/search${qs({ q, limit: 12 })}`, signal),
   collections: (signal) => publicGet("/api/collections", signal),

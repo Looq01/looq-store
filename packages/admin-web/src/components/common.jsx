@@ -279,7 +279,7 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, width
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[900] flex justify-end">
+        <div className="fixed inset-0 z-[900] flex justify-end transition-[right] duration-300" style={{ right: "var(--ai-w, 0px)" }}>
           <motion.div
             className="absolute inset-0 bg-black/35 backdrop-blur-[2px]"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}

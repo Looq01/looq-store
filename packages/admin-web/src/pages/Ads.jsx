@@ -12,6 +12,8 @@ import { Card, CodeBlock, Collapsible, ErrorState, Labeled, MiniInput, MiniSelec
 import { PreviewLayout } from "../components/LivePreview";
 import SlotPreviewDialog from "../components/ads/SlotPreview";
 import Creatives from "../components/ads/Creatives";
+import { useAssistantApplier, useAssistantContext } from "../assistant";
+import { adsReducers, cleanCreativePrefill } from "../assistant/reducers";
 
 const TABS = [
   { id: "providers", label: "Providers", icon: SlidersHorizontal },
@@ -231,6 +233,7 @@ export default function Ads() {
   const [baseline, setBaseline] = useState("");
   const [saving, setSaving] = useState(false);
   const [okFlag, setOkFlag] = useState(false);
+  const [prefill, setPrefill] = useState(null);
 
   useEffect(() => {
     if (q.data && !ads) { const m = mergeAds(q.data); setAds(m); setBaseline(stable(m)); }
@@ -253,6 +256,15 @@ export default function Ads() {
   const total = counts ? counts.providers + counts.placements + counts.adstxt : 0;
 
   const previewProps = useMemo(() => ({ config: sf.data ? mergeConfig(sf.data) : null, ads: ads ? cleanAds(ads) : undefined, defaultRoute: "/", routes: ADS_ROUTES }), [sf.data, ads]);
+
+  useAssistantContext(ads ? {
+    entityType: "ads",
+    draft: { enabled: ads.enabled, google: { enabled: ads.google.enabled }, thirdparty: { enabled: ads.thirdparty.enabled }, placements: ads.placements.map(({ thirdpartySnippet, ...p }) => p) },
+  } : null, 5);
+  useAssistantApplier("ads", ads ? {
+    draft: ads, setDraft: setAds, reducers: adsReducers,
+    actions: { create_creative: (op) => { setTab("creatives"); setPrefill(cleanCreativePrefill(op.creative)); return true; } },
+  } : null, 5);
 
   if (q.error && !ads) return (<><PageHeader title="Ads" /><Card><ErrorState error={q.error} onRetry={q.reload} title="Couldn't load your ad settings" /></Card></>);
   if (!ads) return (
@@ -318,7 +330,7 @@ export default function Ads() {
           >
             {tab === "providers" && <ProvidersTab ads={ads} set={set} errors={errors.providers} />}
             {tab === "placements" && <PlacementsTab ads={ads} set={set} errors={errors.placements} />}
-            {tab === "creatives" && <Creatives />}
+            {tab === "creatives" && <Creatives prefill={prefill} onPrefillUsed={() => setPrefill(null)} />}
             {tab === "adstxt" && <AdsTxtTab ads={ads} set={set} errors={errors} />}
           </motion.div>
         </AnimatePresence>
