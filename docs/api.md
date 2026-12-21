@@ -177,3 +177,22 @@ Auto-confirmed only when every required field maps with confidence ≥ 0.85; oth
 ## Misc
 
 `GET/PUT /api/admin/tenant` — owner-editable tenant settings `{ name, aiEnabled }`; read-only flags `aiCanCompletePayment`, `mcpEnabled` (entitlement), `backend`.
+
+---
+
+# v4 additions — branding/pages, Telegram integration, relay
+
+## Branding, pages, "Powered by looq"
+`StorefrontConfig` gained `theme` (`background` white|warm|cool, `fontPair` inter|serif-sans|rounded; the server rejects an `accent` with poor contrast against white text), `faviconUrl`, `pages` (Markdown per `StorePageKey`: terms, privacy, shipping, returns, about, contact, faq; `{{store_name}}`-style placeholders substituted at render time; empty = `DEFAULT_PAGES` placeholder text) and `whiteLabel` (server controlled; the admin can never set it). `GET /api/storefront` returns the merged config. The storefront MUST always render a small "Powered by looq" footer badge unless `whiteLabel === true`. Markdown is rendered safely by the clients (no raw HTML).
+
+## Telegram (admin only; bot token/secret only from server env)
+| Endpoint | Notes |
+|---|---|
+| `GET /api/admin/integrations/telegram` | `TelegramStatus` (`configured:false` when no bot token) |
+| `POST /api/admin/integrations/telegram/link` | one-time 10-minute code → `TelegramLink` (`deepLink` = `https://t.me/<bot>?start=<code>`) |
+| `DELETE /api/admin/integrations/telegram` | disconnect the calling admin |
+| `PUT /api/admin/integrations/telegram/prefs` | `NotifyPrefs` |
+| `POST /api/admin/integrations/telegram/test` | sends a test message to the calling admin |
+| `POST /api/integrations/telegram/webhook` | Telegram → server; header `X-Telegram-Bot-Api-Secret-Token` checked |
+| `GET/PUT /api/admin/integrations/relay` | `{ hasKey, keyHint?, webhookUrl? }`; `POST …/relay/key` rotates and returns the key ONCE |
+| `POST /api/integrations/telegram/relay` | bot-to-bot/automation commands, `X-Relay-Key` per-tenant key |
