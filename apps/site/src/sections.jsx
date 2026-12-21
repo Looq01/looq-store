@@ -260,7 +260,7 @@ export function OpenSource() {
 export function Pricing() {
   const plans = [
     { name: "Self-hosted", price: "Free", per: "forever", note: "Open source, AGPL-3.0", cta: "Read the setup guide", href: "#open-source", items: ["Your own domain", "All order modes and the AI assistant", "Google Sheet, Excel, CSV or Medusa", "You run the server"] },
-    { name: "Hosted", price: "About $5", per: "a month, planned", note: "Early access: join the list", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looq.app with HTTPS", "Nothing to run or update", "All order modes and the AI assistant", "Small “Powered by looq” in the footer"] },
+    { name: "Hosted", price: "₹299", per: "a month + GST", note: "Or ₹2,999 a year. Early access: join the list.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looq.app with HTTPS", "Nothing to run or update", "All order modes and the AI assistant", "1,000 AI replies a month included", "No fee per order, ever"] },
   ];
   return (
     <section id="pricing" className="scroll-mt-24 py-20 sm:py-28">
@@ -269,7 +269,7 @@ export function Pricing() {
         <Stagger className="mx-auto mt-12 grid max-w-[880px] gap-5 md:grid-cols-2">
           {plans.map((p) => (
             <Item key={p.name} className={`relative flex flex-col rounded-[24px] border p-7 ${p.featured ? "border-ink bg-ink text-white" : "border-border bg-white"}`}>
-              {p.featured && <span className="absolute -top-3 left-7 rounded-pill bg-accent px-3 py-1 text-caption font-bold text-white">Early access</span>}
+              {p.featured && <span className="absolute -top-3 left-7 rounded-pill bg-accent px-3 py-1 text-caption font-bold text-white">Most stores pick this</span>}
               <p className="text-title">{p.name}</p>
               <p className="mt-4 flex flex-wrap items-baseline gap-x-2"><span className="whitespace-nowrap text-[44px] font-extrabold tracking-[-0.04em]">{p.price}</span><span className={p.featured ? "text-white/60" : "text-ink-muted"}>{p.per}</span></p>
               <p className={`text-[14px] ${p.featured ? "text-white/60" : "text-ink-muted"}`}>{p.note}</p>
@@ -294,6 +294,7 @@ const FAQ = [
   ["What if my columns are messy?", "looq maps your columns for you and asks you to confirm anything it isn't sure about. If you rename or remove a column later, it flags it instead of breaking your shop."],
   ["Does the AI need an API key?", "No. A built-in demo engine works out of the box. Add your own model key when you want full answers. It only shows real products from your catalogue and can never complete a payment."],
   ["I already run Medusa. Can I use it?", "Yes. Point looq store at your Medusa backend and you get the storefront, the AI assistant and the order modes on top of it."],
+  ["Why ₹299, and what if I sell a lot?", "The price covers hosting, HTTPS and the AI assistant with room to spare, so it stays flat. We never take a cut of your orders. If your shop needs more than 1,000 AI replies a month, add your own model key and it keeps working with no extra charge from us."],
   ["What does AGPL-3.0 mean for me?", "You can use, change and self-host it for free. If you offer a modified version to others over a network, you share those changes under the same licence."],
 ];
 export function Faq() {

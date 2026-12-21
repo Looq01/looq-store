@@ -51,7 +51,7 @@ The landing/marketing site is not in this repo yet. It should live in `apps/site
 
 ## Roadmap: multi-store hosting
 
-A self-serve builder where an owner connects a sheet, picks colours and publishes at `<store>.<our-domain>` for about $5/month. The apps already resolve their tenant from the host/API (`/api/tenant/public`), so the same build serves many stores. Not built: billing, builder UI, custom domains.
+A self-serve builder where an owner connects a sheet, picks colours and publishes at `<store>.<our-domain>` for ₹299/month + GST (₹2,999/year), with no fee per order. See [docs/pricing.md](docs/pricing.md) for the cost model. The apps already resolve their tenant from the host/API (`/api/tenant/public`), so the same build serves many stores. Not built: billing, builder UI, custom domains.
 
 ## Status
 
