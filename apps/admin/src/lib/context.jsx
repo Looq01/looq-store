@@ -21,7 +21,7 @@ export function AdminProvider({ children }) {
   const [storefront, setStorefront] = useState(null);
   const [notice, setNotice] = useState("");
   const alive = useRef(true);
-  useEffect(() => () => { alive.current = false; }, []);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []); // StrictMode re-mounts: reset on mount
 
   const reset = useCallback((msg = "") => {
     session.clear();

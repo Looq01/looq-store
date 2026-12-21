@@ -13,7 +13,7 @@ export default function AuthProvider({ children }) {
   const { refreshCart, ready } = useStore();
   const [state, setState] = useState({ loading: true, user: null, providers: null });
   const alive = useRef(true);
-  useEffect(() => () => { alive.current = false; }, []);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []); // StrictMode re-mounts: reset on mount
 
   const boot = useCallback(async () => {
     const [p, me] = await Promise.allSettled([authBackend.providers(), authBackend.me()]);
