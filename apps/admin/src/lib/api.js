@@ -124,7 +124,7 @@ export const api = {
   resendVerification: (email) => request("/api/auth/resend", { method: "POST", json: { email }, auth: false, quiet429: true }),
   /** First run: creates the first admin. `setupKey` (ADMIN_KEY) is sent as X-Admin-Key for this one call and never stored. */
   bootstrapAdmin: (setupKey, body) => request("/api/admin/bootstrap-admin", { method: "POST", json: body, adminKey: setupKey, bearerLogin: true, quiet429: true }),
-  googleStartUrl: (redirect = "/?signin=google") => `${API_BASE}/api/auth/google/start${qs({ redirect })}`,
+  googleStartUrl: (redirect = "/?signin=google") => `${API_BASE}/api/auth/google/start${qs({ redirect, app: "admin" })}`,
 
   /* ---- admin: overview + source ---- */
   ping: () => request("/api/admin/ping", { silent401: true }),
