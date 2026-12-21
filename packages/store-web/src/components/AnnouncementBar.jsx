@@ -1,0 +1,33 @@
+import { useEffect, useState } from "react";
+import { X } from "@phosphor-icons/react";
+import { useStore } from "../store/StoreProvider";
+
+const KEY = "looq.announcement.dismissed";
+
+export default function AnnouncementBar() {
+  const { config } = useStore();
+  const text = (config.announcement || "").trim();
+  const [dismissed, setDismissed] = useState(() => {
+    try { return window.sessionStorage.getItem(KEY) === text; } catch { return false; }
+  });
+  useEffect(() => {
+    try { setDismissed(window.sessionStorage.getItem(KEY) === text); } catch { /* ignore */ }
+  }, [text]);
+  if (!text || dismissed) return null;
+  return (
+    <div className="relative bg-ink text-bg" role="region" aria-label="Announcement">
+      <p className="mx-auto max-w-[1280px] px-10 py-2 text-center text-caption font-medium leading-5 sm:text-label">{text}</p>
+      <button
+        type="button"
+        aria-label="Dismiss announcement"
+        onClick={() => {
+          try { window.sessionStorage.setItem(KEY, text); } catch { /* ignore */ }
+          setDismissed(true);
+        }}
+        className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-pill text-bg/80 transition-colors hover:bg-bg/15 hover:text-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bg"
+      >
+        <X size={14} weight="bold" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
