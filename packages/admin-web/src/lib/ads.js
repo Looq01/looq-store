@@ -1,4 +1,4 @@
-import { AD_FLUID_HEIGHT, AD_PLACEMENT_LABELS, AD_SLOT_SIZES, DEFAULT_ADS } from "@looq-store/core";
+import { AD_FLUID_HEIGHT, AD_PLACEMENT_LABELS, AD_SLOT_SIZES, DEFAULT_ADS } from "@looq-store/shared";
 import { clone, isHttpUrl, isHttpsUrl } from "./util";
 
 export const PLACEMENT_IDS = Object.keys(AD_PLACEMENT_LABELS);

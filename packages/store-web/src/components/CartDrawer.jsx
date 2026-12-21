@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ShoppingBag, X } from "@phosphor-icons/react";
-import { Button, EmptyState, IconButton, spring } from "@looq-store/core/ui";
+import { Button, EmptyState, IconButton, spring } from "@looq-store/shared/ui";
 import { useStore } from "../store/StoreProvider";
 import { CartLineRow, CartTotals, FreeShippingBar } from "./CartParts";
 import CheckoutBanner from "./CheckoutBanner";

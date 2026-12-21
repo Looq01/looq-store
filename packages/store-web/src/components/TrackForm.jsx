@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MagnifyingGlass } from "@phosphor-icons/react";
-import { Button, Input } from "@looq-store/core/ui";
+import { Button, Input } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 
 /** Order lookup by number + the email/phone used at checkout. Errors are deliberately generic. */

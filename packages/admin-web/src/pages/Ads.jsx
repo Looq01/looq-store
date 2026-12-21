@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowSquareOut, Eye, FileText, Megaphone, Plus, ShieldCheck, SlidersHorizontal, Stack, X } from "@phosphor-icons/react";
-import { AD_PLACEMENT_LABELS } from "@looq-store/core";
-import { Button, Input, SkeletonBlock, Switch, Textarea, toast } from "@looq-store/core/ui";
+import { AD_PLACEMENT_LABELS } from "@looq-store/shared";
+import { Button, Input, SkeletonBlock, Switch, Textarea, toast } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { GOOGLE_ORIGINS, IAB_ROWS, PROVIDERS, SLOT_OPTIONS, cleanAds, cspSnippet, mergeAds, originOf, slotSizeText, validateAds, SLOT_LABELS } from "../lib/ads";

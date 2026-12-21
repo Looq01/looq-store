@@ -1,6 +1,6 @@
 import { Component } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { DEFAULT_HOME_SECTIONS } from "@looq-store/core";
+import { DEFAULT_HOME_SECTIONS } from "@looq-store/shared";
 import { useStore } from "../store/StoreProvider";
 import Container from "../components/Container";
 import SectionHeading from "../components/SectionHeading";

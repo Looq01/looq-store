@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Toaster } from "@looq-store/core/ui";
+import { Toaster } from "@looq-store/shared/ui";
 import StoreProvider from "./store/StoreProvider";
 import WishlistProvider from "./store/WishlistProvider";
 import AdsProvider from "./ads/AdsProvider";

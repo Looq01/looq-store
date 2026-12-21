@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaretLeft, CaretRight, Heart, Package, SquaresFour } from "@phosphor-icons/react";
-import { Spinner } from "@looq-store/core/ui";
+import { Spinner } from "@looq-store/shared/ui";
 import { prefetchChildren, useCategoryChildren, useCategoryTree } from "../hooks/useCategoryTree";
 import { categoryHref } from "../lib/filters";
 import Sheet from "./Sheet";

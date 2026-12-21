@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Img } from "@looq-store/core/ui";
+import { Img } from "@looq-store/shared/ui";
 import { useStore } from "../store/StoreProvider";
 
 /** Logo image when configured, otherwise a wordmark. */

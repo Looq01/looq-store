@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { CheckCircle, FileArrowUp, FileCsv, FileXls, X } from "@phosphor-icons/react";
-import { Button, toast } from "@looq-store/core/ui";
+import { Button, toast } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { errMsg, fmtNum } from "../lib/util";

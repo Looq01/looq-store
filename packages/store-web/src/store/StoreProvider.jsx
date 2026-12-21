@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_STOREFRONT, formatMoney, round2 } from "@looq-store/core";
-import { toast } from "@looq-store/core/ui";
+import { DEFAULT_STOREFRONT, formatMoney, round2 } from "@looq-store/shared";
+import { toast } from "@looq-store/shared/ui";
 import { api, eventsUrl, setCartId } from "../lib/api";
 import { invalidate } from "../lib/swr";
 import { useCategoryTree } from "../hooks/useCategoryTree";

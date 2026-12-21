@@ -1,4 +1,4 @@
-import { DEFAULT_STOREFRONT } from "@looq-store/core";
+import { DEFAULT_STOREFRONT } from "@looq-store/shared";
 
 /** Fill any missing nested keys so the forms never read undefined. */
 export function mergeConfig(cfg) {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DownloadSimple, FileCsv, FileXls, ShieldCheck, Table } from "@phosphor-icons/react";
-import { Button, SkeletonBlock, toast } from "@looq-store/core/ui";
+import { Button, SkeletonBlock, toast } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { SOURCES } from "../lib/sources";

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Tiny toast store (no deps, no redux).
- *   import { toast } from "@looq-store/core";
+ *   import { toast } from "@looq-store/shared";
  *   toast.success("Added to cart");
  *   toast.error("Couldn't save", { action: { label: "Retry", onClick: retry } });
  *   toast.undo("Item removed", () => restore());

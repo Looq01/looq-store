@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, MagnifyingGlass } from "@phosphor-icons/react";
-import { IconButton } from "@looq-store/core/ui";
+import { IconButton } from "@looq-store/shared/ui";
 import Logo from "./Logo";
 import SearchBox from "./SearchBox";
 import { BagAction, WishlistAction } from "./HeaderBits";

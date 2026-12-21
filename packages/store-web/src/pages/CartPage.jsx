@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ShoppingBag } from "@phosphor-icons/react";
-import { Button, EmptyState } from "@looq-store/core/ui";
+import { Button, EmptyState } from "@looq-store/shared/ui";
 import { useStore } from "../store/StoreProvider";
 import usePageTitle from "../hooks/usePageTitle";
 import Container from "../components/Container";

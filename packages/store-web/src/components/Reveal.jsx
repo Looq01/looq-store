@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { easeOut } from "@looq-store/core/ui";
+import { easeOut } from "@looq-store/shared/ui";
 
 /** Fade/slide in once when scrolled into view. */
 export default function Reveal({ children, delay = 0, y = 18, className = "", as = "div", ...rest }) {

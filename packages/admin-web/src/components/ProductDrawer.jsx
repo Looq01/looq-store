@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CaretRight, PencilSimple, Plus, Star, Trash, X } from "@phosphor-icons/react";
-import { Button, Dialog, Input, Select, Switch, Textarea, toast } from "@looq-store/core/ui";
-import { slugify } from "@looq-store/core";
+import { Button, Dialog, Input, Select, Switch, Textarea, toast } from "@looq-store/shared/ui";
+import { slugify } from "@looq-store/shared";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { errMsg } from "../lib/util";

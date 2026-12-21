@@ -1,4 +1,4 @@
-import { AD_PLACEMENT_LABELS, DEFAULT_HOME_SECTIONS } from "@looq-store/core";
+import { AD_PLACEMENT_LABELS, DEFAULT_HOME_SECTIONS } from "@looq-store/shared";
 import { clone, isCssColor, isLinkHref, isMediaUrl, uid } from "./util";
 
 export const MAX_SECTIONS = 30;

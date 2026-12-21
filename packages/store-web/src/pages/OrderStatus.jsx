@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Check, Package, Prohibit } from "@phosphor-icons/react";
-import { Badge, Skeleton } from "@looq-store/core/ui";
+import { Badge, Skeleton } from "@looq-store/shared/ui";
 import { api, getOrderToken } from "../lib/api";
 import { useSWR } from "../lib/swr";
 import { formatDateTime } from "../lib/format";

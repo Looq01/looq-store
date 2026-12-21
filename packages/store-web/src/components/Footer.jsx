@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaretDown, CheckCircle, EnvelopeSimple, FacebookLogo, InstagramLogo, MapPin, PaperPlaneTilt, Phone, PinterestLogo, Clock, XLogo, YoutubeLogo } from "@phosphor-icons/react";
-import { Button, Input, toast } from "@looq-store/core/ui";
+import { Button, Input, toast } from "@looq-store/shared/ui";
 import { useCategories, useStore } from "../store/StoreProvider";
 import { api } from "../lib/api";
 import { categoryHref } from "../lib/filters";

@@ -1,5 +1,5 @@
 import { CloudSlash, WarningCircle } from "@phosphor-icons/react";
-import { EmptyState } from "@looq-store/core/ui";
+import { EmptyState } from "@looq-store/shared/ui";
 
 /** Friendly failure block with retry. `error` may be an ApiError. */
 export default function ErrorState({ error, onRetry, title, className = "" }) {

@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate, useOutlet } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowSquareOut, DotsThreeOutline, Layout, Megaphone, Package, PlugsConnected, Receipt, SignOut, SquaresFour, Storefront, UploadSimple } from "@phosphor-icons/react";
-import { IconButton, Button, BottomSheet } from "@looq-store/core/ui";
+import { IconButton, Button, BottomSheet } from "@looq-store/shared/ui";
 import { useAdmin } from "../lib/context";
 import { safeHttpUrl, useStorefrontUrl } from "../lib/util";
 import SourceBadge from "./SourceBadge";

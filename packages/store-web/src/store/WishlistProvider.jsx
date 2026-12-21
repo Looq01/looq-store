@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "@looq-store/core/ui";
+import { toast } from "@looq-store/shared/ui";
 import { API_BASE } from "../lib/api";
 
 const Ctx = createContext(null);

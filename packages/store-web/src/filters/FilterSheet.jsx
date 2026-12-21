@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button } from "@looq-store/core/ui";
+import { Button } from "@looq-store/shared/ui";
 import Sheet from "../components/Sheet";
 import FilterPanel from "./FilterPanel";
 import { api } from "../lib/api";

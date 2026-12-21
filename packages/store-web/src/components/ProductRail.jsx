@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
-import { IconButton } from "@looq-store/core/ui";
+import { IconButton } from "@looq-store/shared/ui";
 import useDensity from "../hooks/useDensity";
 import ProductCard from "./ProductCard";
 import { SponsoredCard } from "../ads/providers/sponsored";

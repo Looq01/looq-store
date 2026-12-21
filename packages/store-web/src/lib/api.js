@@ -66,7 +66,7 @@ function qs(query) {
   return s ? `?${s}` : "";
 }
 
-async function request(method, path, { body, query, headers, signal, timeoutMs = 15000 } = {}) {
+async function request(method, path, { body, query, headers, signal, timeoutMs = 15000, credentials = "include" } = {}) {
   const h = { Accept: "application/json", ...headers };
   if (body !== undefined) h["Content-Type"] = "application/json";
   // Only cart/checkout calls need the cart header (avoids needless CORS preflights on reads).
@@ -85,7 +85,7 @@ async function request(method, path, { body, query, headers, signal, timeoutMs =
   try {
     res = await fetch(`${API_BASE}${path}${qs(query)}`, {
       method,
-      credentials: "include",
+      credentials,
       headers: h,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: ctrl.signal,
@@ -120,6 +120,10 @@ const orderHeaders = (id) => {
   return t ? { "X-Order-Token": t } : undefined;
 };
 
+/** Assistant endpoint: /api/assistant, with a one-time fallback to /store/assistant (404). Override with VITE_ASSISTANT_PATH. */
+const ASSISTANT_PATHS = import.meta.env.VITE_ASSISTANT_PATH ? [import.meta.env.VITE_ASSISTANT_PATH] : ["/api/assistant", "/store/assistant"];
+let assistantAt = 0;
+
 export const api = {
   source: (o) => request("GET", "/api/source", o),
   storefront: (o) => request("GET", "/api/storefront", o),
@@ -134,6 +138,18 @@ export const api = {
   categorySearch: (q, limit = 20, o) => request("GET", "/api/categories/search", { query: { q, limit }, ...o }),
   category: (handle, o) => request("GET", "/api/category", { query: { handle }, ...o }),
   collections: (o) => request("GET", "/api/collections", o),
+
+  /** Only the chat text + page context are sent; no cookies (credentials omitted). */
+  assistant: async (body, o) => {
+    for (;;) {
+      try {
+        return await request("POST", ASSISTANT_PATHS[assistantAt], { body, timeoutMs: 40000, credentials: "omit", ...o });
+      } catch (e) {
+        if (e?.status === 404 && assistantAt < ASSISTANT_PATHS.length - 1) { assistantAt += 1; continue; }
+        throw e;
+      }
+    }
+  },
 
   /* ads (all public, no secrets) */
   adsConfig: (o) => request("GET", "/api/ads/config", { timeoutMs: 6000, ...o }),

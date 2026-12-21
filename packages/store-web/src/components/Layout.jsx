@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType, useOutlet } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Spinner } from "@looq-store/core/ui";
+import { Spinner } from "@looq-store/shared/ui";
 import { useStore } from "../store/StoreProvider";
 import AnnouncementBar from "./AnnouncementBar";
 import Navbar from "./Navbar";

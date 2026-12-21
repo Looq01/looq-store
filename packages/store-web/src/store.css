@@ -1,4 +1,4 @@
-/* Storefront-specific layout primitives (grid / rail density, scroll safety). Tokens come from @looq-store/core/styles.css */
+/* Storefront-specific layout primitives (grid / rail density, scroll safety). Tokens come from @looq-store/shared/styles.css */
 
 /* ---- Density: set on <html data-density> by StoreProvider; every grid and rail reads --ls-d ---- */
 :root { --ls-d: 1; }

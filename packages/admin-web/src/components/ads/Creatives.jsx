@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Megaphone, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
-import { AD_PLACEMENT_LABELS } from "@looq-store/core";
-import { Button, Checkbox, Dialog, EmptyState, Input, Switch, toast } from "@looq-store/core/ui";
+import { AD_PLACEMENT_LABELS } from "@looq-store/shared";
+import { Button, Checkbox, Dialog, EmptyState, Input, Switch, toast } from "@looq-store/shared/ui";
 import { api } from "../../lib/api";
 import { PLACEMENT_IDS, blankCreative, fromLocalInput, toLocalInput } from "../../lib/ads";
 import { errMsg, fmtDateTime, fmtNum, isHttpUrl, isMediaUrl, useAsync } from "../../lib/util";

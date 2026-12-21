@@ -1,4 +1,4 @@
-import { Skeleton } from "@looq-store/core/ui";
+import { Skeleton } from "@looq-store/shared/ui";
 import useDensity from "../hooks/useDensity";
 import Container from "./Container";
 

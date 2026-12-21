@@ -2,7 +2,7 @@ import type { StorefrontConfig } from "./types";
 
 export const DEFAULT_STOREFRONT: StorefrontConfig = {
   storeName: "Looq Store",
-  tagline: "Everyday fashion, made simple.",
+  tagline: "Quality products, delivered to your door.",
   logoUrl: "",
   accent: "#d6001c",
   hero: {

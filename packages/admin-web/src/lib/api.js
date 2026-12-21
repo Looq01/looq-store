@@ -1,4 +1,4 @@
-import { toast } from "@looq-store/core/ui";
+import { toast } from "@looq-store/shared/ui";
 
 /** Base URL of the store API. Empty = same origin (Vite dev proxy / reverse proxy). Set at BUILD time. */
 export const API_BASE = (import.meta.env.VITE_STORE_API_URL || "").replace(/\/+$/, "");

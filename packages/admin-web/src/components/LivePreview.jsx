@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowClockwise, ArrowSquareOut, DeviceMobile, DeviceTablet, Desktop, Eye, PlugsConnected, X } from "@phosphor-icons/react";
-import { Button, IconButton } from "@looq-store/core/ui";
+import { Button, IconButton } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { safeHttpUrl, useDebounced, useMedia, useStorefrontUrl } from "../lib/util";
 import { MiniSelect, Segmented } from "./common";

@@ -1,4 +1,4 @@
-import { percentOff } from "@looq-store/core";
+import { percentOff } from "@looq-store/shared";
 import { useStore } from "../store/StoreProvider";
 
 export default function PriceTag({ price, compareAt, currency, size = "md", showOff = true }) {

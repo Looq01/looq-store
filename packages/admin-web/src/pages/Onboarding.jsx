@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, ShieldCheck } from "@phosphor-icons/react";
-import { Button, Chip, Input, SkeletonBlock, toast } from "@looq-store/core/ui";
+import { Button, Chip, Input, SkeletonBlock, toast } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { SOURCES, SOURCE_ORDER } from "../lib/sources";

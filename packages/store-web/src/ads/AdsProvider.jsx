@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { DEFAULT_ADS } from "@looq-store/core";
+import { DEFAULT_ADS } from "@looq-store/shared";
 import { api } from "../lib/api";
 import { useSWR } from "../lib/swr";
 import { useStore } from "../store/StoreProvider";

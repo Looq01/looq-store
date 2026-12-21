@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Compass } from "@phosphor-icons/react";
-import { EmptyState } from "@looq-store/core/ui";
+import { EmptyState } from "@looq-store/shared/ui";
 import Container from "../components/Container";
 import usePageTitle from "../hooks/usePageTitle";
 

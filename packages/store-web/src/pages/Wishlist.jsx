@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Heart, X } from "@phosphor-icons/react";
-import { BottomSheet, Button, EmptyState, Truncate, toast } from "@looq-store/core/ui";
-import { percentOff } from "@looq-store/core";
+import { BottomSheet, Button, EmptyState, Truncate, toast } from "@looq-store/shared/ui";
+import { percentOff } from "@looq-store/shared";
 import { api } from "../lib/api";
 import { onInvalidate } from "../lib/swr";
 import { available } from "../lib/format";

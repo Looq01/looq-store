@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CaretRight, MagnifyingGlass, SquaresFour } from "@phosphor-icons/react";
-import { EmptyState, Spinner } from "@looq-store/core/ui";
+import { EmptyState, Spinner } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { categoryHref } from "../lib/filters";
 import { useCategoryTree } from "../hooks/useCategoryTree";

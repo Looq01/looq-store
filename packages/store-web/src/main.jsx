@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@looq-store/core/styles.css";
+import "@looq-store/shared/styles.css";
 import "./store.css";
 import App from "./App";
 

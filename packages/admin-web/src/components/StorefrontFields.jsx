@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Plus, Trash, UploadSimple, X } from "@phosphor-icons/react";
-import { Button, Input, Switch, toast } from "@looq-store/core/ui";
+import { Button, Input, Switch, toast } from "@looq-store/shared/ui";
 import { DENSITIES, SOCIALS } from "../lib/storefront";
 import { MAX_LOGO_BYTES, errMsg, readAsDataUrl } from "../lib/util";
 import { MiniInput, Segmented, Thumb } from "./common";

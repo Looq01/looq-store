@@ -1,4 +1,4 @@
-import { AD_FLUID_HEIGHT, AD_SLOT_SIZES } from "@looq-store/core";
+import { AD_FLUID_HEIGHT, AD_SLOT_SIZES } from "@looq-store/shared";
 
 /** Resolve the slot type + reserved size for a placement on this device. size = null => fluid width, `fluidH` px tall. */
 export function resolveSlot(placement, desktop) {

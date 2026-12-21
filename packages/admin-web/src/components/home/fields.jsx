@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { UploadSimple, X } from "@phosphor-icons/react";
-import { Button, toast } from "@looq-store/core/ui";
+import { Button, toast } from "@looq-store/shared/ui";
 import { api } from "../../lib/api";
 import { MAX_MEDIA_BYTES, contrastRatio, errMsg, isCssColor, isMediaUrl, readAsDataUrl, toHex6, useDebounced } from "../../lib/util";
 import { Labeled, MiniInput, Notice, Segmented, Thumb } from "../common";

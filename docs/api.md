@@ -1,7 +1,7 @@
 # looq-store HTTP API (contract)
 
 Base URL = `VITE_STORE_API_URL` on the web apps (empty string = same origin / Vite dev proxy to `http://localhost:5099`).
-All bodies are JSON unless stated. All types live in `@looq-store/core` (`packages/core/src/types.ts`).
+All bodies are JSON unless stated. All types live in `@looq-store/shared` (`packages/shared/src/types.ts`).
 Errors: `{ "error": { "code": "string", "message": "human readable", "details"?: any } }` with a proper HTTP status.
 
 ## Identity of requests
@@ -101,7 +101,7 @@ Sponsored products are *not* mixed in by the server; the storefront asks `GET /a
 
 ## Ads
 
-Config model: `AdsConfig`, `AdPlacement`, `AdCreative` in `@looq-store/core` (`ads.ts`). Ads never appear in checkout/payment.
+Config model: `AdsConfig`, `AdPlacement`, `AdCreative` in `@looq-store/shared` (`ads.ts`). Ads never appear in checkout/payment.
 
 | Endpoint | Notes |
 |---|---|

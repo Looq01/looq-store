@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Coins, Package, PlugsConnected, Receipt, Storefront, Plus, Hourglass, WarningDiamond, UploadSimple, Rocket } from "@phosphor-icons/react";
-import { Button, EmptyState, SkeletonBlock } from "@looq-store/core/ui";
-import { formatMoney } from "@looq-store/core";
+import { Button, EmptyState, SkeletonBlock } from "@looq-store/shared/ui";
+import { formatMoney } from "@looq-store/shared";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { fmtDateTime, fmtNum, useAsync } from "../lib/util";

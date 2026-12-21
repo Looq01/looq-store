@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Switch } from "@looq-store/core/ui";
+import { Switch } from "@looq-store/shared/ui";
 import { useAds } from "./AdsProvider";
 
 /** Compact cookie/consent bar. Only appears when ads need consent and no choice is stored; "Cookie settings" in the footer reopens it. */

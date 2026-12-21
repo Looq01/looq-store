@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Eye, EyeSlash, LockKey } from "@phosphor-icons/react";
-import { Button, IconButton, Input } from "@looq-store/core/ui";
+import { Button, IconButton, Input } from "@looq-store/shared/ui";
 import { API_BASE } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { Brand } from "./Shell";

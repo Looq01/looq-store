@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaretLeft, CaretRight, Check, Copy, Info, Warning, WarningCircle, X, CheckCircle } from "@phosphor-icons/react";
-import { Button, IconButton, Img, SkeletonBlock, toast } from "@looq-store/core/ui";
+import { Button, IconButton, Img, SkeletonBlock, toast } from "@looq-store/shared/ui";
 import { copyText } from "../lib/util";
 
 const EASE = [0.22, 1, 0.36, 1];

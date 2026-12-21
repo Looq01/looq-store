@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowsClockwise, CaretDown, CheckCircle, WarningCircle, Warning } from "@phosphor-icons/react";
-import { Button, Chip } from "@looq-store/core/ui";
+import { Button, Chip } from "@looq-store/shared/ui";
 import { CopyButton, Notice } from "./common";
 import { fmtNum } from "../lib/util";
 

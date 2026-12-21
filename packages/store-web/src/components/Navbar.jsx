@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useMatch } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { List, MagnifyingGlass } from "@phosphor-icons/react";
-import { IconButton } from "@looq-store/core/ui";
+import { IconButton } from "@looq-store/shared/ui";
 import useScrollDirection from "../hooks/useScrollDirection";
 import Logo from "./Logo";
 import SearchBox from "./SearchBox";

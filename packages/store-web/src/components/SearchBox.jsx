@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MagnifyingGlass, X } from "@phosphor-icons/react";
-import { Spinner } from "@looq-store/core/ui";
+import { Spinner } from "@looq-store/shared/ui";
 import StoreImg from "./StoreImg";
 import { api } from "../lib/api";
 import useDebounced from "../hooks/useDebounced";

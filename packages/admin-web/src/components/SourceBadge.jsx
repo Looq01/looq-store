@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Popover } from "@looq-store/core/ui";
+import { Popover } from "@looq-store/shared/ui";
 import { CaretDown } from "@phosphor-icons/react";
 import { Check2 } from "./common";
 

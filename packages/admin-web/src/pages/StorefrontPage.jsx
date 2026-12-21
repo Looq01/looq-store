@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowSquareOut, DownloadSimple, FileArrowUp, Rocket } from "@phosphor-icons/react";
-import { Button, Input, SkeletonBlock, Textarea, toast } from "@looq-store/core/ui";
+import { Button, Input, SkeletonBlock, Textarea, toast } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { SWATCHES, mergeConfig } from "../lib/storefront";

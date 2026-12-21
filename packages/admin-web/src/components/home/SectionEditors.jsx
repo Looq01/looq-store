@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, Plus, Trash, X } from "@phosphor-icons/react";
-import { Button, Textarea } from "@looq-store/core/ui";
+import { Button, Textarea } from "@looq-store/shared/ui";
 import { MAX_CELLS, MAX_SLIDES, MAX_USP, PLACEMENT_OPTIONS, PRODUCT_SOURCES, USP_ICONS, blankMedia, blankSlide } from "../../lib/home";
 import { Labeled, MiniInput, MiniSelect, Notice } from "../common";
 import { MediaField, NumberField, SegField, Slider, StyleControls, SuggestInput } from "./fields";

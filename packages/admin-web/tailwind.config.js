@@ -1,7 +1,7 @@
-import preset from "@looq-store/core/tailwind-preset";
+import preset from "@looq-store/shared/tailwind-preset";
 
 /** @type {import('tailwindcss').Config} */
 export default {
   presets: [preset],
-  content: ["./index.html", "./src/**/*.{js,jsx}", "../core/src/**/*.{js,jsx,ts,tsx}"],
+  content: ["./index.html", "./src/**/*.{js,jsx}", "../shared/src/**/*.{js,jsx,ts,tsx}"],
 };

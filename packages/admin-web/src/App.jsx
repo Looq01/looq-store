@@ -1,10 +1,10 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { Toaster } from "@looq-store/core/ui";
+import { Toaster } from "@looq-store/shared/ui";
 import { AdminProvider, useAdmin } from "./lib/context";
 import KeyGate, { BootError, BootScreen } from "./components/KeyGate";
 import Shell from "./components/Shell";
-import { EmptyState } from "@looq-store/core/ui";
+import { EmptyState } from "@looq-store/shared/ui";
 import { PageFallback } from "./components/common";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));

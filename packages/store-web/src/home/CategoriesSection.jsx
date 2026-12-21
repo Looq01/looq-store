@@ -9,7 +9,7 @@ import { warmListing } from "../hooks/useInfiniteProducts";
 import { prefetchRoute } from "../routes";
 import useInView from "../hooks/useInView";
 import StoreImg from "../components/StoreImg";
-import { Skeleton } from "@looq-store/core/ui";
+import { Skeleton } from "@looq-store/shared/ui";
 
 /** Category picture: its own image, else the first product's photo (fetched only once the tile is near the screen). */
 function useCover(cat, near) {

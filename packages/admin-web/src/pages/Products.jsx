@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Lock, MagnifyingGlass, Package, Plus, X } from "@phosphor-icons/react";
-import { Button, Chip, EmptyState, Switch, toast } from "@looq-store/core/ui";
-import { formatMoney } from "@looq-store/core";
+import { Button, Chip, EmptyState, Switch, toast } from "@looq-store/shared/ui";
+import { formatMoney } from "@looq-store/shared";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { errMsg, fmtNum, useAsync, useDebounced } from "../lib/util";

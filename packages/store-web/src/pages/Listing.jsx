@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams, useSearchParams } from "react-router-dom";
 import { FunnelSimple, MagnifyingGlass, SquaresFour } from "@phosphor-icons/react";
-import { Button, EmptyState, Select } from "@looq-store/core/ui";
+import { Button, EmptyState, Select } from "@looq-store/shared/ui";
 import useInfiniteProducts from "../hooks/useInfiniteProducts";
 import { useCategoryInfo } from "../hooks/useCategoryTree";
 import useDebouncedCallback from "../hooks/useDebouncedCallback";

@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import { Minus, Plus } from "@phosphor-icons/react";
-import { spring } from "@looq-store/core/ui";
+import { spring } from "@looq-store/shared/ui";
 
 /** − 1 + control with tap feedback. `max` null = unlimited. */
 export default function QtyStepper({ value, onChange, min = 1, max = null, size = "md", label = "Quantity", disabled = false }) {

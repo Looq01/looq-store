@@ -3,7 +3,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/r
 import {
   ArrowArcLeft, ArrowDown, ArrowUp, CaretDown, Copy, DotsSixVertical, Image as ImageIcon, Images, Megaphone, Plus, Rows, SquaresFour, Stack, Tag, TextAa, Trash, WarningCircle, ShieldCheck, Package, GridFour,
 } from "@phosphor-icons/react";
-import { Button, Dialog, IconButton, SkeletonBlock, Switch, toast } from "@looq-store/core/ui";
+import { Button, Dialog, IconButton, SkeletonBlock, Switch, toast } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { MAX_SECTIONS, SECTION_TYPES, cleanSections, defaultSections, newSection, normalizeSections, sectionSummary, typeLabel, validateAll } from "../lib/home";

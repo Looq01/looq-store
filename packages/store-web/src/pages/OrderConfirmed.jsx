@@ -1,6 +1,6 @@
 import { Link, useLocation, useParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { Button } from "@looq-store/core/ui";
+import { Button } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
 import { useSWR } from "../lib/swr";
 import StoreImg from "../components/StoreImg";

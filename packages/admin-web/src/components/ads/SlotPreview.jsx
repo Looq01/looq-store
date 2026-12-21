@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { AD_FLUID_HEIGHT, AD_PLACEMENT_LABELS, AD_SLOT_SIZES } from "@looq-store/core";
-import { Dialog } from "@looq-store/core/ui";
+import { AD_FLUID_HEIGHT, AD_PLACEMENT_LABELS, AD_SLOT_SIZES } from "@looq-store/shared";
+import { Dialog } from "@looq-store/shared/ui";
 import { SLOT_LABELS, providerLabel, slotLabel } from "../../lib/ads";
 import { Segmented } from "../common";
 

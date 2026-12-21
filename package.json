@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Standalone e-commerce store: pluggable catalogue/order sources (Mongo, Medusa, Google Sheets, Excel, CSV), Express API, storefront and admin.",
-  "workspaces": ["packages/core", "packages/store-server", "packages/store-web", "packages/admin-web"],
+  "workspaces": ["packages/shared", "packages/store-server", "packages/store-web", "packages/admin-web"],
   "scripts": {
     "dev:server": "npm run dev -w @looq-store/store-server",
     "dev:web": "npm run dev -w @looq-store/store-web",

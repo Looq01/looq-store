@@ -28,8 +28,17 @@ export interface Product {
   /** URL-safe unique key (Shopify "handle"). */
   handle: string;
   title: string;
+  /** Long (rich) description. */
   description?: string;
+  subtitle?: string;
+  /** One-line summary shown near the price. */
+  shortDescription?: string;
   brand?: string;
+  sellerName?: string;
+  sellerDescription?: string;
+  originCountry?: string;
+  /** Handles of products that go well with this one (merchandising: pairs with, accessories, add-ons). */
+  relatedHandles?: string[];
   /** Leaf category display name. */
   category: string;
   /** Category names root -> leaf, e.g. ["Electronics","Phones","Android"]. */
@@ -350,4 +359,32 @@ export interface HomeSection {
    * ad:         { placement: AdPlacementId }
    */
   props: Record<string, any>;
+}
+
+/* ---------- accounts / auth ---------- */
+export type UserRole = "customer" | "staff" | "admin";
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  phone?: string;
+  role: UserRole;
+  emailVerified: boolean;
+  provider: "password" | "google" | "medusa";
+  createdAt: string;
+}
+export interface AuthProviders {
+  emailPassword: true;
+  google: { enabled: boolean; clientId?: string };
+  allowSignups: boolean;
+  requireEmailVerification: boolean;
+  passwordRules: { minLength: number };
+  /** "looq" = our server owns accounts, "medusa" = accounts live in Medusa. */
+  backend: "looq" | "medusa";
+}
+export interface AuthConfig {
+  allowSignups: boolean;
+  requireEmailVerification: boolean;
+  /** clientSecret is write-only on PUT; GET returns hasSecret instead. */
+  google: { enabled: boolean; clientId: string; clientSecret?: string; hasSecret?: boolean };
 }

@@ -2,8 +2,8 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaretRight, Heart, ShoppingBag, Storefront, Truck } from "@phosphor-icons/react";
-import { Button, EmptyState, Input } from "@looq-store/core/ui";
-import { percentOff } from "@looq-store/core";
+import { Button, EmptyState, Input } from "@looq-store/shared/ui";
+import { percentOff } from "@looq-store/shared";
 import { api } from "../lib/api";
 import { useSWR } from "../lib/swr";
 import { available } from "../lib/format";

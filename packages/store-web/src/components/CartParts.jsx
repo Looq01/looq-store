@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Trash, Truck } from "@phosphor-icons/react";
 import StoreImg from "./StoreImg";
-import { percentOff } from "@looq-store/core";
+import { percentOff } from "@looq-store/shared";
 import { useStore } from "../store/StoreProvider";
 import QtyStepper from "./QtyStepper";
 
