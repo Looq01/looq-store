@@ -6,14 +6,17 @@
   "workspaces": [
     "packages/shared",
     "apps/storefront",
-    "apps/admin"
+    "apps/admin",
+    "apps/site"
   ],
   "scripts": {
     "dev:storefront": "npm run dev -w @looq-store/storefront",
     "dev:admin": "npm run dev -w @looq-store/admin",
     "build:storefront": "npm run build -w @looq-store/storefront",
     "build:admin": "npm run build -w @looq-store/admin",
-    "build": "npm run build:storefront && npm run build:admin"
+    "build": "npm run build:storefront && npm run build:admin && npm run build:site",
+    "dev:site": "npm run dev -w @looq-store/site",
+    "build:site": "npm run build -w @looq-store/site"
   },
   "engines": {
     "node": ">=20"

@@ -1,0 +1,32 @@
+import { useEffect, useState } from "react";
+
+const u = (id, w = 500) => `https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
+
+/** Sample product photos used by the animations (a fictional linen label, "Mira Studio"). */
+export const IMG = {
+  tee: u("photo-1521572163474-6864f9cf17ab"),
+  jacket: u("photo-1551028719-00167b16eac5"),
+  jeans: u("photo-1542272604-787c3835535d"),
+  sneakers: u("photo-1549298916-b41d501d3772"),
+  dress: u("photo-1572804013309-59a88b7e92f1"),
+  coat: u("photo-1539533018447-63fcce2678e3"),
+  shirt: u("photo-1596755094514-f87e34085b2c"),
+  hero: u("photo-1490481651871-ab68de25d43d", 700),
+};
+
+/** Matches a media query and keeps in sync. */
+export function useMedia(query, initial = false) {
+  const [match, setMatch] = useState(() => (typeof window === "undefined" ? initial : window.matchMedia(query).matches));
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setMatch(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [query]);
+  return match;
+}
+
+/** Where the "Start free" buttons go: the store admin's sign-up. */
+export const ADMIN_URL = (import.meta.env.VITE_ADMIN_URL || "http://localhost:5174").replace(/\/$/, "");
+export const SIGNUP_URL = `${ADMIN_URL}/signup`;

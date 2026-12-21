@@ -18,6 +18,7 @@ npm install
 # terminal 1: the server (../looq-store-server): NODE_ENV=development DEFAULT_TENANT=demo DEFAULT_SOURCE=demo node dist/entry/node.js   (port 5100)
 npm run dev:storefront   # http://localhost:5173  (proxies /api to :5100)
 npm run dev:admin        # http://localhost:5174
+npm run dev:site         # http://localhost:5175  (marketing landing page, static)
 ```
 First admin: open the admin, the first-run screen creates the owner with the server's one-time `ADMIN_KEY`.
 
