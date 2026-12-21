@@ -20,7 +20,7 @@ VITE_STORE_API_URL=https://api.example.com npm run build:admin   # output: packa
 | Netlify | `netlify.toml` already sets the build, SPA redirect and security headers. |
 | Vercel | `vercel.json` already sets the rewrite and security headers. Set the root to `packages/admin-web` or run the build from the repo root. |
 
-Shipped security headers: strict CSP (`default-src 'self'`, no inline scripts, `frame-ancestors 'none'`), `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `X-Robots-Tag: noindex`, HSTS. If your API runs on plain `http://` (local testing), add that origin to `connect-src`.
+Shipped security headers: strict CSP (`default-src 'self'`, no inline scripts, `frame-ancestors 'none'`), `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `X-Robots-Tag: noindex`, HSTS. The live preview embeds your storefront in an iframe, so `frame-src` allows `https:` and `http://localhost:*` (tighten it to your storefront origin in production). If your API runs on plain `http://` (local testing), add that origin to `connect-src`.
 
 ## 3. Let the API accept the admin origin
 

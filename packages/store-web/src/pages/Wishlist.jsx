@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Heart, X } from "@phosphor-icons/react";
-import { BottomSheet, Button, EmptyState, Img, Truncate, toast } from "@looq-store/core/ui";
+import { BottomSheet, Button, EmptyState, Truncate, toast } from "@looq-store/core/ui";
 import { percentOff } from "@looq-store/core";
 import { api } from "../lib/api";
 import { onInvalidate } from "../lib/swr";
 import { available } from "../lib/format";
 import { findVariant, initialSelection, hasOptions } from "../lib/options";
+import StoreImg from "../components/StoreImg";
 import { useStore } from "../store/StoreProvider";
 import { useWishlist } from "../store/WishlistProvider";
 import useDensity from "../hooks/useDensity";
@@ -94,7 +95,7 @@ function WishlistCard({ product }) {
       <div className="relative">
         <Link to={url} className="block rounded-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
           <div ref={photo} className="relative aspect-[3/4] w-full overflow-hidden rounded-tile bg-tile">
-            <Img src={product.images?.[0]} alt={product.title} ratio={null} imgClassName={soldOut ? "opacity-70" : ""} />
+            <StoreImg src={product.images?.[0]} alt={product.title} ratio={null} maxWidth={400} imgClassName={soldOut ? "opacity-70" : ""} />
             {soldOut && <span className="absolute left-2 top-2 rounded-pill bg-ink px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-bg">Sold out</span>}
           </div>
         </Link>
@@ -122,7 +123,7 @@ function WishlistCard({ product }) {
 
       <BottomSheet open={sheet} onClose={() => setSheet(false)} title="Select an option">
         <div className="flex items-start gap-3 pb-4">
-          <div className="w-16 shrink-0 overflow-hidden rounded-tile"><Img src={product.images?.[0]} alt="" ratio="3/4" /></div>
+          <div className="w-16 shrink-0 overflow-hidden rounded-tile"><StoreImg src={product.images?.[0]} alt="" ratio="3/4" maxWidth={64} sizes="64px" /></div>
           <div className="min-w-0">
             <p className="line-clamp-2 text-body font-medium text-ink">{product.title}</p>
             {chosen && <p className="mt-1 text-body font-semibold text-ink">{money(chosen.price, product.currency)}</p>}

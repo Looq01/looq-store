@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { DEFAULT_STOREFRONT, formatMoney, round2 } from "@looq-store/core";
 import { toast } from "@looq-store/core/ui";
 import { api, eventsUrl, setCartId } from "../lib/api";
-import { invalidate, useSWR } from "../lib/swr";
+import { invalidate } from "../lib/swr";
+import { useCategoryTree } from "../hooks/useCategoryTree";
 import { isHex, readableInk } from "../lib/format";
 import { setStoreName } from "../hooks/usePageTitle";
 
@@ -35,10 +36,23 @@ function mergeConfig(remote) {
     hero: { ...d.hero, ...(r.hero || {}) },
     layout: { ...d.layout, ...(r.layout || {}), density: ["compact", "comfortable", "spacious"].includes(r.layout?.density) ? r.layout.density : d.layout.density },
     footer: { ...d.footer, ...(r.footer || {}), columns: r.footer?.columns ?? d.footer.columns, legalLinks: r.footer?.legalLinks ?? d.footer.legalLinks },
+    home: { sections: Array.isArray(r.home?.sections) ? r.home.sections : [] },
     contact: { ...d.contact, ...(r.contact || {}) },
     social: { ...d.social, ...(r.social || {}) },
   };
 }
+
+const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+/** Preview overlay: nested plain objects merge one level deep, everything else (incl. arrays such as home.sections) replaces. */
+function overlay(base, patch) {
+  if (!isObj(patch)) return base;
+  const out = { ...(base || {}) };
+  for (const [k, v] of Object.entries(patch)) out[k] = isObj(v) && isObj(out[k]) ? { ...out[k], ...v } : v;
+  return out;
+}
+
+/** Admin live preview: only when embedded (`?lsPreview=1` and inside an iframe). */
+const PREVIEW = typeof window !== "undefined" && window.parent !== window && new URLSearchParams(window.location.search).get("lsPreview") === "1";
 
 export default function StoreProvider({ children }) {
   const [boot, setBoot] = useState("loading"); // loading | ready | error
@@ -50,8 +64,24 @@ export default function StoreProvider({ children }) {
   const [flights, setFlights] = useState([]);
   const [announcement, setAnnouncement] = useState("");
 
+  const [preview, setPreview] = useState(null);
+  const [previewAds, setPreviewAds] = useState(null);
+
   const src = source || FALLBACK_SOURCE;
-  const config = useMemo(() => mergeConfig(remoteConfig), [remoteConfig]);
+  const config = useMemo(() => mergeConfig(preview ? overlay(remoteConfig, preview) : remoteConfig), [remoteConfig, preview]);
+
+  /* ---------- admin preview bridge ---------- */
+  useEffect(() => {
+    if (!PREVIEW) return undefined;
+    const onMsg = (e) => {
+      if (e.source !== window.parent || !isObj(e.data) || e.data.type !== "looq-preview-config") return;
+      if (isObj(e.data.config)) setPreview((p) => overlay(p || {}, e.data.config));
+      if (isObj(e.data.ads)) setPreviewAds((p) => ({ ...(p || {}), ...e.data.ads }));
+    };
+    window.addEventListener("message", onMsg);
+    window.parent.postMessage({ type: "looq-preview-ready" }, "*");
+    return () => window.removeEventListener("message", onMsg);
+  }, []);
   const srcRef = useRef(src);
   srcRef.current = src;
 
@@ -227,7 +257,7 @@ export default function StoreProvider({ children }) {
   const value = useMemo(
     () => ({
       boot, reload: load, ready: boot !== "loading",
-      source: src, sourceLoaded: !!source, config,
+      source: src, sourceLoaded: !!source, config, previewAds, isPreview: PREVIEW,
       cart: cart || emptyCart(src.currency), cartLoaded: !!cart,
       cartOpen, openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false),
       bump, flights, endFlight: (id) => setFlights((f) => f.filter((x) => x.id !== id)),
@@ -235,14 +265,14 @@ export default function StoreProvider({ children }) {
       addItem, setQty, removeItem, refreshCart, resetCart, forgetCart,
       money: (n, currency) => formatMoney(n, currency || src.currency),
     }),
-    [boot, load, src, source, config, cart, cartOpen, bump, flights, announcement, addItem, setQty, removeItem, refreshCart, resetCart, forgetCart]
+    [boot, load, src, source, config, previewAds, cart, cartOpen, bump, flights, announcement, addItem, setQty, removeItem, refreshCart, resetCart, forgetCart]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-/** Category list for nav/footer/tiles (cached, refreshed by live events). */
+/** Top-level categories (with nested children) for nav/footer/tiles. Cached, refreshed by live events. */
 export function useCategories() {
-  const { data, error, loading } = useSWR("categories", () => api.products({ limit: 1 }), { ttl: 60000 });
-  return { categories: data?.categories || [], total: data?.total ?? 0, loading, error };
+  const { items, loading, error } = useCategoryTree(2);
+  return { categories: items, loading, error };
 }

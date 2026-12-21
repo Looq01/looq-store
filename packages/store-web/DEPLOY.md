@@ -50,3 +50,33 @@ All presets ship in this folder: SPA fallback, security headers (CSP, `frame-anc
 * Open the deployed site, the browser console should show no CORS errors.
 * Add to cart, reload, the cart should persist (cart id is kept in `localStorage`).
 * If the catalogue source is read-only, the storefront shows a banner and disables ordering by itself.
+
+## 5. Ads & CSP
+
+The storefront can run first-party ads (direct creatives, sponsored products) and optional third-party ads (Google AdSense / Ad Manager, or any network via a snippet). Everything is configured in the admin (Ads) and delivered to the storefront by `GET /api/ads/config`; nothing ad-related is hardcoded in the bundle.
+
+**Content-Security-Policy.** The shipped headers (`public/_headers`, `vercel.json`, `netlify.toml`) are strict by default and include one easily removable block for Google ads:
+
+* `script-src`: `pagead2.googlesyndication.com`, `securepubads.g.doubleclick.net`, `googleads.g.doubleclick.net`, `www.googletagservices.com`, `tpc.googlesyndication.com`
+* `frame-src`: `googleads.g.doubleclick.net`, `tpc.googlesyndication.com`, `securepubads.g.doubleclick.net`, `pagead2.googlesyndication.com`
+* `img-src https: data: blob:` and `connect-src https:` already allow creatives and beacons from any HTTPS host.
+
+If you do not use Google ads, delete those hosts from the header. If you use another network, add its origins the same way. The list you maintain in the admin (`cspAllowlist`, Ads > CSP allowlist) is the source of truth for what each provider needs: copy those origins into `script-src`, `frame-src` and, where a provider asks for it, `img-src` / `connect-src`, then redeploy. A static host cannot read the API at request time, so this step is manual. Inline scripts remain blocked (no `'unsafe-inline'` for scripts); snippets for third-party ads run inside a sandboxed `srcdoc` iframe that inherits this policy, so choose providers whose tag loads an external script.
+
+**Consent.** When `consent.required` is on, the banner is shown until the visitor chooses (stored in `localStorage` as `looq.consent.v1`; footer "Cookie settings" reopens it). Until then only first-party ads (direct, sponsored) render; Google and third-party scripts are never loaded without consent. With `googleConsentMode` the page sets Consent Mode v2 defaults to `denied` and updates them on choice. Ads are never rendered on checkout, payment or order pages.
+
+**ads.txt.** Ad networks fetch `https://your-store.com/ads.txt`, so it must be served from the site root. Options:
+
+1. Static hosts: put the file at `public/ads.txt` (it is copied to the site root on build).
+2. Or proxy it from the API (the content comes from the admin): uncomment/replace the placeholder rule, `https://YOUR-API-HOST/ads.txt` becomes your API origin.
+   * Cloudflare Pages: `public/_redirects`, keep the line above the SPA fallback: `/ads.txt  https://YOUR-API-HOST/ads.txt  200`
+   * Netlify: the commented `[[redirects]]` block in `netlify.toml`.
+   * Vercel: the first entry in `rewrites` in `vercel.json` ships with the `YOUR-API-HOST` placeholder; edit it (or remove it when using a static `public/ads.txt`).
+
+**Ad blockers.** A blocked or empty slot collapses without leaving a gap and logs nothing beyond the blocked network request; the rest of the site is unaffected.
+
+**Image helper.** Product images from known CDNs (Unsplash, Cloudinary, imgix, Shopify, picsum) are resized by rewriting the URL. Other HTTPS images go through `GET {API}/img?url=&w=&q=`; if you serve the storefront and API from the same origin, route `/img` and `/ads.txt` to the API as well (the Vite dev proxy already does).
+
+## 6. Admin live preview
+
+When the storefront is opened in an iframe with `?lsPreview=1`, it accepts `postMessage({ type: "looq-preview-config", config, ads }, "*")` from the parent window only and posts `{ type: "looq-preview-ready" }` once. Because `X-Frame-Options: DENY` / `frame-ancestors 'none'` are set above, the admin must be allowed to frame the storefront: change those two headers to your admin origin (`frame-ancestors https://admin.example.com`, and drop `X-Frame-Options`) on the host that serves the preview.

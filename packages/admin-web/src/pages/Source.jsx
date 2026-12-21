@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { DownloadSimple, FileCsv, FileXls, ShieldCheck } from "@phosphor-icons/react";
+import { DownloadSimple, FileCsv, FileXls, ShieldCheck, Table } from "@phosphor-icons/react";
 import { Button, SkeletonBlock, toast } from "@looq-store/core/ui";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { SOURCES } from "../lib/sources";
 import { downloadBlob, errMsg, useAsync } from "../lib/util";
-import { Card, ErrorState, Notice, PageHeader } from "../components/common";
+import { Card, Collapsible, ErrorState, Notice, PageHeader } from "../components/common";
+import ColumnGuide from "../components/ColumnGuide";
 import SourceBadge, { CapabilityChips, sourceHealth } from "../components/SourceBadge";
 import { CapabilityMatrix, ConnectionDetails } from "../components/SourceParts";
 import ValidationReport from "../components/ValidationReport";
@@ -102,6 +103,8 @@ export default function Source() {
           </div>
 
           <ValidationReport report={shownReport} onRevalidate={revalidate} revalidating={validating} title="Last validation" />
+
+          <Collapsible title="Column guide" icon={Table}><ColumnGuide /></Collapsible>
 
           <Card title="Standard template" description="Our product columns — same layout every store uses. Start from this and keep your own extra columns if you like.">
             <div className="flex flex-col gap-2 sm:flex-row">

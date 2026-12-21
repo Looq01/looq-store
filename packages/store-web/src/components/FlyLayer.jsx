@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { motion } from "motion/react";
-import { Img } from "@looq-store/core/ui";
+import StoreImg from "./StoreImg";
 import { useStore } from "../store/StoreProvider";
 
 /** Little product thumbnails that fly to the cart icon on add-to-cart. */
@@ -29,7 +29,7 @@ function Flight({ f, done }) {
       transition={{ duration: 0.75, ease: [0.5, 0, 0.75, 0] }}
       onAnimationComplete={done}
     >
-      <Img src={f.image} alt="" ratio={null} />
+      <StoreImg src={f.image} alt="" ratio={null} maxWidth={64} sizes="64px" priority />
     </motion.div>
   );
 }

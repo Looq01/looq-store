@@ -2,10 +2,11 @@ import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Check, Package, Prohibit } from "@phosphor-icons/react";
-import { Badge, Img, Skeleton } from "@looq-store/core/ui";
+import { Badge, Skeleton } from "@looq-store/core/ui";
 import { api, getOrderToken } from "../lib/api";
 import { useSWR } from "../lib/swr";
 import { formatDateTime } from "../lib/format";
+import StoreImg from "../components/StoreImg";
 import { useStore } from "../store/StoreProvider";
 import usePageTitle from "../hooks/usePageTitle";
 import Container from "../components/Container";
@@ -106,7 +107,7 @@ export default function OrderStatus() {
           <ul className="divide-y divide-border">
             {order.lines.map((l) => (
               <li key={l.variantId} className="flex items-center gap-3 py-3 first:pt-0">
-                <span className="block w-14 shrink-0"><Img src={l.image} alt="" ratio="3/4" className="rounded-tile" /></span>
+                <span className="block w-14 shrink-0"><StoreImg src={l.image} alt="" ratio="3/4" maxWidth={64} sizes="64px" className="rounded-tile" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-label font-medium">{l.title}</p>
                   <p className="text-caption text-ink-muted">{l.variantLabel ? `${l.variantLabel} · ` : ""}Qty {l.qty}</p>

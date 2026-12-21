@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
+import { CaretRight, PencilSimple, Plus, Star, Trash, X } from "@phosphor-icons/react";
 import { Button, Dialog, Input, Select, Switch, Textarea, toast } from "@looq-store/core/ui";
 import { slugify } from "@looq-store/core";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { errMsg } from "../lib/util";
-import { Drawer, MiniInput, Notice, Segmented, StatusPill, Thumb } from "./common";
+import { Drawer, MiniInput, Notice, Pill, Segmented, StatusPill, Thumb } from "./common";
 
 const STATUS_OPTS = [
   { value: "active", label: "Active" },
@@ -24,6 +24,7 @@ function toForm(p, currency) {
       id: undefined, handle: "", title: "", description: "", brand: "", category: "", subCategory: "", productType: "", gender: "",
       tagsText: "", status: "draft", images: [], options: [], variants: [blankVariant()], currency,
       material: "", care: "", seoTitle: "", seoDescription: "", attrs: [], isFeatured: false,
+      keep: {},
     };
   }
   return {
@@ -37,6 +38,8 @@ function toForm(p, currency) {
     })),
     currency: p.currency || currency, material: p.material || "", care: p.care || "", seoTitle: p.seoTitle || "", seoDescription: p.seoDescription || "",
     attrs: Object.entries(p.attributes || {}).map(([k, v]) => ({ k, v })), isFeatured: !!p.isFeatured,
+    // fields this form doesn't edit are carried through so saving never drops them
+    keep: { categoryPath: p.categoryPath, categoryHandle: p.categoryHandle, collections: p.collections, rating: p.rating, ratingCount: p.ratingCount, popularity: p.popularity, sponsored: p.sponsored },
   };
 }
 
@@ -80,6 +83,7 @@ function toPayload(f) {
     stock: tracked ? variants.reduce((n, v) => n + (v.stock || 0), 0) : null,
     material: f.material, care: f.care, seoTitle: f.seoTitle, seoDescription: f.seoDescription, attributes, isFeatured: f.isFeatured,
   };
+  Object.entries(f.keep || {}).forEach(([k, v]) => { if (v !== undefined) payload[k] = v; });
   if (f.id) payload.id = f.id;
   return payload;
 }
@@ -152,7 +156,46 @@ function StockDialog({ open, onClose, variant, onApply }) {
   );
 }
 
-export default function ProductDrawer({ open, product, isNew, onClose, onSaved, onDeleted, onStock }) {
+/** Read-only facts that come from the source: category path, rating, collections. */
+function CatalogFacts({ product }) {
+  const path = product.categoryPath?.length ? product.categoryPath : product.category ? [product.category] : [];
+  const hasRating = typeof product.rating === "number" && product.rating > 0;
+  const collections = product.collections || [];
+  if (!path.length && !hasRating && !collections.length) return null;
+  return (
+    <div className="flex flex-col gap-2.5 rounded-card bg-tile/60 p-3.5">
+      {path.length > 0 && (
+        <nav aria-label="Category path" className="flex flex-wrap items-center gap-1 text-label text-ink">
+          {path.map((c, i) => (
+            <span key={`${c}-${i}`} className="inline-flex items-center gap-1">
+              {i > 0 && <CaretRight size={12} className="text-ink-muted" aria-hidden="true" />}
+              <span className={i === path.length - 1 ? "font-semibold" : "text-ink-muted"}>{c}</span>
+            </span>
+          ))}
+        </nav>
+      )}
+      {(hasRating || collections.length > 0) && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {hasRating && (
+            <span className="inline-flex items-center gap-1 text-label text-ink" aria-label={`Rated ${product.rating} out of 5${product.ratingCount ? ` from ${product.ratingCount} ratings` : ""}`}>
+              <Star size={15} weight="fill" className="text-warning" aria-hidden="true" />
+              <span className="font-semibold tabular-nums">{Number(product.rating).toFixed(1)}</span>
+              {product.ratingCount ? <span className="text-ink-muted">({product.ratingCount})</span> : null}
+            </span>
+          )}
+          {collections.length > 0 && (
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="text-caption text-ink-muted">Collections</span>
+              {collections.map((c) => <Pill key={c}>{c}</Pill>)}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ProductDrawer({ open, product, isNew, onClose, onSaved, onDeleted, onStock, onSponsored }) {
   const { info } = useAdmin();
   const caps = info?.capabilities || {};
   const ro = !caps.catalogEdit;
@@ -246,7 +289,20 @@ export default function ProductDrawer({ open, product, isNew, onClose, onSaved, 
             <Switch label="Featured" description="Show in featured sorting & hero rails" checked={f.isFeatured} onChange={(v) => setF((s) => ({ ...s, isFeatured: v }))} disabled={ro} />
           </Section>
 
+          {!isNew && product && (
+            <Section title="Promotion">
+              <Switch
+                label="Sponsored"
+                description="Sponsored products appear with an Ad label in grids and the sponsored rail"
+                checked={!!product.sponsored}
+                onChange={(v) => onSponsored?.(product, v)}
+              />
+              <p className="-mt-2 text-caption text-ink-muted">Stored by the store server, so this works with every data source — even read-only ones.</p>
+            </Section>
+          )}
+
           <Section title="Organisation">
+            {!isNew && product && <CatalogFacts product={product} />}
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Category" value={f.category} onChange={set("category")} readOnly={ro} error={errors.category} />
               <Input label="Sub-category" value={f.subCategory} onChange={set("subCategory")} readOnly={ro} />

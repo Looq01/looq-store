@@ -1,1 +1,3 @@
+# ads.txt: place a static public/ads.txt, OR proxy it from the API (replace YOUR-API-HOST, uncomment; keep it above the fallback):
+# /ads.txt  https://YOUR-API-HOST/ads.txt  200
 /* /index.html 200

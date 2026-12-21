@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Trash, Truck } from "@phosphor-icons/react";
-import { Img } from "@looq-store/core/ui";
+import StoreImg from "./StoreImg";
 import { percentOff } from "@looq-store/core";
 import { useStore } from "../store/StoreProvider";
 import QtyStepper from "./QtyStepper";
@@ -13,7 +13,7 @@ export function CartLineRow({ line, onNavigate, compact = false }) {
   return (
     <div className="flex gap-3 py-4">
       <Link to={`/product/${encodeURIComponent(line.handle)}`} onClick={onNavigate} className={`block shrink-0 overflow-hidden rounded-tile ${compact ? "w-20" : "w-24 sm:w-28"}`}>
-        <Img src={line.image} alt={line.title} ratio="3/4" />
+        <StoreImg src={line.image} alt={line.title} ratio="3/4" maxWidth={112} sizes="112px" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-2">

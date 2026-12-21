@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Check, Heart, Plus } from "@phosphor-icons/react";
-import { Img, Truncate, press, spring } from "@looq-store/core/ui";
+import { Truncate, press, spring } from "@looq-store/core/ui";
 import { percentOff } from "@looq-store/core";
 import { useStore } from "../store/StoreProvider";
 import { useWishlist } from "../store/WishlistProvider";
 import { available } from "../lib/format";
 import { sizeOption, variantForSize } from "../lib/options";
+import StoreImg from "./StoreImg";
 import WishlistHeart from "./WishlistHeart";
+import { api } from "../lib/api";
+import { prefetch } from "../lib/swr";
+import { prefetchRoute } from "../routes";
 
 const AUTOPLAY_MS = 1400;
 const MAX_IMAGES = 5;
@@ -20,7 +24,7 @@ const MAX_CHIPS = 4;
  * wishlist / add-to-bag actions plus size chips. The text block reserves the taller of the two, so the card never changes height.
  * Touch: heart overlay on the photo; `rail` cards also get an outlined "Add" chip.
  */
-export default function ProductCard({ product, index = 0, priority = false, rail = false }) {
+function ProductCard({ product, index = 0, priority = false, rail = false, reveal = false, ad = false }) {
   const reduced = useReducedMotion();
   const navigate = useNavigate();
   const { money, addItem } = useStore();
@@ -40,6 +44,10 @@ export default function ProductCard({ product, index = 0, priority = false, rail
   const varies = product.variants.some((v) => v.price !== product.price);
   const wished = has(product.id);
   const url = `/product/${encodeURIComponent(product.handle)}`;
+  const warm = useCallback(() => {
+    prefetchRoute("ProductDetail");
+    prefetch(`product:${product.handle}`, () => api.product(product.handle), 20000);
+  }, [product.handle]);
 
   // size chips only when Size is the single choice the shopper has to make (otherwise colour etc. needs the product page)
   const sizeOpt = sizeOption(product);
@@ -90,12 +98,10 @@ export default function ProductCard({ product, index = 0, priority = false, rail
   return (
     <motion.div
       className="group relative min-w-0 font-inter"
-      initial={reduced ? false : { opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -40px 0px" }}
-      transition={{ duration: 0.4, delay: Math.min(index % 12, 8) * 0.04, ease: [0.22, 1, 0.36, 1] }}
-      onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovered(true); }}
+      {...(reveal && !reduced ? { initial: { opacity: 0, y: 14 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "0px 0px -40px 0px" }, transition: { duration: 0.4, delay: Math.min(index % 12, 8) * 0.04, ease: [0.22, 1, 0.36, 1] } } : {})}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") { setHovered(true); warm(); } }}
       onPointerLeave={() => setHovered(false)}
+      onFocus={warm}
     >
       <Link
         to={url}
@@ -104,7 +110,7 @@ export default function ProductCard({ product, index = 0, priority = false, rail
         <motion.div whileTap={reduced ? undefined : press} transition={spring}>
           <div ref={photoRef} className={`relative aspect-[3/4] w-full overflow-hidden rounded-tile bg-tile ${soldOut ? "[&_img]:opacity-70" : ""}`}>
             {images.length === 0 ? (
-              <Img src={undefined} alt={product.title} ratio={null} />
+              <StoreImg src={undefined} alt={product.title} ratio={null} />
             ) : (
               images.map((src, i) => {
                 if (i > 0 && !engaged) return null;
@@ -117,7 +123,7 @@ export default function ProductCard({ product, index = 0, priority = false, rail
                     className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-ls-out motion-reduce:transition-none ${active || under ? "opacity-100" : "opacity-0"} ${i > 0 ? "pointer-events-none" : ""} ${multi ? "" : "[@media(hover:hover)]:group-hover:scale-[1.04]"}`}
                     style={{ zIndex: active ? 2 : under ? 1 : 0 }}
                   >
-                    <Img src={src} alt={i === 0 ? product.title : ""} ratio={null} priority={priority && i === 0} />
+                    <StoreImg src={src} alt={i === 0 ? product.title : ""} ratio={null} maxWidth={400} priority={priority && i === 0} />
                   </div>
                 );
               })
@@ -126,6 +132,7 @@ export default function ProductCard({ product, index = 0, priority = false, rail
               {soldOut && <span className="rounded-pill bg-ink px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-bg">Sold out</span>}
               {!soldOut && off > 0 && <span className="rounded-pill bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-accent-ink">{off}% off</span>}
             </div>
+            {ad && <span className="pointer-events-none absolute bottom-2 left-2 z-[3] rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-white backdrop-blur">Ad</span>}
           </div>
         </motion.div>
       </Link>
@@ -210,3 +217,5 @@ export default function ProductCard({ product, index = 0, priority = false, rail
     </motion.div>
   );
 }
+
+export default memo(ProductCard);

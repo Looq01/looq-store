@@ -126,6 +126,19 @@ export const api = {
   products: (query, o) => request("GET", "/api/products", { query, ...o }),
   product: (idOrHandle, o) => request("GET", `/api/products/${encodeURIComponent(idOrHandle)}`, o),
   suggest: (q, o) => request("GET", "/api/search/suggest", { query: { q }, ...o }),
+  related: (idOrHandle, limit = 12, o) => request("GET", `/api/products/${encodeURIComponent(idOrHandle)}/related`, { query: { limit }, ...o }),
+
+  /* categories: tree of arbitrary depth, always fetched lazily */
+  categoryTree: (depth = 2, o) => request("GET", "/api/categories/tree", { query: { depth }, ...o }),
+  categories: (parent, depth = 1, o) => request("GET", "/api/categories", { query: { parent: parent || undefined, depth }, ...o }),
+  categorySearch: (q, limit = 20, o) => request("GET", "/api/categories/search", { query: { q, limit }, ...o }),
+  category: (handle, o) => request("GET", "/api/category", { query: { handle }, ...o }),
+  collections: (o) => request("GET", "/api/collections", o),
+
+  /* ads (all public, no secrets) */
+  adsConfig: (o) => request("GET", "/api/ads/config", { timeoutMs: 6000, ...o }),
+  adsDirect: (placement, device, o) => request("GET", "/api/ads/direct", { query: { placement, device }, timeoutMs: 6000, ...o }),
+  adsSponsored: (query, o) => request("GET", "/api/ads/sponsored", { query, timeoutMs: 6000, ...o }),
 
   getCart: (o) => request("GET", "/api/cart", o),
   addToCart: (productId, variantId, qty = 1) => request("POST", "/api/cart/items", { body: { productId, variantId, qty } }),
@@ -150,5 +163,15 @@ export const api = {
   },
   newsletter: (email) => request("POST", "/api/newsletter", { body: { email } }),
 };
+
+/** Fire-and-forget analytics beacon (ad impressions/clicks). Never throws, never sends cookies. */
+export function beacon(path, body) {
+  try {
+    fetch(`${API_BASE}${path}`, { method: "POST", credentials: "omit", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
+  } catch { /* ignore */ }
+}
+export const adEvent = (body) => beacon("/api/ads/event", body);
+/** Absolute URL for an API-relative link (e.g. the ad click redirect). */
+export const apiUrl = (p) => (/^https?:\/\//i.test(p) ? p : `${API_BASE}${p}`);
 
 export const eventsUrl = () => `${API_BASE}/api/events`;

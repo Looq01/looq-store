@@ -2,10 +2,11 @@ import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaretDown, Check, CreditCard, HandCoins, Lightning, LockSimple, ShoppingBag, Truck, WarningCircle } from "@phosphor-icons/react";
-import { Button, EmptyState, Img, Input, Radio, RadioGroup } from "@looq-store/core/ui";
+import { Button, EmptyState, Input, Radio, RadioGroup } from "@looq-store/core/ui";
 import { validateAddress } from "@looq-store/core";
 import { api } from "../lib/api";
 import { newKey } from "../lib/format";
+import StoreImg from "../components/StoreImg";
 import { useStore } from "../store/StoreProvider";
 import usePageTitle from "../hooks/usePageTitle";
 import Container from "../components/Container";
@@ -77,7 +78,7 @@ function Summary({ deliveryFee, total, currency }) {
         {cart.lines.map((l) => (
           <li key={l.variantId} className="flex items-center gap-3">
             <span className="relative block w-14 shrink-0">
-              <Img src={l.image} alt="" ratio="3/4" className="rounded-tile" />
+              <StoreImg src={l.image} alt="" ratio="3/4" maxWidth={64} sizes="64px" className="rounded-tile" />
               <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-pill bg-ink px-1 text-[11px] font-semibold text-bg" aria-label={`Quantity ${l.qty}`}>{l.qty}</span>
             </span>
             <div className="min-w-0 flex-1">

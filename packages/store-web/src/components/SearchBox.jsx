@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MagnifyingGlass, X } from "@phosphor-icons/react";
-import { Img, Spinner } from "@looq-store/core/ui";
+import { Spinner } from "@looq-store/core/ui";
+import StoreImg from "./StoreImg";
 import { api } from "../lib/api";
 import useDebounced from "../hooks/useDebounced";
 import { useStore } from "../store/StoreProvider";
@@ -93,7 +94,7 @@ export default function SearchBox({ autoFocus = false, onDone, className = "", i
               onClick={() => { navigate(`/product/${encodeURIComponent(p.handle)}`); finish(); }}
               className={`flex cursor-pointer items-center gap-3 rounded-tile p-2 ${i === active ? "bg-tile" : ""}`}
             >
-              <span className="block h-12 w-10 shrink-0 overflow-hidden rounded-[6px]"><Img src={p.images?.[0]} alt="" ratio={null} /></span>
+              <span className="block h-12 w-10 shrink-0 overflow-hidden rounded-[6px]"><StoreImg src={p.images?.[0]} alt="" ratio={null} maxWidth={48} sizes="40px" /></span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-body text-ink">{p.title}</span>
                 <span className="block text-caption font-semibold text-ink-muted">{money(p.price, p.currency)}</span>

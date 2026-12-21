@@ -5,6 +5,8 @@ import { CaretDown, CheckCircle, EnvelopeSimple, FacebookLogo, InstagramLogo, Ma
 import { Button, Input, toast } from "@looq-store/core/ui";
 import { useCategories, useStore } from "../store/StoreProvider";
 import { api } from "../lib/api";
+import { categoryHref } from "../lib/filters";
+import { useAds } from "../ads/AdsProvider";
 import { isEmail, isInternal, safeHref, socialHref } from "../lib/format";
 import Container from "./Container";
 import Logo from "./Logo";
@@ -102,6 +104,7 @@ const MastercardMark = () => (
 export default function Footer() {
   const { config, source } = useStore();
   const { categories } = useCategories();
+  const { canSettings, openSettings } = useAds();
   const year = new Date().getFullYear();
   const { contact, footer } = config;
   const socials = SOCIALS.map((s) => ({ ...s, href: socialHref(s.key, config.social?.[s.key]) })).filter((s) => s.href);
@@ -134,7 +137,8 @@ export default function Footer() {
           <div className={`grid gap-x-8 ${MD_GRID[Math.min(cols, 3)]} lg:contents`}>
             <Column title="Shop">
               <li><FooterLink href="/shop">All products</FooterLink></li>
-              {categories.slice(0, 7).map((c) => <li key={c.name}><FooterLink href={`/c/${encodeURIComponent(c.name)}`}>{c.name}</FooterLink></li>)}
+              {categories.slice(0, 8).map((c) => <li key={c.handle}><FooterLink href={categoryHref(c.handle)}>{c.name}</FooterLink></li>)}
+              <li><FooterLink href="/categories">All categories</FooterLink></li>
             </Column>
             <Column title="Help">
               <li><FooterLink href="/p/shipping">Shipping</FooterLink></li>
@@ -172,9 +176,10 @@ export default function Footer() {
               </p>
             )}
           </div>
-          {(footer.legalLinks || []).some((l) => safeHref(l.href)) && (
+          {((footer.legalLinks || []).some((l) => safeHref(l.href)) || canSettings) && (
             <ul className="flex flex-wrap gap-x-5 gap-y-1">
-              {footer.legalLinks.map((l, i) => <li key={`${l.href}-${i}`}><FooterLink href={l.href}>{l.label}</FooterLink></li>)}
+              {(footer.legalLinks || []).map((l, i) => <li key={`${l.href}-${i}`}><FooterLink href={l.href}>{l.label}</FooterLink></li>)}
+              {canSettings && <li><button type="button" onClick={openSettings} className={linkCls}>Cookie settings</button></li>}
             </ul>
           )}
           <ul className="flex flex-wrap items-center gap-1.5" aria-label="Accepted payment methods">

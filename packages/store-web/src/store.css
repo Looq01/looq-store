@@ -59,3 +59,22 @@
 @keyframes ls-nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .ls-nudge { animation: ls-nudge 0.35s ease-in-out 2; }
 @media (prefers-reduced-motion: reduce) { .ls-nudge { animation: none; } }
+
+/* Below-the-fold homepage sections are skipped by layout/paint until near the viewport */
+.ls-cv { content-visibility: auto; contain-intrinsic-size: auto 520px; }
+
+/* Dual price slider: two native range inputs stacked; only the thumbs take pointer events */
+.ls-range { position: relative; height: 28px; }
+.ls-range-track { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 999px; background: var(--ls-border); }
+.ls-range-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--ls-ink); }
+.ls-range input[type="range"] { position: absolute; inset: 0; width: 100%; height: 28px; margin: 0; padding: 0; background: transparent; pointer-events: none; -webkit-appearance: none; appearance: none; }
+.ls-range input[type="range"]::-webkit-slider-runnable-track { background: transparent; height: 28px; }
+.ls-range input[type="range"]::-moz-range-track { background: transparent; height: 28px; }
+.ls-range input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; pointer-events: auto; width: 20px; height: 20px; margin-top: 4px; border-radius: 50%; border: 2px solid var(--ls-ink); background: var(--ls-surface); box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: grab; }
+.ls-range input[type="range"]::-moz-range-thumb { pointer-events: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ls-ink); background: var(--ls-surface); box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: grab; }
+.ls-range input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
+.ls-range input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ls-ink); outline-offset: 2px; }
+.ls-range input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--ls-ink); outline-offset: 2px; }
+
+/* Swipe nudge on the product gallery: snapping is paused while the script moves the strip */
+.ls-swipe--nudge { scroll-snap-type: none !important; }

@@ -360,3 +360,108 @@ export function Thumb({ src, alt = "", size = "h-12 w-12", className = "" }) {
     </div>
   );
 }
+
+/* ---------- compact form controls (dense editors) ---------- */
+/** Label + control + optional hint/error. */
+export function Labeled({ label, hint, error, className = "", children, htmlFor }) {
+  const auto = useId();
+  const id = htmlFor || auto;
+  return (
+    <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
+      {label && <label htmlFor={id} className="text-caption font-medium text-ink">{label}</label>}
+      {typeof children === "function" ? children(id) : children}
+      {(error || hint) && <p role={error ? "alert" : undefined} className={`text-caption ${error ? "text-danger" : "text-ink-muted"}`}>{error || hint}</p>}
+    </div>
+  );
+}
+
+/** Native select styled like MiniInput (fast and accessible in dense forms). options: [{value,label}] */
+export function MiniSelect({ value, onChange, options, className = "", ...rest }) {
+  return (
+    <select
+      value={value ?? ""}
+      onChange={(e) => onChange(e.target.value)}
+      className={`h-9 w-full min-w-0 cursor-pointer rounded-tile border border-border bg-surface px-2 text-[14px] text-ink outline-none transition-colors hover:border-ink/40 focus:border-ink focus:ring-2 focus:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      {...rest}
+    >
+      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
+  );
+}
+
+export function MiniTextarea({ className = "", rows = 3, ...rest }) {
+  return (
+    <textarea
+      rows={rows}
+      className={`w-full min-w-0 resize-y rounded-tile border border-border bg-surface px-2.5 py-2 text-[14px] leading-5 text-ink outline-none transition-colors placeholder:text-ink-muted hover:border-ink/40 focus:border-ink focus:ring-2 focus:ring-ink/20 ${className}`}
+      {...rest}
+    />
+  );
+}
+
+/** Animated tab list. tabs: [{id,label,icon?,badge?}] */
+export function Tabs({ tabs, value, onChange, label = "Sections", layoutId = "tabs-ind", className = "" }) {
+  const refs = useRef({});
+  const onKey = (e) => {
+    const i = tabs.findIndex((t) => t.id === value);
+    let n = -1;
+    if (e.key === "ArrowRight") n = (i + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") n = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") n = 0;
+    else if (e.key === "End") n = tabs.length - 1;
+    if (n < 0) return;
+    e.preventDefault();
+    onChange(tabs[n].id);
+    refs.current[tabs[n].id]?.focus();
+  };
+  return (
+    <div role="tablist" aria-label={label} onKeyDown={onKey} className={`no-scrollbar flex gap-1 overflow-x-auto border-b border-border ${className}`}>
+      {tabs.map((t) => {
+        const on = t.id === value;
+        return (
+          <button
+            key={t.id}
+            ref={(n) => { refs.current[t.id] = n; }}
+            role="tab"
+            type="button"
+            id={`tab-${t.id}`}
+            aria-selected={on}
+            aria-controls={`panel-${t.id}`}
+            tabIndex={on ? 0 : -1}
+            onClick={() => onChange(t.id)}
+            className={`relative flex h-11 shrink-0 items-center gap-2 px-3.5 text-label outline-none transition-colors focus-visible:bg-tile ${on ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+          >
+            {t.icon && <t.icon size={18} weight={on ? "fill" : "regular"} aria-hidden="true" />}
+            {t.label}
+            {t.badge ? <span className="rounded-pill bg-danger/10 px-1.5 text-caption font-semibold text-danger">{t.badge}</span> : null}
+            {on && <motion.span layoutId={layoutId} transition={{ type: "spring", stiffness: 420, damping: 36 }} className="absolute inset-x-2 -bottom-px h-[3px] rounded-t-pill bg-ink" aria-hidden="true" />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Height-animated disclosure. */
+export function Collapsible({ title, children, defaultOpen = false, icon: Icon, className = "" }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const reduced = useReducedMotion();
+  const id = useId();
+  return (
+    <div className={`rounded-card border border-border bg-surface ${className}`}>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center gap-3 rounded-card px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ink">
+        {Icon && <Icon size={20} className="text-ink-muted" aria-hidden="true" />}
+        <span className="flex-1 text-[1.0625rem] font-semibold text-ink">{title}</span>
+        <CaretRight size={16} className={`text-ink-muted transition-transform duration-200 ${open ? "rotate-90" : ""}`} aria-hidden="true" />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div id={id} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduced ? 0 : 0.25, ease: EASE }} className="overflow-hidden">
+            <div className="border-t border-border px-5 py-4">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

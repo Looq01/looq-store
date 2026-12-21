@@ -15,6 +15,7 @@ export function mergeConfig(cfg) {
       columns: (c.footer?.columns || d.footer.columns).map((col) => ({ title: col.title || "", links: (col.links || []).map((l) => ({ label: l.label || "", href: l.href || "" })) })),
       legalLinks: (c.footer?.legalLinks || d.footer.legalLinks).map((l) => ({ label: l.label || "", href: l.href || "" })),
     },
+    home: { sections: Array.isArray(c.home?.sections) ? c.home.sections : [] },
     contact: { ...d.contact, ...(c.contact || {}) },
     social: { ...d.social, ...(c.social || {}) },
   };

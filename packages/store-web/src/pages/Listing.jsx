@@ -1,174 +1,220 @@
-import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-
-import { FunnelSimple, MagnifyingGlass, SquaresFour, X } from "@phosphor-icons/react";
-import { BottomSheet, Button, Chip, EmptyState, Input, Select } from "@looq-store/core/ui";
-import useProductList from "../hooks/useProductList";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useNavigationType, useParams, useSearchParams } from "react-router-dom";
+import { FunnelSimple, MagnifyingGlass, SquaresFour } from "@phosphor-icons/react";
+import { Button, EmptyState, Select } from "@looq-store/core/ui";
+import useInfiniteProducts from "../hooks/useInfiniteProducts";
+import { useCategoryInfo } from "../hooks/useCategoryTree";
+import useDebouncedCallback from "../hooks/useDebouncedCallback";
+import useOverflowing from "../hooks/useOverflowing";
 import usePageTitle from "../hooks/usePageTitle";
 import useMediaQuery from "../hooks/useMediaQuery";
 import { useStore } from "../store/StoreProvider";
+import { CLEAR_PATCH, SORTS, activeFilterCount, categoryHref, filterChips, filtersFromParams, paramsFromFilters, toApiQuery } from "../lib/filters";
+import { readScroll, saveScroll } from "../lib/scroll";
 import Container from "../components/Container";
-import ProductGrid from "../components/ProductGrid";
+import Breadcrumb from "../components/Breadcrumb";
+import VirtualGrid from "../components/VirtualGrid";
 import ErrorState from "../components/ErrorState";
+import StoreImg from "../components/StoreImg";
+import { CardSkeleton, ProductGridSkeleton } from "../components/Skeletons";
+import FilterPanel from "../filters/FilterPanel";
+import FilterSheet from "../filters/FilterSheet";
+import ActiveFilters from "../filters/ActiveFilters";
+import AdSlot from "../ads/AdSlot";
+import { useAds } from "../ads/AdsProvider";
 
-const SORTS = [
-  { value: "newest", label: "Sort: Newest" },
-  { value: "featured", label: "Sort: Featured" },
-  { value: "price-asc", label: "Sort: Price low to high" },
-  { value: "price-desc", label: "Sort: Price high to low" },
-];
-const GENDERS = ["Women", "Men", "Kids", "Unisex"];
+/** Insert one in-feed ad after every `everyN` products (never as the last item). */
+function withAds(items, everyN, dropped) {
+  if (!everyN || everyN < 2) return items.map((product) => ({ kind: "p", product }));
+  const out = [];
+  let slot = 0;
+  items.forEach((product, i) => {
+    out.push({ kind: "p", product });
+    if ((i + 1) % everyN === 0 && i < items.length - 1) {
+      const key = `ad-${slot}`;
+      if (!dropped.has(key)) out.push({ kind: "ad", key, index: slot });
+      slot += 1;
+    }
+  });
+  return out;
+}
 
-function Filters({ value, onChange, currency }) {
-  const [min, setMin] = useState(value.minPrice ?? "");
-  const [max, setMax] = useState(value.maxPrice ?? "");
-  useEffect(() => { setMin(value.minPrice ?? ""); setMax(value.maxPrice ?? ""); }, [value.minPrice, value.maxPrice]);
-  const commitPrice = () => onChange({ minPrice: min === "" ? "" : Math.max(0, Number(min)), maxPrice: max === "" ? "" : Math.max(0, Number(max)) });
+function Subcategories({ items, buildHref }) {
+  if (!items.length) return null;
+  const withImg = items.some((c) => c.image);
   return (
-    <div className="space-y-7">
-      <fieldset className="min-w-0">
-        <legend className="mb-3 text-label font-semibold text-ink">Gender</legend>
-        <div className="flex flex-wrap gap-2">
-          <Chip label="All" selected={!value.gender} onClick={() => onChange({ gender: "" })} />
-          {GENDERS.map((g) => <Chip key={g} label={g} selected={value.gender === g} onClick={() => onChange({ gender: value.gender === g ? "" : g })} />)}
-        </div>
-      </fieldset>
-      <fieldset className="min-w-0">
-        <legend className="mb-3 text-label font-semibold text-ink">Price {currency ? <span className="font-normal text-ink-muted">({currency})</span> : null}</legend>
-        <form className="flex items-start gap-2" onSubmit={(e) => { e.preventDefault(); commitPrice(); }}>
-          <Input className="min-w-0 flex-1" aria-label="Minimum price" type="number" inputMode="numeric" min="0" placeholder="Min" value={min} onChange={(e) => setMin(e.target.value)} onBlur={commitPrice} />
-          <span className="mt-3 text-ink-muted" aria-hidden="true">–</span>
-          <Input className="min-w-0 flex-1" aria-label="Maximum price" type="number" inputMode="numeric" min="0" placeholder="Max" value={max} onChange={(e) => setMax(e.target.value)} onBlur={commitPrice} />
-          <button type="submit" className="sr-only">Apply price</button>
-        </form>
-      </fieldset>
-    </div>
+    <nav aria-label="Subcategories" className="no-scrollbar -mx-4 mb-4 flex gap-2.5 overflow-x-auto px-4 pb-1 md:-mx-6 md:px-6 lg:mx-0 lg:px-0">
+      {items.slice(0, 40).map((c) => withImg ? (
+        <Link key={c.handle} to={buildHref(c.handle)} className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-tile text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+          <span className="block h-[68px] w-[68px] overflow-hidden rounded-full ring-1 ring-border"><StoreImg src={c.image} alt="" ratio={null} maxWidth={68} sizes="68px" /></span>
+          <span className="line-clamp-2 w-full break-words text-[12px] font-medium leading-4 text-ink">{c.name}</span>
+        </Link>
+      ) : (
+        <Link key={c.handle} to={buildHref(c.handle)} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-pill border border-border bg-surface px-4 text-label text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+          {c.name}{c.productCount != null && <span className="text-ink-muted">{c.productCount}</span>}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
 export default function Listing() {
-  const { category: routeCat } = useParams();
-  const { pathname } = useLocation();
+  const splat = useParams()["*"] || "";
+  const location = useLocation();
+  const { pathname } = location;
   const navigate = useNavigate();
-  const [sp, setSp] = useSearchParams();
-  const { source } = useStore();
-
+  const navType = useNavigationType();
+  const [sp] = useSearchParams();
+  const { money } = useStore();
+  const ads = useAds();
   const desktop = useMediaQuery("(min-width: 1024px)");
-  const [sheet, setSheet] = useState(false);
-  const [draft, setDraft] = useState({});
 
   const isSearch = pathname === "/search";
-  const q = isSearch ? sp.get("q") || "" : "";
-  const category = routeCat ? decodeURIComponent(routeCat) : sp.get("category") || "";
-  const brand = sp.get("brand") || "";
-  const gender = sp.get("gender") || "";
-  const minPrice = sp.get("minPrice") || "";
-  const maxPrice = sp.get("maxPrice") || "";
-  const sort = sp.get("sort") || (isSearch ? "featured" : "newest");
+  const pathCategory = pathname.startsWith("/c/") ? decodeURIComponent(splat).replace(/^\/+|\/+$/g, "") : "";
+  const committed = useMemo(() => filtersFromParams(sp, pathCategory), [sp, pathCategory]);
 
-  const params = useMemo(
-    () => ({ q: q || undefined, category: category || undefined, brand: brand || undefined, gender: gender || undefined, minPrice: minPrice || undefined, maxPrice: maxPrice || undefined, sort }),
-    [q, category, brand, gender, minPrice, maxPrice, sort]
-  );
-  const { items, total, categories, loading, loadingMore, error, hasMore, loadMore, reload } = useProductList(params);
+  /* ----- URL-synced filter state: draft updates instantly, URL (and the data) follow after a short debounce ----- */
+  const [draft, setDraft] = useState(committed);
+  const draftRef = useRef(committed);
+  const lastNav = useRef(0);
+  useEffect(() => { draftRef.current = committed; setDraft(committed); }, [committed]);
 
-  const title = isSearch ? (q ? `Results for “${q}”` : "Search") : category || brand || "All products";
-  usePageTitle(isSearch ? (q ? `Search: ${q}` : "Search") : category || brand || "Shop");
+  const urlFor = useCallback((f) => {
+    const search = paramsFromFilters(f, { withCategory: isSearch }).toString();
+    const path = isSearch ? "/search" : f.category ? categoryHref(f.category) : "/shop";
+    return `${path}${search ? `?${search}` : ""}`;
+  }, [isSearch]);
+  const go = useCallback((f) => {
+    const replace = Date.now() - lastNav.current < 700; // rapid tweaks replace; discrete steps are history entries
+    lastNav.current = Date.now();
+    navigate(urlFor(f), { replace });
+  }, [navigate, urlFor]);
+  const commit = useDebouncedCallback(() => go(draftRef.current), 250);
+  const onChange = useCallback((patch) => { draftRef.current = { ...draftRef.current, ...patch }; setDraft(draftRef.current); commit(); }, [commit]);
+  const onChangeNow = useCallback((patch) => { draftRef.current = { ...draftRef.current, ...patch }; setDraft(draftRef.current); commit.cancel(); go(draftRef.current); }, [commit, go]);
+  const applyAll = useCallback((f) => { draftRef.current = f; setDraft(f); commit.cancel(); go(f); }, [commit, go]);
 
-  const update = (patch) => {
-    const n = new URLSearchParams(sp);
-    for (const [k, v] of Object.entries(patch)) (v === "" || v == null ? n.delete(k) : n.set(k, String(v)));
-    setSp(n, { replace: true });
-  };
-  const setCategory = (name) => {
-    if (routeCat !== undefined || pathname === "/shop") {
-      const rest = new URLSearchParams(sp);
-      rest.delete("category");
-      const s = rest.toString();
-      navigate(`${name ? `/c/${encodeURIComponent(name)}` : "/shop"}${s ? `?${s}` : ""}`);
-    } else update({ category: name });
-  };
-  const clearAll = () => {
-    if (isSearch) setSp(q ? { q } : {}, { replace: true });
-    else navigate("/shop", { replace: true });
-  };
+  /* ----- data ----- */
+  const query = useMemo(() => toApiQuery(committed), [committed]);
+  const saved = navType === "POP" ? readScroll(location.key) : null;
+  const { items, total, facets, loading, error, loadingMore, moreError, hasMore, loadMore, reload } = useInfiniteProducts(query, { targetCount: saved?.n || 0 });
+  const { info, error: infoError } = useCategoryInfo(committed.category);
+  const notFound = infoError?.status === 404 && !loading && items.length === 0;
+  useEffect(() => { if (items.length) saveScroll(location.key, { n: items.length }); }, [items.length, location.key]);
 
-  const activeCount = [brand, gender, minPrice, maxPrice].filter(Boolean).length;
-  const chips = [
-    brand && { k: "brand", label: `Brand: ${brand}`, clear: () => update({ brand: "" }) },
-    gender && { k: "gender", label: gender, clear: () => update({ gender: "" }) },
-    (minPrice || maxPrice) && { k: "price", label: `${minPrice ? source.currency + " " + minPrice : "Any"} – ${maxPrice ? maxPrice : "Any"}`, clear: () => update({ minPrice: "", maxPrice: "" }) },
-  ].filter(Boolean);
+  const catName = info?.category?.name || (committed.category ? committed.category.split("/").pop() : "");
+  const title = isSearch ? (committed.q ? `Results for “${committed.q}”` : "Search") : committed.category ? catName : committed.q ? `Results for “${committed.q}”` : "All products";
+  usePageTitle(isSearch ? (committed.q ? `Search: ${committed.q}` : "Search") : catName || "Shop");
 
-  const openSheet = () => { setDraft({ gender, minPrice, maxPrice }); setSheet(true); };
-  const filtersValue = { gender, minPrice, maxPrice };
+  /* ----- links that keep the shopper's context when changing category ----- */
+  const categoryLink = useCallback((handle) => {
+    const keep = { ...committed, category: handle, color: [], size: [], tag: [], attrs: {} };
+    const search = paramsFromFilters(keep, { withCategory: isSearch }).toString();
+    return `${isSearch ? "/search" : categoryHref(handle)}${search ? `?${search}` : ""}`;
+  }, [committed, isSearch]);
 
+  /* ----- in-feed ads ----- */
+  const infeed = (ads.config.placements || []).find((p) => p.id === "listing.infeed");
+  const everyN = ads.config.enabled && infeed?.enabled ? infeed.everyN || 8 : 0;
+  const [dropped, setDropped] = useState(() => new Set());
+  useEffect(() => { setDropped(new Set()); }, [location.key, query]);
+  const onAdCollapse = useCallback((key) => setDropped((d) => (d.has(key) ? d : new Set(d).add(key))), []);
+  const entries = useMemo(() => withAds(items, everyN, dropped), [items, everyN, dropped]);
+  const adContext = useMemo(() => ({ category: committed.category, q: committed.q }), [committed.category, committed.q]);
+
+  /* ----- infinite scroll: fetch the next page ~1.5 screens before the end ----- */
+  const sentinel = useRef(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !hasMore || loadingMore || moreError || loading || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) loadMore(); }, { rootMargin: "0px 0px 150% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, loadingMore, moreError, loading, items.length, loadMore]);
+
+  // a new filter/sort/category starts at the top (back/forward restores the old position instead, see Layout)
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) { mounted.current = true; return; }
+    if (navType !== "POP") window.scrollTo(0, 0);
+  }, [location.pathname, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ----- sidebar scroll box ----- */
+  const aside = useRef(null);
+  const tall = useOverflowing(aside, desktop);
+
+  const [sheet, setSheet] = useState(false);
+  const chips = useMemo(() => filterChips(draft, { money }), [draft, money]);
+  const n = activeFilterCount(draft);
+  const crumbs = [{ to: "/", label: "Home" }, ...((info?.breadcrumb || []).map((b, i, a) => ({ to: i < a.length - 1 ? categoryLink(b.handle) : undefined, label: b.name })))];
+  if (!info?.breadcrumb?.length) crumbs.push({ label: committed.category ? catName : isSearch ? "Search" : "Shop" });
+  const children = info?.children?.length ? info.children : (facets?.categories || []).map((c) => ({ handle: c.handle, name: c.name, productCount: c.count }));
   const side = desktop;
-  const grid = <ProductGrid products={items} side={side} />;
+
+  const clearFilters = () => onChangeNow({ ...CLEAR_PATCH });
+  const removeChip = (c) => onChangeNow(c.patch);
+  const totalLabel = loading && !items.length ? "Loading…" : `${total.toLocaleString("en-IN")} ${total === 1 ? "result" : "results"}`;
+
+  if (notFound) {
+    return (
+      <Container className="py-10">
+        <EmptyState icon={SquaresFour} title="Category not found" description="It may have been renamed or removed." actionLabel="Browse all products" onAction={() => navigate("/shop")} />
+      </Container>
+    );
+  }
+
+  const grid = (
+    loading && items.length === 0 ? <ProductGridSkeleton count={desktop ? 10 : 6} side={side} />
+      : error && items.length === 0 ? <ErrorState error={error} onRetry={reload} />
+      : items.length === 0 ? (
+        <EmptyState icon={isSearch ? MagnifyingGlass : SquaresFour} title={isSearch && committed.q ? `No results for “${committed.q}”` : "No products found"} description={n > 0 ? "Try removing a few filters." : isSearch ? "Check the spelling or try a more general search." : "Nothing here yet. Browse all products instead."} actionLabel={n > 0 ? "Clear filters" : "Browse all products"} onAction={n > 0 ? clearFilters : () => navigate("/shop")} />
+      ) : (
+        <>
+          <VirtualGrid entries={entries} side={side} adContext={adContext} onAdCollapse={onAdCollapse} reveal={!saved} />
+          <div ref={sentinel} aria-hidden="true" className="h-px" />
+          {loadingMore && <div className="ls-grid mt-6 sm:mt-8" role="status" aria-label="Loading more products">{Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} className={i >= 2 ? "max-md:hidden" : ""} />)}</div>}
+          {moreError && (
+            <div role="alert" className="mt-8 flex flex-col items-center gap-2 text-center">
+              <p className="text-body text-ink-muted">{moreError.message || "Couldn't load more products."}</p>
+              <Button variant="secondary" onClick={loadMore}>Try again</Button>
+            </div>
+          )}
+          {!hasMore && !loadingMore && !moreError && <p className="mt-10 text-center text-label text-ink-muted" role="status">You've reached the end · {total.toLocaleString("en-IN")} {total === 1 ? "product" : "products"}</p>}
+        </>
+      )
+  );
 
   return (
-    <Container className="py-6 sm:py-8 lg:py-10">
-      <header className="mb-5">
-        <h1 className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] text-ink sm:text-[36px] sm:leading-[44px]">{title}</h1>
-        <p className="mt-1 text-body text-ink-muted" aria-live="polite">{loading ? "Loading…" : `${total} ${total === 1 ? "product" : "products"}`}</p>
+    <Container className="py-5 sm:py-6 lg:py-8">
+      <Breadcrumb items={crumbs} className="mb-3" />
+      <header className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+        <h1 className="min-w-0 text-[26px] font-extrabold leading-9 tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-10">{title}</h1>
+        <p className="text-body text-ink-muted" aria-live="polite">{totalLabel}</p>
       </header>
 
-      {categories.length > 0 && (
-        <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:-mx-6 md:px-6 lg:mx-0 lg:px-0" role="group" aria-label="Categories">
-          <Chip label="All" selected={!category} onClick={() => setCategory("")} />
-          {categories.map((c) => <Chip key={c.name} label={c.name} count={c.count} selected={category === c.name} onClick={() => setCategory(category === c.name ? "" : c.name)} />)}
-        </div>
-      )}
+      <Subcategories items={children} buildHref={categoryLink} />
 
-      <div className="mb-5 flex flex-wrap items-center gap-2 border-y border-border py-3">
-        {!desktop && (
-          <Button variant="secondary" size="sm" icon={FunnelSimple} onClick={openSheet}>Filters{activeCount > 0 ? ` (${activeCount})` : ""}</Button>
-        )}
-        {chips.map((c) => (
-          <button key={c.k} type="button" onClick={c.clear} className="inline-flex h-9 items-center gap-1.5 rounded-pill bg-tile px-3 text-label text-ink hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink" aria-label={`Remove filter ${c.label}`}>
-            {c.label} <X size={12} weight="bold" aria-hidden="true" />
-          </button>
-        ))}
-        {(chips.length > 0 || category) && <button type="button" onClick={clearAll} className="px-2 text-label font-medium text-ink-muted underline underline-offset-2 hover:text-ink">Clear all</button>}
-        <div className="ml-auto w-56 sm:w-64">
-          <Select label="Sort by" value={sort} onChange={(v) => update({ sort: v })} options={SORTS} />
+      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-border py-3">
+        {!desktop && <Button variant="secondary" size="sm" icon={FunnelSimple} onClick={() => setSheet(true)}>Filters{n > 0 ? ` (${n})` : ""}</Button>}
+        <div className="min-w-0 flex-1 lg:order-2"><ActiveFilters chips={chips} onRemove={removeChip} onClear={clearFilters} /></div>
+        <div className="ml-auto w-52 shrink-0 sm:w-60 lg:order-3">
+          <Select label="Sort by" value={draft.sort} onChange={(v) => onChangeNow({ sort: v })} options={SORTS.map((s) => ({ value: s.value, label: `Sort: ${s.label}` }))} />
         </div>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-10 xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-12">
+      <div className="lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[270px_minmax(0,1fr)] xl:gap-12">
         {desktop && (
-          <aside aria-label="Filters" className="sticky top-24 self-start rounded-card border border-border p-5">
-            <Filters value={filtersValue} onChange={update} currency={source.currency} />
+          <aside ref={aside} aria-label="Filters" className={`sticky top-24 max-h-[calc(100dvh-7rem)] self-start overflow-y-auto pr-3 ${tall ? "overscroll-contain" : ""}`}>
+            <FilterPanel filters={draft} facets={facets} onChange={onChange} money={money} categoryInfo={info} categoryHref={categoryLink} loading={loading} />
           </aside>
         )}
         <div className="min-w-0">
-          {loading ? (
-            <ProductGrid loading skeletons={desktop ? 8 : 6} side={side} />
-          ) : error && items.length === 0 ? (
-            <ErrorState error={error} onRetry={reload} />
-          ) : items.length === 0 ? (
-            <EmptyState icon={isSearch ? MagnifyingGlass : SquaresFour} title={isSearch && q ? `No results for “${q}”` : "No products found"} description={isSearch ? "Check the spelling or try a more general search." : "Try removing a filter or browse all products."} actionLabel={activeCount || category || q ? "Clear filters" : undefined} onAction={clearAll} />
-          ) : (
-            <>
-              {grid}
-              {hasMore && (
-                <div className="mt-10 flex flex-col items-center gap-2">
-                  <p className="text-caption text-ink-muted">Showing {items.length} of {total}</p>
-                  <Button variant="secondary" size="lg" loading={loadingMore} onClick={loadMore}>Load more</Button>
-                </div>
-              )}
-            </>
-          )}
+          <AdSlot placement="listing.top" context={adContext} className="mb-5" />
+          {grid}
         </div>
       </div>
 
-      <BottomSheet open={sheet} onClose={() => setSheet(false)} title="Filters">
-        <Filters value={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} currency={source.currency} />
-        <div className="sticky bottom-0 mt-6 grid grid-cols-2 gap-2 bg-surface pt-3">
-          <Button variant="secondary" size="lg" onClick={() => { update({ brand: "", gender: "", minPrice: "", maxPrice: "" }); setSheet(false); }}>Reset</Button>
-          <Button size="lg" onClick={() => { update(draft); setSheet(false); }}>Show results</Button>
-        </div>
-      </BottomSheet>
+      {!desktop && <FilterSheet open={sheet} onClose={() => setSheet(false)} filters={committed} facets={facets} money={money} categoryInfo={info} categoryHref={categoryLink} onApply={(f) => { setSheet(false); applyAll(f); }} />}
     </Container>
   );
 }

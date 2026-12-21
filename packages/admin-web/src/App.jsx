@@ -12,6 +12,8 @@ const Products = lazy(() => import("./pages/Products"));
 const Orders = lazy(() => import("./pages/Orders"));
 const Source = lazy(() => import("./pages/Source"));
 const StorefrontPage = lazy(() => import("./pages/StorefrontPage"));
+const Homepage = lazy(() => import("./pages/Homepage"));
+const Ads = lazy(() => import("./pages/Ads"));
 const Import = lazy(() => import("./pages/Import"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 
@@ -29,7 +31,9 @@ function Gate() {
           <Route path="products" element={<Products />} />
           <Route path="orders" element={<Orders />} />
           <Route path="source" element={<Source />} />
+          <Route path="homepage" element={<Homepage />} />
           <Route path="storefront" element={<StorefrontPage />} />
+          <Route path="ads" element={<Ads />} />
           <Route path="import" element={<Import />} />
           <Route path="*" element={<EmptyState title="Page not found" description="That page doesn't exist." actionLabel="Go to dashboard" onAction={() => window.location.assign("/")} />} />
         </Route>

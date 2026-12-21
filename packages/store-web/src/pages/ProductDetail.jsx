@@ -11,6 +11,7 @@ import { findVariant, initialSelection } from "../lib/options";
 import { useStore } from "../store/StoreProvider";
 import { useWishlist } from "../store/WishlistProvider";
 import usePageTitle, { setMetaDescription } from "../hooks/usePageTitle";
+import useMediaQuery from "../hooks/useMediaQuery";
 import Container from "../components/Container";
 import ProductImages from "../components/ProductImages";
 import ProductOptions from "../components/ProductOptions";
@@ -21,6 +22,8 @@ import ProductRail from "../components/ProductRail";
 import SectionHeading from "../components/SectionHeading";
 import CheckoutBanner from "../components/CheckoutBanner";
 import ErrorState from "../components/ErrorState";
+import AdSlot from "../ads/AdSlot";
+import { categoryHref } from "../lib/filters";
 import { ProductPageSkeleton } from "../components/Skeletons";
 
 const HeartOutline = (p) => <Heart {...p} weight="regular" />;
@@ -112,6 +115,7 @@ function DeliveryCheck({ cod }) {
 function Detail({ product }) {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
+  const desktop = useMediaQuery("(min-width: 1024px)");
   const { source, addItem, cart, money, config } = useStore();
   const { has, toggle } = useWishlist();
   const [sel, setSel] = useState(() => initialSelection(product));
@@ -145,10 +149,16 @@ function Detail({ product }) {
   const wished = has(product.id);
   const attrs = Object.entries(product.attributes || {}).filter(([, v]) => v);
   const cod = (source.paymentMethods || []).includes("cod");
+  const names = product.categoryPath?.length ? product.categoryPath : product.category ? [product.category] : [];
+  const parts = (product.categoryHandle || "").split("/").filter(Boolean);
   const crumbs = [
-    product.category && { to: `/c/${encodeURIComponent(product.category)}`, label: product.category },
+    ...names.map((name, i) => {
+      const handle = parts.length === names.length ? parts.slice(0, i + 1).join("/") : i === names.length - 1 ? product.categoryHandle : "";
+      return handle ? { to: categoryHref(handle), label: name } : null;
+    }).filter(Boolean),
     product.brand && { to: `/shop?brand=${encodeURIComponent(product.brand)}`, label: product.brand },
   ].filter(Boolean);
+  const adCtx = { category: product.categoryHandle };
   const specs = [
     ["Brand", product.brand], ["Type", product.productType], ["Gender", product.gender], ...attrs, ["SKU", variant?.sku],
   ].filter(([, v]) => v);
@@ -181,9 +191,10 @@ function Detail({ product }) {
   return (
     <>
       {/* phones: full-bleed swipeable gallery above the content */}
-      <div className="lg:hidden">
+      {!desktop && <motion.div initial={reduced ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
         <ProductImages part="mobile" images={product.images} title={product.title} focusImage={variant?.image} />
-      </div>
+      </motion.div>}
+      {!desktop && <Container className="pt-4"><AdSlot placement="product.belowGallery" context={adCtx} /></Container>}
 
       <Container className="pb-6 pt-4 lg:pb-10 lg:pt-5">
         <nav aria-label="Breadcrumb" className="mb-5 hidden text-caption text-ink-muted lg:block">
@@ -197,9 +208,14 @@ function Detail({ product }) {
         </nav>
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-10 xl:gap-14">
-          <div className="hidden lg:block">
-            <ProductImages part="desktop" images={product.images} title={product.title} />
-          </div>
+          {desktop && (
+            <div className="min-w-0">
+              <motion.div initial={reduced ? false : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+                <ProductImages part="desktop" images={product.images} title={product.title} />
+              </motion.div>
+              <AdSlot placement="product.belowGallery" context={adCtx} className="mt-6" />
+            </div>
+          )}
 
           <StickyColumn className="min-w-0">
             {product.brand && (
@@ -285,6 +301,7 @@ function Detail({ product }) {
                 </p>
               </Accordion>
             </div>
+            {desktop && <AdSlot placement="product.sidebar" context={adCtx} className="mt-6" />}
           </StickyColumn>
         </div>
       </Container>
@@ -323,7 +340,7 @@ function MoreFromBrand({ product }) {
   const items = (data?.items || []).filter((p) => p.id !== product.id).slice(0, 12);
   if (!loading && items.length === 0) return null;
   return (
-    <section aria-label={`More from ${product.brand}`} className="pt-8 sm:pt-12">
+    <section aria-label={`More from ${product.brand}`} className="ls-cv pt-8 sm:pt-12">
       <Container>
         <SectionHeading title={`More from ${product.brand}`} to={`/shop?brand=${encodeURIComponent(product.brand)}`} />
         <ProductRail products={items} loading={loading} label={`More from ${product.brand}`} />
@@ -332,14 +349,17 @@ function MoreFromBrand({ product }) {
   );
 }
 
+/** Related products from the API (same leaf category, then parent); falls back to a plain category query. */
 function Similar({ product }) {
-  const { data, loading } = useSWR(`products:related:${product.category}`, () => api.products({ category: product.category || undefined, limit: 13 }), { ttl: 60000 });
+  const { data, loading } = useSWR(`products:related:${product.id}`, async () => {
+    try { return await api.related(product.id, 13); } catch { return api.products({ category: product.categoryHandle || undefined, limit: 13 }); }
+  }, { ttl: 60000 });
   const items = (data?.items || []).filter((p) => p.id !== product.id).slice(0, 12);
   if (!loading && items.length === 0) return null;
   return (
-    <section aria-label="Similar products" className="pt-8 sm:pt-12">
+    <section aria-label="Similar products" className="ls-cv pt-8 sm:pt-12">
       <Container>
-        <SectionHeading title="Similar products" to={product.category ? `/c/${encodeURIComponent(product.category)}` : "/shop"} />
+        <SectionHeading title="Similar products" to={product.categoryHandle ? categoryHref(product.categoryHandle) : "/shop"} />
         <ProductRail products={items} loading={loading} label="Similar products" />
       </Container>
     </section>

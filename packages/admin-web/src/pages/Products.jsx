@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Lock, MagnifyingGlass, Package, Plus, X } from "@phosphor-icons/react";
-import { Button, Chip, EmptyState } from "@looq-store/core/ui";
+import { Button, Chip, EmptyState, Switch, toast } from "@looq-store/core/ui";
 import { formatMoney } from "@looq-store/core";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
-import { fmtNum, useAsync, useDebounced } from "../lib/util";
-import { Card, DataTable, ErrorState, Notice, PageHeader, Pagination, StatusPill, TableSkeleton, Thumb } from "../components/common";
+import { errMsg, fmtNum, useAsync, useDebounced } from "../lib/util";
+import { Card, DataTable, ErrorState, Notice, PageHeader, Pagination, Pill, StatusPill, TableSkeleton, Thumb } from "../components/common";
 import ProductDrawer from "../components/ProductDrawer";
 
 const LIMIT = 20;
@@ -53,13 +53,38 @@ export default function Products() {
     list.reload();
   };
 
+  /** The sponsored flag lives in the server's own store (never the product source), so it works on every source. */
+  const onSponsored = async (product, sponsored) => {
+    const apply = (v) => {
+      list.setData((cur) => cur && { ...cur, items: cur.items.map((p) => (p.id === product.id ? { ...p, sponsored: v } : p)) });
+      setDrawer((d) => (d.product && d.product.id === product.id ? { ...d, product: { ...d.product, sponsored: v } } : d));
+    };
+    apply(sponsored);
+    try {
+      await api.setSponsored(product.id, sponsored);
+      toast.success(sponsored ? "Marked as sponsored — shows with an Ad label" : "No longer sponsored");
+    } catch (e) {
+      apply(!sponsored);
+      toast.error(errMsg(e));
+    }
+  };
+
   const columns = useMemo(() => [
     { key: "img", header: "", className: "w-16", render: (p) => <Thumb src={p.images?.[0]} /> },
     { key: "title", header: "Product", render: (p) => (<div className="min-w-0 max-w-[280px]"><p className="truncate font-semibold">{p.title}</p><p className="truncate text-caption text-ink-muted">/{p.handle}</p></div>) },
-    { key: "cat", header: "Category", render: (p) => <span className="text-ink-muted">{p.category || "—"}</span> },
+    { key: "cat", header: "Category", render: (p) => <span className="block max-w-[200px] truncate text-ink-muted" title={(p.categoryPath?.length ? p.categoryPath : [p.category]).filter(Boolean).join(" > ")}>{p.category || "—"}</span> },
     { key: "price", header: "Price", align: "right", render: (p) => (<span className="font-semibold">{formatMoney(p.price, p.currency)}{p.compareAtPrice > p.price && <span className="ml-1.5 text-caption font-normal text-ink-muted line-through">{formatMoney(p.compareAtPrice, p.currency)}</span>}</span>) },
     { key: "stock", header: "Stock", align: "right", render: (p) => (p.stock === null ? <span className="text-ink-muted">Untracked</span> : <span className={p.stock <= 0 ? "font-semibold text-danger" : p.stock <= 5 ? "font-semibold text-warning" : ""}>{fmtNum(p.stock)}</span>) },
     { key: "status", header: "Status", render: (p) => <StatusPill status={p.status} /> },
+    {
+      key: "sponsored", header: "Sponsored",
+      render: (p) => (
+        <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} className="inline-flex">
+          <Switch checked={!!p.sponsored} onChange={(v) => onSponsored(p, v)} aria-label={`${p.sponsored ? "Remove sponsorship from" : "Sponsor"} ${p.title}`} />
+        </span>
+      ),
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   ], []);
 
   const mobileCard = (p) => (
@@ -71,6 +96,7 @@ export default function Products() {
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <span className="text-body font-semibold tabular-nums text-ink">{formatMoney(p.price, p.currency)}</span>
           <StatusPill status={p.status} />
+          {p.sponsored && <Pill tone="accent">Ad</Pill>}
           <span className="text-caption text-ink-muted">{p.stock === null ? "Untracked" : `${p.stock} in stock`}</span>
         </div>
       </div>
@@ -132,6 +158,7 @@ export default function Products() {
         onSaved={() => { close(); list.reload(); }}
         onDeleted={() => { close(); list.reload(); }}
         onStock={onStock}
+        onSponsored={onSponsored}
       />
     </>
   );

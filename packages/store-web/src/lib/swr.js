@@ -68,3 +68,15 @@ export function useSWR(key, fetcher, { ttl = 30000, enabled = true } = {}) {
     refetch: run,
   };
 }
+
+/** Warm the cache for `key` (hover/focus prefetch). No-op when fresh data or a request already exists. */
+export function prefetch(key, fetcher, ttl = 30000) {
+  const cur = entry(key);
+  if (cur.inflight || (cur.data !== undefined && Date.now() - cur.ts < ttl)) return cur.inflight;
+  const p = fetcher()
+    .then((data) => cache.set(key, { data, error: undefined, ts: Date.now(), inflight: null }))
+    .catch((error) => cache.set(key, { ...entry(key), error, inflight: null }))
+    .finally(() => watchers.forEach((w) => w("set", key)));
+  cache.set(key, { ...cur, inflight: p });
+  return p;
+}

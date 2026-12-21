@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { useLocation, useOutlet } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { useLocation, useNavigationType, useOutlet } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Spinner } from "@looq-store/core/ui";
 import { useStore } from "../store/StoreProvider";
@@ -8,13 +9,48 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import CartDrawer from "./CartDrawer";
 import FlyLayer from "./FlyLayer";
+import ConsentBanner from "../ads/ConsentBanner";
+import { readScroll, restoreScroll, saveScroll } from "../lib/scroll";
 import { PageSkeleton } from "./Skeletons";
 
+/** Routes that share one component (listing, search) keep one transition key so filters/categories don't replay the page animation. */
+const transitionKey = (p) => (p === "/shop" || p === "/search" || p.startsWith("/c/") ? "listing" : p);
+
+const variants = {
+  enter: ({ dir, reduced }) => (reduced ? { opacity: 0 } : { opacity: 0, x: dir * 28 }),
+  center: { opacity: 1, x: 0 },
+  exit: ({ dir, reduced }) => (reduced ? { opacity: 0 } : { opacity: 0, x: dir * -28 }),
+};
+
+/** Remember the scroll position of every history entry and put it back on back/forward (the page may still be growing: retries). */
+function useScrollMemory(location, navType) {
+  useEffect(() => { if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual"; }, []);
+  useEffect(() => {
+    let t;
+    const on = () => { clearTimeout(t); t = setTimeout(() => saveScroll(location.key, { y: window.scrollY }), 120); };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { clearTimeout(t); window.removeEventListener("scroll", on); saveScroll(location.key, { y: window.scrollY }); };
+  }, [location.key]);
+  useEffect(() => {
+    if (navType !== "POP") return undefined;
+    const y = readScroll(location.key)?.y;
+    if (!y) return undefined;
+    return restoreScroll(y);
+  }, [location.key, navType]);
+}
+
 export default function Layout() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
+  const navType = useNavigationType();
   const outlet = useOutlet();
   const reduced = useReducedMotion();
   const { boot, reload, ready, announcement } = useStore();
+  // forward = content moves left, back (POP) = content moves right
+  const dir = navType === "POP" ? -1 : 1;
+  const navRef = useRef(navType);
+  navRef.current = navType;
+  useScrollMemory(location, navType);
 
   if (!ready) {
     return (
@@ -36,13 +72,15 @@ export default function Layout() {
       <AnnouncementBar />
       <Navbar />
       <main id="main" className="flex-1" tabIndex={-1}>
-        <AnimatePresence mode="wait" initial={false} onExitComplete={() => window.scrollTo(0, 0)}>
+        <AnimatePresence mode="wait" initial={false} custom={{ dir, reduced }} onExitComplete={() => { if (navRef.current !== "POP") window.scrollTo(0, 0); }}>
           <motion.div
-            key={pathname}
-            initial={reduced ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
-            transition={{ duration: reduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+            key={transitionKey(pathname)}
+            custom={{ dir, reduced }}
+            variants={variants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: reduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
             <Suspense fallback={<PageSkeleton />}>{outlet}</Suspense>
           </motion.div>
@@ -50,6 +88,7 @@ export default function Layout() {
       </main>
       <Footer />
       <CartDrawer />
+      <ConsentBanner />
       <FlyLayer />
       <div className="sr-only" aria-live="polite" role="status">{announcement}</div>
     </div>

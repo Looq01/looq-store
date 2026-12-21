@@ -106,3 +106,27 @@ export const api = {
   saveStorefront: (cfg) => request("/api/admin/storefront", { method: "PUT", json: cfg }),
   importStorefront: (buffer, filename) => request(`/api/admin/storefront/import${qs({ filename })}`, { method: "POST", raw: buffer }),
 };
+
+/* ---- v2: ads, sponsored products, public catalogue helpers (best-effort, used by pickers/preview) ---- */
+const publicGet = async (path, signal) => {
+  const res = await fetch(`${API_BASE}${path}`, { headers: { Accept: "application/json" }, signal, credentials: "omit" });
+  if (!res.ok) throw new ApiError(res.status, "error", `Request failed (${res.status})`);
+  return res.json();
+};
+
+Object.assign(api, {
+  ads: () => request("/api/admin/ads"),
+  saveAds: (cfg) => request("/api/admin/ads", { method: "PUT", json: cfg }),
+  adCreatives: () => request("/api/admin/ads/creatives"),
+  createCreative: (c) => request("/api/admin/ads/creatives", { method: "POST", json: c }),
+  updateCreative: (id, c) => request(`/api/admin/ads/creatives/${encodeURIComponent(id)}`, { method: "PUT", json: c }),
+  deleteCreative: (id) => request(`/api/admin/ads/creatives/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  adStats: () => request("/api/admin/ads/stats"),
+  setSponsored: (id, sponsored) => request(`/api/admin/products/${encodeURIComponent(id)}/sponsored`, { method: "PATCH", json: { sponsored } }),
+
+  /** Public, unauthenticated catalogue reads (category / collection pickers, preview routes). */
+  categoriesTop: (signal) => publicGet("/api/categories?depth=1", signal),
+  categorySearch: (q, signal) => publicGet(`/api/categories/search${qs({ q, limit: 12 })}`, signal),
+  collections: (signal) => publicGet("/api/collections", signal),
+  sampleProducts: (signal) => publicGet("/api/products?limit=1", signal),
+});

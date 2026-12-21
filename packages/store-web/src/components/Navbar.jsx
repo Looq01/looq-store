@@ -1,22 +1,17 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation, useMatch } from "react-router-dom";
+import { useLocation, useMatch } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Heart, List, MagnifyingGlass, Package } from "@phosphor-icons/react";
-import { BottomSheet, IconButton } from "@looq-store/core/ui";
-import { useCategories } from "../store/StoreProvider";
+import { List, MagnifyingGlass } from "@phosphor-icons/react";
+import { IconButton } from "@looq-store/core/ui";
 import useScrollDirection from "../hooks/useScrollDirection";
 import Logo from "./Logo";
 import SearchBox from "./SearchBox";
+import MegaMenu from "./MegaMenu";
+import MobileMenu from "./MobileMenu";
 import Container from "./Container";
 import { BagAction, ProfileAction, WishlistAction } from "./HeaderBits";
 
-const linkCls = (active) =>
-  `relative py-1 text-label font-medium transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:rounded-pill after:bg-ink after:transition-transform after:duration-300 after:ease-ls-out
-   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2
-   ${active ? "text-ink after:scale-x-100" : "text-ink-muted hover:text-ink after:scale-x-0 hover:after:scale-x-100"}`;
-
 export default function Navbar() {
-  const { categories } = useCategories();
   const { pathname } = useLocation();
   const reduced = useReducedMotion();
   const onProduct = !!useMatch("/product/:handle"); // phones get the compact product header instead (see MobileProductBar)
@@ -33,7 +28,6 @@ export default function Navbar() {
     return () => { window.removeEventListener("looq:show-nav", show); clearTimeout(t); };
   }, []);
 
-  const shop = categories.slice(0, 6);
   const offscreen = hidden && !peek && !searching && !menu;
 
   return (
@@ -44,12 +38,7 @@ export default function Navbar() {
         <IconButton icon={List} label="Open menu" onClick={() => setMenu(true)} className="-ml-2 lg:hidden" />
         <Logo />
 
-        <nav aria-label="Main" className="hidden shrink-0 items-center gap-5 lg:flex xl:gap-6">
-          <NavLink to="/shop" end className={({ isActive }) => linkCls(isActive)}>Shop all</NavLink>
-          {shop.map((c, i) => (
-            <NavLink key={c.name} to={`/c/${encodeURIComponent(c.name)}`} className={({ isActive }) => `${linkCls(isActive)} ${i >= 2 ? "hidden xl:inline-block" : ""} ${i >= 4 ? "!hidden 2xl:!inline-block" : ""}`}>{c.name}</NavLink>
-          ))}
-        </nav>
+        <MegaMenu />
 
         <div className="mx-auto hidden min-w-0 max-w-[720px] flex-1 lg:block">
           <SearchBox />
@@ -80,19 +69,7 @@ export default function Navbar() {
         )}
       </AnimatePresence>
 
-      <BottomSheet open={menu} onClose={() => setMenu(false)} title="Menu">
-        <nav aria-label="Mobile" className="flex flex-col">
-          {[{ to: "/", label: "Home" }, { to: "/shop", label: "Shop all" }, ...categories.map((c) => ({ to: `/c/${encodeURIComponent(c.name)}`, label: c.name, count: c.count }))].map((l) => (
-            <Link key={l.to} to={l.to} onClick={() => setMenu(false)} className="flex min-h-12 items-center justify-between border-b border-border text-[17px] font-medium text-ink">
-              {l.label}
-              {l.count != null && <span className="text-caption text-ink-muted">{l.count}</span>}
-            </Link>
-          ))}
-          <Link to="/wishlist" onClick={() => setMenu(false)} className="flex min-h-12 items-center gap-2 border-b border-border text-[17px] font-medium text-ink"><Heart size={20} aria-hidden="true" /> Wishlist</Link>
-          <Link to="/track" onClick={() => setMenu(false)} className="flex min-h-12 items-center gap-2 border-b border-border text-[17px] font-medium text-ink"><Package size={20} aria-hidden="true" /> Track your order</Link>
-          <Link to="/p/contact" onClick={() => setMenu(false)} className="flex min-h-12 items-center text-[17px] font-medium text-ink">Contact us</Link>
-        </nav>
-      </BottomSheet>
+      <MobileMenu open={menu} onClose={() => setMenu(false)} />
     </header>
   );
 }

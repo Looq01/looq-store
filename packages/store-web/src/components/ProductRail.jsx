@@ -3,10 +3,11 @@ import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { IconButton } from "@looq-store/core/ui";
 import useDensity from "../hooks/useDensity";
 import ProductCard from "./ProductCard";
+import { SponsoredCard } from "../ads/providers/sponsored";
 import { CardSkeleton } from "./Skeletons";
 
-/** Horizontally scrolling product rail (same card width as the grid) with desktop arrows. Card "Add" chips show on touch devices. */
-export default function ProductRail({ products, loading = false, count = 6, label = "Products" }) {
+/** Horizontally scrolling product rail (same card width as the grid) with desktop arrows. `ad` = items are sponsored (labelled + tracked under `adPlacement`). */
+export default function ProductRail({ products, loading = false, count = 6, label = "Products", ad = false, adPlacement = "home.betweenRails" }) {
   const density = useDensity();
   const ref = useRef(null);
   const [edge, setEdge] = useState({ start: true, end: false });
@@ -31,7 +32,7 @@ export default function ProductRail({ products, loading = false, count = 6, labe
           ? Array.from({ length: count }, (_, i) => <CardSkeleton key={i} />)
           : products.map((p, i) => (
               <div key={p.id} role="listitem">
-                <ProductCard product={p} index={i} rail />
+                {ad ? <SponsoredCard product={p} placement={adPlacement} /> : <ProductCard product={p} index={i} rail reveal />}
               </div>
             ))}
       </div>

@@ -1,8 +1,8 @@
 import { Suspense, useEffect, useRef, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { motion, useReducedMotion } from "motion/react";
-import { ArrowSquareOut, Package, PlugsConnected, Receipt, SignOut, SquaresFour, Storefront, UploadSimple } from "@phosphor-icons/react";
-import { IconButton, Button } from "@looq-store/core/ui";
+import { NavLink, useLocation, useNavigate, useOutlet } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowSquareOut, DotsThreeOutline, Layout, Megaphone, Package, PlugsConnected, Receipt, SignOut, SquaresFour, Storefront, UploadSimple } from "@phosphor-icons/react";
+import { IconButton, Button, BottomSheet } from "@looq-store/core/ui";
 import { useAdmin } from "../lib/context";
 import { safeHttpUrl, useStorefrontUrl } from "../lib/util";
 import SourceBadge from "./SourceBadge";
@@ -12,10 +12,16 @@ const NAV = [
   { to: "/", label: "Dashboard", icon: SquaresFour, end: true },
   { to: "/products", label: "Products", icon: Package },
   { to: "/orders", label: "Orders", icon: Receipt },
-  { to: "/source", label: "Source", icon: PlugsConnected },
+  { to: "/homepage", label: "Homepage", icon: Layout },
   { to: "/storefront", label: "Storefront", icon: Storefront },
+  { to: "/ads", label: "Ads", icon: Megaphone },
+  { to: "/source", label: "Source", icon: PlugsConnected },
   { to: "/import", label: "Import", icon: UploadSimple },
 ];
+const PRIMARY = NAV.slice(0, 4); // mobile tab bar; the rest live in the "More" sheet
+const MORE = NAV.slice(4);
+/** Pages with a side-by-side live preview get extra width. */
+const WIDE = ["/homepage", "/storefront", "/ads"];
 
 const SPRING = { type: "spring", stiffness: 420, damping: 36 };
 
@@ -55,28 +61,53 @@ function SideNav() {
 }
 
 function TabBar() {
+  const loc = useLocation();
+  const [more, setMore] = useState(false);
+  const moreActive = MORE.some((m) => loc.pathname.startsWith(m.to));
+  useEffect(() => setMore(false), [loc.pathname]);
+  const cell = "relative flex h-16 w-full flex-col items-center justify-center gap-1 outline-none focus-visible:bg-tile";
   return (
-    <nav
-      aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 backdrop-blur lg:hidden"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-    >
-      <ul className="mx-auto grid max-w-xl grid-cols-6">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
-          <li key={to}>
-            <NavLink to={to} end={end} className="relative flex h-16 flex-col items-center justify-center gap-1 outline-none focus-visible:bg-tile">
-              {({ isActive }) => (
-                <>
-                  {isActive && <motion.span layoutId="tab-active" transition={SPRING} className="absolute inset-x-3 top-0 h-[3px] rounded-b-pill bg-accent" aria-hidden="true" />}
-                  <Icon size={22} weight={isActive ? "fill" : "regular"} className={isActive ? "text-ink" : "text-ink-muted"} aria-hidden="true" />
-                  <span className={`text-[10.5px] font-medium leading-none ${isActive ? "text-ink" : "text-ink-muted"}`}>{label}</span>
-                </>
-              )}
-            </NavLink>
+    <>
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 backdrop-blur lg:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <ul className="mx-auto grid max-w-xl grid-cols-5">
+          {PRIMARY.map(({ to, label, icon: Icon, end }) => (
+            <li key={to}>
+              <NavLink to={to} end={end} className={cell}>
+                {({ isActive }) => (
+                  <>
+                    {isActive && <motion.span layoutId="tab-active" transition={SPRING} className="absolute inset-x-3 top-0 h-[3px] rounded-b-pill bg-accent" aria-hidden="true" />}
+                    <Icon size={22} weight={isActive ? "fill" : "regular"} className={isActive ? "text-ink" : "text-ink-muted"} aria-hidden="true" />
+                    <span className={`text-[10.5px] font-medium leading-none ${isActive ? "text-ink" : "text-ink-muted"}`}>{label}</span>
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ))}
+          <li>
+            <button type="button" aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)} className={cell}>
+              {moreActive && <motion.span layoutId="tab-active" transition={SPRING} className="absolute inset-x-3 top-0 h-[3px] rounded-b-pill bg-accent" aria-hidden="true" />}
+              <DotsThreeOutline size={22} weight={moreActive ? "fill" : "regular"} className={moreActive ? "text-ink" : "text-ink-muted"} aria-hidden="true" />
+              <span className={`text-[10.5px] font-medium leading-none ${moreActive ? "text-ink" : "text-ink-muted"}`}>More</span>
+            </button>
           </li>
-        ))}
-      </ul>
-    </nav>
+        </ul>
+      </nav>
+      <BottomSheet open={more} onClose={() => setMore(false)} title="More">
+        <ul className="grid grid-cols-2 gap-2 pb-2">
+          {MORE.map(({ to, label, icon: Icon }) => (
+            <li key={to}>
+              <NavLink to={to} className={({ isActive }) => `flex h-14 items-center gap-3 rounded-card border px-4 text-body font-medium outline-none focus-visible:ring-2 focus-visible:ring-ink ${isActive ? "border-ink bg-ink text-bg" : "border-border bg-surface text-ink hover:bg-tile"}`}>
+                <Icon size={22} aria-hidden="true" /> {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </BottomSheet>
+    </>
   );
 }
 
@@ -85,6 +116,7 @@ export default function Shell() {
   const [storeUrl] = useStorefrontUrl();
   const reduced = useReducedMotion();
   const loc = useLocation();
+  const outlet = useOutlet();
   const navigate = useNavigate();
   const prompted = useRef(false);
   const [confirmOut, setConfirmOut] = useState(false);
@@ -139,17 +171,20 @@ export default function Shell() {
           )}
         </header>
 
-        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-28 pt-6 lg:px-8 lg:pb-12 lg:pt-8">
-          <motion.div
-            key={loc.pathname}
-            initial={reduced ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <Suspense fallback={<PageFallback />}>
-              <Outlet />
-            </Suspense>
-          </motion.div>
+        <main className={`mx-auto w-full flex-1 px-4 pb-28 pt-6 lg:px-8 lg:pb-12 lg:pt-8 ${WIDE.includes(loc.pathname) ? "max-w-[1680px]" : "max-w-[1200px]"}`}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={loc.pathname}
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, transition: { duration: 0.12 } }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Suspense fallback={<PageFallback />}>
+                {outlet}
+              </Suspense>
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
       <TabBar />

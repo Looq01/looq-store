@@ -7,6 +7,7 @@ import usePageTitle from "../hooks/usePageTitle";
 import Container from "../components/Container";
 import { CartLineRow, CartTotals, FreeShippingBar } from "../components/CartParts";
 import CheckoutBanner from "../components/CheckoutBanner";
+import AdSlot from "../ads/AdSlot";
 
 export default function CartPage() {
   usePageTitle("Your cart");
@@ -39,6 +40,7 @@ export default function CartPage() {
               ))}
             </AnimatePresence>
           </ul>
+          <AdSlot placement="cart.bottom" className="mt-6" />
           <Link to="/shop" className="mt-5 inline-block text-label font-semibold text-ink underline underline-offset-4 hover:text-accent">← Continue shopping</Link>
         </div>
         <aside aria-label="Order summary" className="h-fit space-y-4 rounded-card border border-border bg-surface p-5 lg:sticky lg:top-24">

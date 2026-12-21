@@ -9,7 +9,7 @@ import { SWATCHES, mergeConfig } from "../lib/storefront";
 import { contrastWithWhite, downloadBlob, errMsg, isHex, safeHttpUrl, useAsync, useStorefrontUrl } from "../lib/util";
 import { Card, ErrorState, Notice, PageHeader } from "../components/common";
 import { ColumnsEditor, ContactFields, DensityField, LinkListEditor, LogoField, NewsletterSwitch, SocialFields } from "../components/StorefrontFields";
-import StorePreview from "../components/StorePreview";
+import { PreviewLayout } from "../components/LivePreview";
 
 const stable = (o) => JSON.stringify(o);
 
@@ -88,7 +88,7 @@ export default function StorefrontPage() {
     <>
       <PageHeader
         title="Storefront"
-        description="Brand your shop, write the homepage hero and fill in the footer. The preview updates as you type."
+        description="Brand your shop, write the homepage hero and fill in the footer. The preview on the right is your real storefront and updates as you type."
         actions={
           <>
             <Button variant="secondary" icon={Rocket} onClick={() => navigate("/onboarding")}>Setup wizard</Button>
@@ -113,7 +113,7 @@ export default function StorefrontPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <PreviewLayout previewProps={{ config: draft, defaultRoute: "/" }}>
         <div className="flex min-w-0 flex-col gap-6">
           <Card title="Brand" description="Your name, tagline and logo appear in the header and footer.">
             <div className="flex flex-col gap-4">
@@ -194,7 +194,7 @@ export default function StorefrontPage() {
             </div>
           </Card>
 
-          <Card title="Your storefront link" description="Only used for the “Open storefront” shortcut in this admin. Saved in this browser.">
+          <Card title="Your storefront link" description="Where this admin finds your storefront — used by the live preview and the “Open storefront” shortcut. Saved in this browser.">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <Input label="Storefront URL" type="url" inputMode="url" value={storeUrl} onChange={(e) => setStoreUrl(e.target.value.trim())} error={storeUrl && !storeHref ? "Enter a full http(s) address" : undefined} className="flex-1" />
               {storeHref && <a href={storeHref} target="_blank" rel="noopener noreferrer" className="mb-1.5 inline-flex h-9 items-center gap-1.5 rounded-pill px-3 text-label text-ink hover:bg-tile">Open <ArrowSquareOut size={15} aria-hidden="true" /></a>}
@@ -202,14 +202,7 @@ export default function StorefrontPage() {
           </Card>
         </div>
 
-        <aside className="min-w-0">
-          <div className="xl:sticky xl:top-36">
-            <Card title="Live preview" description="A simplified view of your storefront." bodyClassName="p-3">
-              <StorePreview cfg={draft} />
-            </Card>
-          </div>
-        </aside>
-      </div>
+      </PreviewLayout>
     </>
   );
 }

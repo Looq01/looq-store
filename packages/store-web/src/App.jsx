@@ -3,30 +3,35 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster } from "@looq-store/core/ui";
 import StoreProvider from "./store/StoreProvider";
 import WishlistProvider from "./store/WishlistProvider";
+import AdsProvider from "./ads/AdsProvider";
 import Layout from "./components/Layout";
+import { loaders } from "./routes";
 
-const Home = lazy(() => import("./pages/Home"));
-const Listing = lazy(() => import("./pages/Listing"));
-const ProductDetail = lazy(() => import("./pages/ProductDetail"));
-const Wishlist = lazy(() => import("./pages/Wishlist"));
-const CartPage = lazy(() => import("./pages/CartPage"));
-const Checkout = lazy(() => import("./pages/Checkout"));
-const OrderConfirmed = lazy(() => import("./pages/OrderConfirmed"));
-const OrderStatus = lazy(() => import("./pages/OrderStatus"));
-const TrackOrder = lazy(() => import("./pages/TrackOrder"));
-const StaticPage = lazy(() => import("./pages/StaticPage"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+const Home = lazy(loaders.Home);
+const Listing = lazy(loaders.Listing);
+const Categories = lazy(loaders.Categories);
+const ProductDetail = lazy(loaders.ProductDetail);
+const Wishlist = lazy(loaders.Wishlist);
+const CartPage = lazy(loaders.CartPage);
+const Checkout = lazy(loaders.Checkout);
+const OrderConfirmed = lazy(loaders.OrderConfirmed);
+const OrderStatus = lazy(loaders.OrderStatus);
+const TrackOrder = lazy(loaders.TrackOrder);
+const StaticPage = lazy(loaders.StaticPage);
+const NotFound = lazy(loaders.NotFound);
 
 export default function App() {
   return (
     <BrowserRouter>
       <StoreProvider>
         <WishlistProvider>
+        <AdsProvider>
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="shop" element={<Listing />} />
-            <Route path="c/:category" element={<Listing />} />
+            <Route path="c/*" element={<Listing />} />
+            <Route path="categories" element={<Categories />} />
             <Route path="search" element={<Listing />} />
             <Route path="product/:handle" element={<ProductDetail />} />
             <Route path="wishlist" element={<Wishlist />} />
@@ -40,6 +45,7 @@ export default function App() {
           </Route>
         </Routes>
         <Toaster />
+        </AdsProvider>
         </WishlistProvider>
       </StoreProvider>
     </BrowserRouter>

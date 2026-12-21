@@ -119,3 +119,68 @@ export function contrastWithWhite(hex) {
   return 1.05 / (L + 0.05);
 }
 export const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v || "");
+
+/* ---- colours (hex / rgb(a) only, matches what the server accepts from the admin) ---- */
+export const isCssColor = (v) => {
+  const s = (v || "").trim();
+  if (!s) return true; // empty = default
+  return /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(s)
+    || /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/i.test(s);
+};
+
+/** -> [r,g,b] or null */
+export function parseColor(v) {
+  const s = (v || "").trim();
+  let m = /^#([0-9a-f]{3,4})$/i.exec(s);
+  if (m) { const h = m[1]; return [0, 1, 2].map((i) => parseInt(h[i] + h[i], 16)); }
+  m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(s);
+  if (m) { const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  m = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i.exec(s);
+  if (m) return [+m[1], +m[2], +m[3]].map((x) => Math.min(255, x));
+  return null;
+}
+const lum = ([r, g, b]) => {
+  const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+};
+/** WCAG contrast ratio between two colours (null when either can't be parsed). */
+export function contrastRatio(a, b) {
+  const ca = parseColor(a); const cb = parseColor(b);
+  if (!ca || !cb) return null;
+  const [hi, lo] = [lum(ca), lum(cb)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+/** "#rrggbb" for <input type=color>, or fallback. */
+export function toHex6(v, fallback = "#ffffff") {
+  const c = parseColor(v);
+  if (!c) return fallback;
+  return `#${c.map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/* ---- urls ---- */
+export const isHttpUrl = (u) => !!safeHttpUrl((u || "").trim());
+export const isHttpsUrl = (u) => { try { return new URL((u || "").trim()).protocol === "https:"; } catch { return false; } };
+/** Media source: http(s) URL or an inline data:image. */
+export const isMediaUrl = (u) => { const s = (u || "").trim(); return isHttpUrl(s) || /^data:image\/(png|jpe?g|gif|webp|avif|svg\+xml);base64,/i.test(s); };
+/** Link target: site-relative path or http(s) URL. */
+export const isLinkHref = (u) => { const s = (u || "").trim(); return !s || (s.startsWith("/") && !s.startsWith("//")) || isHttpUrl(s); };
+
+export const uid = (p = "x") => `${p}-${Math.random().toString(36).slice(2, 8)}`;
+export const clone = (o) => JSON.parse(JSON.stringify(o));
+export const stable = (o) => JSON.stringify(o);
+
+/** matchMedia as state. */
+export function useMedia(query) {
+  const [m, setM] = useState(() => (typeof window !== "undefined" && window.matchMedia ? window.matchMedia(query).matches : false));
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const mq = window.matchMedia(query);
+    const h = () => setM(mq.matches);
+    h();
+    mq.addEventListener("change", h);
+    return () => mq.removeEventListener("change", h);
+  }, [query]);
+  return m;
+}
+
+export const MAX_MEDIA_BYTES = 300 * 1024;

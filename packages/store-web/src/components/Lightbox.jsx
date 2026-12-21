@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaretLeft, CaretRight, X } from "@phosphor-icons/react";
-import { Img } from "@looq-store/core/ui";
+import StoreImg from "./StoreImg";
 
 const SWIPE = 70;
 const FOCUSABLE = 'button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
@@ -109,7 +109,7 @@ export default function Lightbox({ images, index, onIndex, onClose, title = "Pro
               className={`block h-full w-full overflow-hidden focus-visible:outline-none ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
             >
               <span className="block h-full w-full transition-transform duration-300 ease-out" style={{ transform: zoom ? "scale(2.2)" : "none", transformOrigin: zoom || "50% 50%" }}>
-                <Img src={list[index]} alt={`${title} – photo ${index + 1} of ${n}`} ratio={null} fit="contain" sizes="100vw" priority className="!bg-transparent" imgClassName="pointer-events-none select-none" />
+                <StoreImg src={list[index]} alt={`${title} – photo ${index + 1} of ${n}`} ratio={null} fit="contain" maxWidth={1600} sizes="100vw" priority className="!bg-transparent" imgClassName="pointer-events-none select-none" />
               </span>
             </button>
           </motion.div>
@@ -138,7 +138,7 @@ export default function Lightbox({ images, index, onIndex, onClose, title = "Pro
                 aria-current={i === index}
                 className={`block w-full overflow-hidden rounded-tile border-2 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${i === index ? "border-white" : "border-transparent opacity-60 hover:opacity-100"}`}
               >
-                <Img src={src} alt="" ratio="3/4" />
+                <StoreImg src={src} alt="" ratio="3/4" maxWidth={64} sizes="64px" />
               </button>
             </li>
           ))}
