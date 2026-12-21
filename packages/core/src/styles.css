@@ -1,0 +1,69 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---- looq design tokens (light-only). The accent can be overridden at runtime from storefront config. ---- */
+:root {
+  --ls-bg: #ffffff;
+  --ls-surface: #ffffff;
+  --ls-tile: #f5f5f3;
+  --ls-ink: #111111;
+  --ls-ink-muted: #6b6b6b;
+  --ls-border: #e7e7e4;
+  --ls-accent: #d6001c;
+  --ls-accent-ink: #ffffff;
+  --ls-accent-soft: color-mix(in srgb, var(--ls-accent) 12%, transparent);
+  color-scheme: light;
+}
+
+html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+body { margin: 0; background: var(--ls-bg); color: var(--ls-ink); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.text-balance { text-wrap: balance; }
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.snap-rail { scroll-snap-type: x mandatory; scroll-padding-inline: 16px; -webkit-overflow-scrolling: touch; }
+.snap-rail > * { scroll-snap-align: start; }
+
+/* ---- Promo effects (ui/PromoEffect) — transform/opacity only ---- */
+.fx { --fx: var(--ls-accent); position: relative; }
+.fx-layer { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+.fx[data-paused="true"] .fx-layer *, .fx[data-paused="true"] .fx-layer { animation-play-state: paused !important; }
+
+.fx-shimmer { overflow: hidden; }
+.fx-shimmer::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.55) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg); animation: fx-sweep 3.2s ease-in-out infinite;
+}
+@keyframes fx-sweep { 0% { transform: translateX(-160%) skewX(-18deg); } 55%, 100% { transform: translateX(340%) skewX(-18deg); } }
+
+.fx-glow { box-shadow: inset 0 0 18px 2px var(--fx); opacity: .45; animation: fx-pulse 2.4s ease-in-out infinite; } /* inset: never clipped by scroll rails */
+.fx-glow::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--fx); }
+@keyframes fx-pulse { 0%, 100% { opacity: .2; } 50% { opacity: .75; } }
+
+.fx-lightning { overflow: hidden; padding: 2px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.fx-lightning::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 200%; aspect-ratio: 1; margin: -100% 0 0 -100%;
+  /* full ring always visible (no broken segment), with a soft highlight orbiting it */
+  background: conic-gradient(from 0deg, color-mix(in srgb, var(--fx) 45%, transparent) 0 55%, var(--fx) 75%, #fff 84%, var(--fx) 90%, color-mix(in srgb, var(--fx) 45%, transparent) 100%);
+  animation: fx-spin 3.2s linear infinite;
+}
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+.fx-flash { background: var(--fx); mix-blend-mode: soft-light; opacity: 0; animation: fx-bolt 4.5s steps(1, end) infinite; }
+@keyframes fx-bolt { 0%, 100% { opacity: 0; } 8% { opacity: .55; } 10% { opacity: 0; } 12% { opacity: .8; } 15% { opacity: 0; } }
+
+
+/* toast progress bar (Toaster) */
+@keyframes ls-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.ls-toast-bar { animation-name: ls-toast-bar; animation-timing-function: linear; animation-fill-mode: forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-layer, .fx-layer *, .fx-layer::before { animation: none !important; }
+  .fx-glow { opacity: .5; }
+  .fx-spark { opacity: .8; transform: scale(.8); }
+  .fx-lightning::before { transform: none; background: var(--fx); opacity: .7; }
+}
