@@ -54,7 +54,7 @@ export const adminRequestSchema = z.object({
   messages: z.array(chatMessageSchema).min(1).max(20),
   context: z.object({
     page: z.string().max(200),
-    entityType: z.enum(["product", "mapping", "homepage", "ads", "storefront", "order"]).optional(),
+    entityType: z.enum(["product", "mapping", "homepage", "ads", "storefront", "order", "promotion"]).optional(),
     entity: z.record(z.any()).optional(),
     draft: z.record(z.any()).optional(),
   }),

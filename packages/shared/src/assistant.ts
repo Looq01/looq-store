@@ -36,7 +36,7 @@ export interface AssistantResponse {
   /** Follow-up chips. */
   suggestions?: string[];
   /** "demo" = rule-based engine over the catalogue (no LLM configured). */
-  mode: "llm" | "demo";
+  mode: "ai" | "demo";
 }
 
 /* Names used by assistant.schemas.ts (zod) on the server. */
@@ -47,3 +47,28 @@ export type ShopperResponse = AssistantResponse;
 export type ShopperAction = AssistantAction & { label?: string };
 export type ShopperAssistantRequest = AssistantRequest;
 export type ShopperAssistantResponse = AssistantResponse;
+
+/* ---------------- admin assistant: POST /api/admin/assistant ---------------- */
+/** Atomic change the admin UI can apply to the DRAFT of the open page. The assistant never writes anything itself. */
+export type AdminOp =
+  | { op: "set_mapping"; field: string; header: string | null }
+  | { op: "keep_as_attribute"; header: string }
+  | { op: "set_storefront"; path: string; value: unknown } // e.g. "hero.title", "accent", "layout.density"
+  | { op: "add_home_section"; section: Record<string, any> }
+  | { op: "update_home_section"; id: string; patch: Record<string, any> } // e.g. { style: { animation: "fade" } }
+  | { op: "set_ads_placement"; id: string; patch: Record<string, any> }
+  | { op: "create_creative"; creative: Record<string, any> }
+  | { op: "set_product_copy"; productId: string; patch: { title?: string; shortDescription?: string; description?: string; seoTitle?: string; seoDescription?: string; tags?: string[] } }
+  | { op: "note"; text: string };
+export interface AdminProposal { id: string; title: string; ops: AdminOp[] }
+export type AdminEntityType = "product" | "mapping" | "homepage" | "ads" | "storefront" | "order" | "promotion";
+export interface AdminAssistantRequest {
+  messages: AssistantMessage[];
+  context: { page: string; entityType?: AdminEntityType; entity?: Record<string, any>; draft?: Record<string, any> };
+}
+export interface AdminAssistantResponse {
+  reply: string;
+  proposals?: AdminProposal[];
+  suggestions?: string[];
+  mode: "ai" | "demo";
+}

@@ -339,6 +339,8 @@ export interface SectionStyle {
   padY?: "none" | "sm" | "md" | "lg";
   width?: "contained" | "full";
   radius?: "none" | "tile" | "card";
+  /** Entrance animation (storefront honours prefers-reduced-motion). */
+  animation?: "none" | "fade" | "slide-up" | "zoom";
 }
 export interface HomeSection {
   id: string;
