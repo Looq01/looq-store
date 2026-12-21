@@ -13,6 +13,7 @@ export const DEFAULT_STOREFRONT: StorefrontConfig = {
     imageUrl: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=70",
   },
   announcement: "Free shipping on orders over ₹1,999",
+  layout: { density: "comfortable" },
   footer: {
     columns: [],
     legalLinks: [

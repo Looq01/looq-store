@@ -21,7 +21,7 @@ Errors: `{ "error": { "code": "string", "message": "human readable", "details"?:
 | `GET /api/health` | `{ ok: true }` |
 | `GET /api/source` | `SourceInfo` (source kind, `label` badge text, capabilities, `checkoutEnabled`, `checkoutDisabledReason`, `catalogLive`, `paymentMethods`, `currency`, `shippingFlat`, `freeShippingOver`) |
 | `GET /api/storefront` | `StorefrontConfig` (branding, hero, footer, contact, social, `onboarded`) |
-| `GET /api/products?q=&category=&gender=&minPrice=&maxPrice=&sort=newest\|price-asc\|price-desc\|featured&page=1&limit=24` | `ProductPage` (`items`, `total`, `page`, `limit`, `categories:[{name,count}]` for the whole filtered-by-q set) |
+| `GET /api/products?q=&category=&brand=&ids=a,b,c&gender=&minPrice=&maxPrice=&sort=newest\|price-asc\|price-desc\|featured&page=1&limit=24` | `ProductPage` (`items`, `total`, `page`, `limit`, `categories:[{name,count}]` for the whole filtered-by-q set) |
 | `GET /api/products/:idOrHandle` | `Product` (404 if missing / not active) |
 | `GET /api/search/suggest?q=` | `{ items: Pick<Product,"id"\|"handle"\|"title"\|"images"\|"price"\|"currency">[] }` (max 6) |
 | `GET /api/cart` | `PricedCart` (empty cart if none) |

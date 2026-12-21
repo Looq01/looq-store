@@ -171,6 +171,9 @@ export interface ProductQuery {
   q?: string;
   category?: string;
   gender?: string;
+  brand?: string;
+  /** Fetch specific products by id or handle (wishlist). */
+  ids?: string[];
   minPrice?: number;
   maxPrice?: number;
   sort?: "newest" | "price-asc" | "price-desc" | "featured";
@@ -232,6 +235,8 @@ export interface StorefrontConfig {
   accent: string;
   hero: { eyebrow: string; title: string; subtitle: string; cta: string; imageUrl: string };
   announcement: string;
+  /** Product grid spacing: compact | comfortable (default) | spacious. */
+  layout: { density: "compact" | "comfortable" | "spacious" };
   footer: {
     columns: FooterColumn[]; // extra/custom columns; "Shop" and "Help" columns are generated automatically when empty
     legalLinks: FooterLink[];
