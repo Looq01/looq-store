@@ -30,10 +30,24 @@ export interface Product {
   title: string;
   description?: string;
   brand?: string;
+  /** Leaf category display name. */
   category: string;
+  /** Category names root -> leaf, e.g. ["Electronics","Phones","Android"]. */
+  categoryPath: string[];
+  /** Slash-joined slug path of the leaf, e.g. "electronics/phones/android". */
+  categoryHandle: string;
+  collections: string[];
   subCategory?: string;
   productType?: string;
   gender?: string;
+  /** 0-5, from source (optional). */
+  rating?: number;
+  ratingCount?: number;
+  popularity?: number;
+  /** Derived: round((compareAt-price)/compareAt*100). */
+  discountPercent: number;
+  /** true when the product is boosted as a sponsored (retail media) placement. */
+  sponsored?: boolean;
   tags: string[];
   status: "active" | "draft" | "archived";
   images: string[];
@@ -169,16 +183,32 @@ export interface SourceInfo {
 
 export interface ProductQuery {
   q?: string;
+  /** Category handle path; includes all descendants. */
   category?: string;
+  collection?: string;
+  /** Multi-select filters (comma-separated in the URL). */
+  brand?: string[];
+  color?: string[];
+  size?: string[];
+  tag?: string[];
   gender?: string;
-  brand?: string;
-  /** Fetch specific products by id or handle (wishlist). */
-  ids?: string[];
+  /** Dynamic attribute filters, URL form: attr.RAM=8GB,12GB */
+  attrs?: Record<string, string[]>;
   minPrice?: number;
   maxPrice?: number;
-  sort?: "newest" | "price-asc" | "price-desc" | "featured";
+  minDiscount?: number;
+  minRating?: number;
+  inStock?: boolean;
+  /** Fetch specific products by id or handle (wishlist). */
+  ids?: string[];
+  sort?: ProductSort;
+  /** Opaque cursor from a previous page (preferred) ... */
+  cursor?: string;
+  /** ... or 1-based page. */
   page?: number;
   limit?: number;
+  /** Ask for facet counts (cached server-side). */
+  facets?: boolean;
   /** admin only */
   includeInactive?: boolean;
 }
@@ -188,7 +218,11 @@ export interface ProductPage {
   total: number;
   page: number;
   limit: number;
+  /** null when there are no more results. */
+  nextCursor: string | null;
+  /** Top-level category counts for the current query (kept for simple UIs). */
   categories: { name: string; count: number }[];
+  facets?: Facets;
 }
 
 export type StoreEvent =
@@ -237,6 +271,8 @@ export interface StorefrontConfig {
   announcement: string;
   /** Product grid spacing: compact | comfortable (default) | spacious. */
   layout: { density: "compact" | "comfortable" | "spacious" };
+  /** Ordered homepage sections (admin-editable). Empty/missing => DEFAULT_HOME_SECTIONS. */
+  home: { sections: HomeSection[] };
   footer: {
     columns: FooterColumn[]; // extra/custom columns; "Shop" and "Help" columns are generated automatically when empty
     legalLinks: FooterLink[];
@@ -246,4 +282,72 @@ export interface StorefrontConfig {
   contact: { email: string; phone: string; address: string; hours: string };
   social: { instagram: string; facebook: string; x: string; youtube: string; pinterest: string };
   onboarded: boolean;
+}
+
+/* ---------- generic catalogue: categories, facets ---------- */
+export interface Category {
+  /** Stable id (handle path for derived trees, Medusa id for Medusa). */
+  id: string;
+  /** Slash-joined slug path, e.g. "electronics/phones/android". Used in URLs (/c/electronics/phones). */
+  handle: string;
+  name: string;
+  parentId: string | null;
+  rank: number;
+  /** Products in this category including descendants. */
+  productCount: number;
+  image?: string;
+  /** Only present when requested with depth > 0 or in the tree endpoint. */
+  children?: Category[];
+  hasChildren: boolean;
+}
+
+export interface FacetValue { value: string; count: number }
+export interface Facets {
+  categories: { handle: string; name: string; count: number }[]; // direct children of the current category (or roots)
+  brands: FacetValue[];
+  colors: FacetValue[];
+  sizes: FacetValue[];
+  tags: FacetValue[];
+  price: { min: number; max: number; buckets: { from: number; to: number; count: number }[] };
+  /** Count of products with discount >= min%. */
+  discount: { min: number; count: number }[];
+  /** Count of products with rating >= min. */
+  rating: { min: number; count: number }[];
+  availability: { inStock: number; outOfStock: number };
+  /** Category-specific dynamic attributes (e.g. RAM, Storage, Fabric) -> values with counts. Only attributes present in the result set. */
+  attributes: Record<string, FacetValue[]>;
+}
+
+export type ProductSort = "relevance" | "newest" | "price-asc" | "price-desc" | "discount" | "popularity" | "featured";
+
+/* ---------- homepage builder ---------- */
+export type HomeSectionType = "hero" | "banner" | "categories" | "products" | "mosaic" | "usp" | "text" | "ad";
+export interface MediaRef { kind: "image" | "video"; url: string; poster?: string; alt?: string }
+export interface SectionStyle {
+  /** CSS colour or "" for default. Must be hex/rgb(a)/hsl/css var; the server rejects anything else. */
+  bg?: string;
+  fg?: string;
+  padY?: "none" | "sm" | "md" | "lg";
+  width?: "contained" | "full";
+  radius?: "none" | "tile" | "card";
+}
+export interface HomeSection {
+  id: string;
+  type: HomeSectionType;
+  enabled: boolean;
+  title?: string;
+  subtitle?: string;
+  style?: SectionStyle;
+  /**
+   * Per-type props (all optional, renderer must tolerate missing):
+   * hero:       { layout:"single"|"split"|"carousel", height:"sm"|"md"|"lg"|"screen", slides: {media:MediaRef, eyebrow?, title?, subtitle?, cta?, href?}[], overlay:0-80, align:"left"|"center"|"right", autoplayMs?:number }
+   * banner:     { media: MediaRef, href?, height:"sm"|"md"|"lg", cta? }
+   * categories: { variant:"round"|"tile"|"chips", source:"top"|"manual", handles?: string[], limit?: number }
+   * products:   { source:"new"|"featured"|"category"|"collection"|"sponsored"|"ids", value?: string, limit?: number, layout:"rail"|"grid", viewAllHref?: string }
+   * mosaic:     { columns:2|3|4, cells: {media:MediaRef, title?, href?, span?:1|2}[] }
+   * usp:        { items: {icon:"truck"|"return"|"shield"|"tag"|"headset"|"gift", title, text}[] }
+   * text:       { body: string, align:"left"|"center" }
+   * ad:         { placement: AdPlacementId }
+   */
+  props: Record<string, any>;
 }

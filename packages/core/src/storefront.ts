@@ -14,6 +14,7 @@ export const DEFAULT_STOREFRONT: StorefrontConfig = {
   },
   announcement: "Free shipping on orders over ₹1,999",
   layout: { density: "comfortable" },
+  home: { sections: [] },
   footer: {
     columns: [],
     legalLinks: [
@@ -27,3 +28,20 @@ export const DEFAULT_STOREFRONT: StorefrontConfig = {
   social: { instagram: "", facebook: "", x: "", youtube: "", pinterest: "" },
   onboarded: false,
 };
+
+const sec = (id: string, type: any, props: Record<string, any>, extra: Record<string, any> = {}) => ({ id, type, enabled: true, props, ...extra });
+
+export const DEFAULT_HOME_SECTIONS = [
+  sec("hero", "hero", { layout: "single", height: "md", overlay: 25, align: "left", slides: [] }),
+  sec("cats", "categories", { variant: "round", source: "top", limit: 12 }, { title: "Shop by category" }),
+  sec("ad1", "ad", { placement: "home.afterHero" }),
+  sec("new", "products", { source: "new", limit: 12, layout: "rail" }, { title: "New arrivals" }),
+  sec("usp", "usp", { items: [
+    { icon: "truck", title: "Fast delivery", text: "Quick shipping across the country" },
+    { icon: "return", title: "Easy returns", text: "7-day hassle-free returns" },
+    { icon: "shield", title: "Secure checkout", text: "Your details stay private" },
+    { icon: "tag", title: "Honest prices", text: "No hidden charges" },
+  ] }),
+  sec("featured", "products", { source: "featured", limit: 12, layout: "rail" }, { title: "Featured" }),
+  sec("spons", "products", { source: "sponsored", limit: 6, layout: "rail" }, { title: "Sponsored picks" }),
+] as import("./types").HomeSection[];

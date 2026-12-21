@@ -68,3 +68,56 @@ Shipping: `shippingFlat` unless subtotal >= `freeShippingOver`.
 
 `pending` (COD placed) → `processing` → `shipped` → `delivered`; card (mock) orders start `paid`. `cancelled`/`refunded` terminal.
 `PublicOrder.paymentStatus` is `unpaid` for COD until delivered.
+
+---
+
+# v2 additions (generic catalogue at scale, ads, image proxy) — these override anything above that conflicts
+
+looq-store is a **general** e-commerce platform (electronics, home, beauty, grocery, fashion…): no apparel-specific logic.
+
+## Catalogue query (`GET /api/products`)
+
+Query params (all optional, multi-values comma-separated, values URL-encoded):
+`q`, `category` (slash handle path, **includes descendants**), `collection`, `brand`, `color`, `size`, `tag`, `gender`, `attr.<Name>=v1,v2` (dynamic attribute filters), `minPrice`, `maxPrice`, `minDiscount` (percent), `minRating`, `inStock=1`, `ids`, `sort=relevance|newest|price-asc|price-desc|discount|popularity|featured`, `limit` (≤ 60, default 24), `cursor` (opaque, from `nextCursor`; preferred for infinite scroll) or `page`, `facets=1` (include `facets: Facets` – counts reflect all *other* active filters, like Amazon/Myntra; computed server-side and cached ~30 s).
+Response `ProductPage`: `{ items, total, page, limit, nextCursor, categories, facets? }`. `nextCursor: null` = end. Catalogue endpoints send `ETag` + `Cache-Control: public, max-age=15, stale-while-revalidate=60` and honour `If-None-Match` (304).
+Sponsored products are *not* mixed in by the server; the storefront asks `GET /api/ads/sponsored` and interleaves them with an "Ad" label.
+
+## Categories (tree of arbitrary depth, can be thousands of nodes)
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/categories?parent=<handle>&depth=1` | `{ items: Category[] }` children of `parent` (omit/`root` = top level). `depth` 0–3; deeper children only come on expand. Cached. |
+| `GET /api/categories/tree?depth=2` | `{ items: Category[] }` top levels with nested `children` (mega-menu). |
+| `GET /api/categories/search?q=&limit=20` | `{ items: (Category & { path: string[] })[] }` — search inside the whole tree (for the sidebar search box). |
+| `GET /api/categories/:handle...` (use `GET /api/category?handle=a/b/c`) | `{ category: Category, breadcrumb: {name, handle}[], children: Category[] }` |
+| `GET /api/collections` | `{ items: { handle, name, count }[] }` |
+
+`Category.handle` is a slash path (`electronics/phones/android`); storefront routes use `/c/*` (splat) with that path.
+`GET /api/products/:idOrHandle/related?limit=12` → `{ items: Product[] }` (same leaf category, then parent).
+
+## Images
+
+`GET /img?url=<encoded absolute https url>&w=<px>&q=<1-100>&fmt=auto|webp|avif|jpeg` is the image helper endpoint. Because no image library is allowed, the server **does not resize bytes itself**; it validates the URL against `IMAGE_HOST_ALLOWLIST`, and answers with a `302` redirect to the best CDN transform (Unsplash / Cloudinary / imgix / Shopify CDN / picsum param rewriting) or, for unknown hosts, streams the original with long `Cache-Control`. Storefronts should prefer the client helper `imageUrl(src, { w, q })` (pure function in store-web `src/lib/image.js`) which rewrites known CDN URLs directly (no round trip) and falls back to `/img` otherwise. Grids must never load images wider than 2× their rendered width; always `loading="lazy"`, `decoding="async"`, `srcset`/`sizes`, blur-up background colour.
+
+## Ads
+
+Config model: `AdsConfig`, `AdPlacement`, `AdCreative` in `@looq-store/core` (`ads.ts`). Ads never appear in checkout/payment.
+
+| Endpoint | Notes |
+|---|---|
+| `GET /api/ads/config` | `PublicAdsConfig` (no secrets; ids are public by nature) |
+| `GET /api/ads/direct?placement=<AdPlacementId>&device=desktop\|mobile` | `{ ad: { id, name, sponsor, mediaKind, mediaUrl, alt, clickUrl } \| null }` – weighted rotation among active, scheduled creatives; `clickUrl` = `/api/ads/:id/click` |
+| `GET /api/ads/sponsored?category=&q=&limit=6` | `{ items: Product[] }` (products flagged `sponsored`, relevant to the context) |
+| `POST /api/ads/event` `{ kind: "impression"\|"click", adId?: string, productId?: string, placement: AdPlacementId }` | `204`; rate-limited; counts aggregated |
+| `GET /api/ads/:id/click` | counts the click, `302` to the creative's link (only http/https destinations) |
+| `GET /ads.txt` | text/plain from `AdsConfig.adsTxt` |
+
+Admin (`X-Admin-Key`): `GET/PUT /api/admin/ads` (AdsConfig), `GET/POST /api/admin/ads/creatives`, `PUT/DELETE /api/admin/ads/creatives/:id`, `GET /api/admin/ads/stats` → `{ creatives: {id, impressions, clicks, ctr}[] }`, `PATCH /api/admin/products/:id/sponsored { sponsored: boolean }` (works on every source; flags are stored in the server's own data store, never in the product source).
+
+## Storefront config additions
+
+`StorefrontConfig.home.sections: HomeSection[]` is the homepage builder (see `HomeSection` docs in `types.ts`); empty = `DEFAULT_HOME_SECTIONS`. `GET /api/storefront` returns it; `PUT /api/admin/storefront` replaces it (server validates colours/URLs/section types and caps sizes).
+
+## Tenancy
+
+The server resolves a *tenant* per request from the `Host` subdomain (fallback: single default tenant). Clients don't need to do anything special; just call the same API base. Never put tenant ids in URLs.
