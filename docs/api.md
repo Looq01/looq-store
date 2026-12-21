@@ -121,3 +121,59 @@ Admin (`X-Admin-Key`): `GET/PUT /api/admin/ads` (AdsConfig), `GET/POST /api/admi
 ## Tenancy
 
 The server resolves a *tenant* per request from the `Host` subdomain (fallback: single default tenant). Clients don't need to do anything special; just call the same API base. Never put tenant ids in URLs.
+
+---
+
+# v3 additions — platform server, auth, column mapping, AI (binding; overrides conflicts above)
+
+## Architecture in one paragraph
+
+Store owners never host a server. `looq-store-server` is OUR multi-tenant, serverless-first platform server (Web-standard `fetch` handlers; Cloudflare Workers or plain Node on EC2): signup/onboarding, tenant config, per-tenant customer+admin auth, the Google Sheet/Excel/CSV connector, AI endpoints and (later) MCP. Every request is tenant-scoped: tenant = subdomain of the `Host` header (or `X-Tenant` header, or the single default tenant in local dev). Web apps just call the same API base. Medusa tenants: the storefront talks directly to the tenant's Medusa; the platform only stores config and proxies AI/MCP.
+
+`GET /api/tenant/public` → `{ slug, name, backend: "looq"|"medusa", medusa?: { baseUrl, publishableKey }, features: { ai: boolean, google: boolean, mcp: boolean }, aiCanCompletePayment: boolean }`. Web apps read it first. When `backend === "medusa"` the storefront uses the Medusa backend adapter (products/carts/checkout/auth via the Medusa v2 Store API at `medusa.baseUrl` with header `x-publishable-api-key`), still using the platform for storefront config, ads and the assistant. `GET /store/*` on OUR server mirrors a read-only subset of the Medusa v2 Store API shapes (`/store/products`, `/store/product-categories`, `/store/collections`) so one adapter can serve both.
+
+## Auth (per tenant; customers and admins share ONE login)
+
+Cookie session `ls_session` (httpOnly, SameSite=Lax, Secure in prod) + readable `ls_csrf` cookie. State-changing requests authenticated by cookie must send `X-CSRF-Token: <value of ls_csrf>` (also returned by `GET /api/auth/me` as `csrfToken`). Cross-site static hosting alternative: send header `X-Auth-Mode: bearer` on login → response includes `accessToken`; then send `Authorization: Bearer <accessToken>` (no CSRF needed). Keep it in memory/sessionStorage only.
+
+| Endpoint | Body → Response |
+|---|---|
+| `GET /api/auth/providers` | `AuthProviders` |
+| `POST /api/auth/register` | `{ name, email, password }` → `201 { ok: true, verificationRequired: boolean }` (generic; never reveals whether the email exists) |
+| `POST /api/auth/verify` | `{ token }` → `{ ok: true }` (single-use, 24h) |
+| `POST /api/auth/resend` | `{ email }` → `202 { ok: true }` |
+| `POST /api/auth/login` | `{ email, password }` → `{ user: User, csrfToken, accessToken? }`; `401 invalid_credentials` (generic), `403 email_not_verified`, `429 locked` (`retryAfterSeconds`) |
+| `POST /api/auth/logout` / `POST /api/auth/logout-all` | `{ ok: true }` |
+| `GET /api/auth/me` | `{ user: User \| null, csrfToken }` |
+| `PATCH /api/auth/me` | `{ name?, phone? }` → `{ user }` |
+| `POST /api/auth/forgot` | `{ email }` → `202 { ok: true }` always |
+| `POST /api/auth/reset` | `{ token, password }` → `{ ok: true }` (signed, single-use, 1h) |
+| `POST /api/auth/change-password` | `{ currentPassword, newPassword }` → `{ ok: true }` (other sessions revoked) |
+| `GET /api/auth/google/start?redirect=/path` | 302 to Google (OAuth code + PKCE); only when `providers.google.enabled` |
+| `GET /api/auth/google/callback` | sets session, 302 back to `redirect` (same-origin path only) |
+| `GET /api/account/orders` | `{ items: PublicOrder[] }` for the logged-in user (checkout links the order to the account when logged in; guest checkout stays possible) |
+
+Roles: `customer`, `staff`, `admin`. `/api/admin/*` accepts a session with role admin/staff **or** (bootstrap only) `X-Admin-Key`. `POST /api/admin/bootstrap-admin { name, email, password }` creates the first admin (needs `X-Admin-Key`).
+Admin: `GET/PUT /api/admin/auth` (`AuthConfig`), `GET /api/admin/users`, `POST /api/admin/users { name, email, password, role }`, `PATCH /api/admin/users/:id { role?, disabled? }`.
+
+## Column mapping (self-serve, any time) — `@looq-store/shared` `mapping.ts`: `MappingStatus`, `ColumnMap`, `suggestMapping`, `diffMapping`, `applyMapping`
+
+| Endpoint | Notes |
+|---|---|
+| `GET /api/admin/source/mapping` | `MappingStatus` for the current sheet/file (header + ~5 sample rows) |
+| `POST /api/admin/source/mapping/check` | "Check sheet": force re-read, recompute suggestions, `diffMapping` vs saved map, row-level issues, preview of first rows as store products |
+| `PUT /api/admin/source/mapping` `{ mappings, custom, ignored }` | saves a NEW versioned confirmed `ColumnMap` → fresh `MappingStatus` |
+| `POST /api/admin/source/mapping/preview` same body | previews an unsaved mapping (nothing saved) |
+| `GET /api/admin/source/mapping/history` | `{ items: ColumnMap[] }` |
+
+Auto-confirmed only when every required field maps with confidence ≥ 0.85; otherwise `state = needs_mapping` and the catalogue stays offline until the owner confirms. Removed/new columns → `state = needs_remap` + `issues` (previous mapping keeps serving rows whose columns still exist). Never writes to the owner's product tabs. Not applicable to demo/medusa (`state: "unsupported"`).
+
+## AI assistants (types in `@looq-store/shared` `assistant.ts`; zod in `@looq-store/shared/schemas`)
+
+* `POST /api/assistant` (alias `/store/assistant`) — shopper. Public, rate-limited, body ≤ 8 KB. `ShopperAssistantRequest` → `ShopperAssistantResponse` (`products` are verified real catalogue ids; fetch cards with `GET /api/products?ids=`). Actions are *suggestions the UI executes* (`apply_filters`, `open_product`, `add_to_cart`; the UI may also drive address/shipping/coupon/review steps through normal cart/checkout calls). It can NEVER complete payment: the final Pay is a human click (per-tenant `aiCanCompletePayment`, default false, hosted-Medusa tenants only, enforced server-side).
+* `POST /api/admin/assistant` (alias `/admin/assistant`) — admin only. `AdminAssistantRequest` → `AdminAssistantResponse` with `proposals: {id,title,ops[]}`. Ops are applied **by the admin UI** and saved through the normal authenticated endpoints; the assistant never writes.
+* `mode: "ai" | "demo"` — `demo` is a deterministic engine when `AI_PROVIDER` is unset. Show a small "Demo AI" tag when `mode === "demo"`.
+
+## Misc
+
+`GET/PUT /api/admin/tenant` — owner-editable tenant settings `{ name, aiEnabled }`; read-only flags `aiCanCompletePayment`, `mcpEnabled` (entitlement), `backend`.
