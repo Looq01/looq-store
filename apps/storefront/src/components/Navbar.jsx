@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useMatch } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { List, MagnifyingGlass } from "@phosphor-icons/react";
@@ -30,8 +30,27 @@ export default function Navbar() {
 
   const offscreen = hidden && !peek && !searching && !menu;
 
+  // sticky bars below the header (listing toolbar, filter rail) read this: header height while it is shown, 0 while it slides away
+  const bar = useRef(null);
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return undefined;
+    const measure = () => setHeight(el.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    document.documentElement.style.setProperty("--ls-sticky-top", offscreen ? "0px" : `${height}px`);
+  }, [offscreen, height]);
+  useEffect(() => () => document.documentElement.style.removeProperty("--ls-sticky-top"), []);
+
   return (
     <header
+      ref={bar}
       className={`sticky top-0 z-40 border-b bg-surface/90 backdrop-blur-md transition-[transform,border-color] duration-300 ease-ls-out ${scrolled ? "border-border" : "border-transparent"} ${offscreen ? "-translate-y-full" : "translate-y-0"} ${onProduct ? "max-lg:hidden" : ""}`}
     >
       <Container size="full" className="flex h-16 items-center gap-2 lg:h-[76px] lg:gap-6 xl:gap-8">

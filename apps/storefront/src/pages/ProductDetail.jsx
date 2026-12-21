@@ -132,7 +132,7 @@ function Detail({ product }) {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
   const desktop = useMediaQuery("(min-width: 1024px)");
-  const { source, addItem, cart, money, config, caps } = useStore();
+  const { source, addItem, cart, money, config, caps, canOrder } = useStore();
   const brandLinks = caps?.brandFilter !== false;
   const pairs = useGoesWith(product);
   const { has, toggle } = useWishlist();
@@ -208,7 +208,7 @@ function Detail({ product }) {
   };
 
   const ctaReason = soldOut ? "This option is sold out" : undefined;
-  const checkoutBlocked = !source.checkoutEnabled;
+  const checkoutBlocked = !canOrder;
 
   return (
     <>

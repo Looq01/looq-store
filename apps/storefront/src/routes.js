@@ -9,6 +9,7 @@ export const loaders = {
   Checkout: () => import("./pages/Checkout"),
   OrderConfirmed: () => import("./pages/OrderConfirmed"),
   OrderStatus: () => import("./pages/OrderStatus"),
+  OrderSummary: () => import("./pages/OrderSummary"),
   TrackOrder: () => import("./pages/TrackOrder"),
   StaticPage: () => import("./pages/StaticPage"),
   NotFound: () => import("./pages/NotFound"),

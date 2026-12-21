@@ -19,6 +19,7 @@ import { CardSkeleton, ProductGridSkeleton } from "../components/Skeletons";
 import FilterPanel from "../filters/FilterPanel";
 import FilterSheet from "../filters/FilterSheet";
 import ActiveFilters from "../filters/ActiveFilters";
+import SearchBox from "../components/SearchBox";
 import AdSlot from "../ads/AdSlot";
 import { useAds } from "../ads/AdsProvider";
 
@@ -69,6 +70,7 @@ export default function Listing() {
   const sorts = SORTS.filter((x) => !caps?.sorts || caps.sorts.includes(x.value));
   const ads = useAds();
   const desktop = useMediaQuery("(min-width: 1024px)");
+  const tablet = useMediaQuery("(min-width: 768px)") && !desktop;
 
   const isSearch = pathname === "/search";
   const pathCategory = pathname.startsWith("/c/") ? decodeURIComponent(splat).replace(/^\/+|\/+$/g, "") : "";
@@ -191,21 +193,30 @@ export default function Listing() {
 
       <Subcategories items={children} buildHref={categoryLink} />
 
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-border py-3">
-        {filterable && !desktop && (
-          <Button variant="secondary" size="md" icon={FunnelSimple} onClick={() => setSheet(true)} aria-haspopup="dialog">
-            Filters{n > 0 && <span className="ml-0.5 grid h-5 min-w-5 place-items-center rounded-pill bg-ink px-1.5 text-[11px] font-semibold leading-none text-bg" aria-label={`${n} applied`}>{n}</span>}
-          </Button>
-        )}
-        <div className="ml-auto w-44 shrink-0 sm:w-60 lg:order-3">
-          <Select label="Sort by" value={committed.sort} onChange={(v) => onChangeNow({ sort: v })} options={sorts.map((s) => ({ value: s.value, label: `Sort: ${s.label}` }))} />
+      {/*
+        Toolbar. Laptop / 27in: static row, filters live in the left sidebar and search in the navbar.
+        Tablet / phone: a sticky bar right under the navbar (Filter left, Sort right; tablets also get search in the middle)
+        that follows the navbar as it hides and shows, so filter + sort never scroll out of reach.
+      */}
+      <div className="mb-4">
+        <div className="sticky z-30 -mx-4 flex items-center gap-x-3 border-y border-border bg-bg/95 px-4 py-2.5 backdrop-blur transition-[top] duration-300 ease-ls-out md:-mx-6 md:px-6 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-3 lg:backdrop-blur-none" style={{ top: "var(--ls-sticky-top, 0px)" }}>
+          {filterable && !desktop && (
+            <Button variant="secondary" size="md" icon={FunnelSimple} onClick={() => setSheet(true)} aria-haspopup="dialog" className="shrink-0">
+              Filters{n > 0 && <span className="ml-0.5 grid h-5 min-w-5 place-items-center rounded-pill bg-ink px-1.5 text-[11px] font-semibold leading-none text-bg" aria-label={`${n} applied`}>{n}</span>}
+            </Button>
+          )}
+          {tablet && <SearchBox className="min-w-0 flex-1" />}
+          {desktop && <div className="min-w-0 flex-1 empty:hidden"><ActiveFilters chips={chips} onRemove={removeChip} onClear={clearFilters} /></div>}
+          <div className="ml-auto w-44 shrink-0 sm:w-60">
+            <Select label="Sort by" value={committed.sort} onChange={(v) => onChangeNow({ sort: v })} options={sorts.map((s) => ({ value: s.value, label: `Sort: ${s.label}` }))} />
+          </div>
         </div>
-        <div className="min-w-0 basis-full empty:hidden lg:order-2 lg:flex-1 lg:basis-auto"><ActiveFilters chips={chips} onRemove={removeChip} onClear={clearFilters} /></div>
+        {!desktop && chips.length > 0 && <div className="pt-3"><ActiveFilters chips={chips} onRemove={removeChip} onClear={clearFilters} /></div>}
       </div>
 
       <div className={filterable ? "lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[270px_minmax(0,1fr)] xl:gap-12" : ""}>
         {desktop && filterable && (
-          <aside ref={aside} aria-label="Filters" className={`sticky top-24 max-h-[calc(100dvh-7rem)] self-start overflow-y-auto pr-3 ${tall ? "overscroll-contain" : ""}`}>
+          <aside ref={aside} aria-label="Filters" style={{ top: "calc(var(--ls-sticky-top, 0px) + 1rem)", maxHeight: "calc(100dvh - var(--ls-sticky-top, 0px) - 2rem)" }} className={`sticky self-start overflow-y-auto pr-3 transition-[top] duration-300 ease-ls-out ${tall ? "overscroll-contain" : ""}`}>
             <FilterPanel layout="sidebar" filters={committed} facets={facets} total={total} onApply={applyAll} money={money} categoryInfo={info} categoryHref={categoryLink} loading={loading} />
           </aside>
         )}

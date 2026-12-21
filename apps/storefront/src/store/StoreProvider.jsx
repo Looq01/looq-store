@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_STOREFRONT, formatMoney, round2 } from "@looq-store/shared";
+import { DEFAULT_STOREFRONT, STORE_PAGE_KEYS, formatMoney, round2 } from "@looq-store/shared";
 import { toast } from "@looq-store/shared/ui";
 import { api, eventsUrl, setCartId } from "../lib/api";
 import { getBackendKind, getCaps, getTenant, initBackend } from "../lib/backend";
@@ -8,6 +8,7 @@ import { invalidate } from "../lib/swr";
 import { useCategoryTree } from "../hooks/useCategoryTree";
 import { isHex, readableInk } from "../lib/format";
 import { setStoreName } from "../hooks/usePageTitle";
+import { availableModes, canOrder as canOrderFrom, mergeOrderModes, mergePages, mergeTheme } from "../lib/orderModes";
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -49,6 +50,12 @@ function mergeConfig(remote) {
     home: { sections: Array.isArray(r.home?.sections) ? r.home.sections : [] },
     contact: { ...d.contact, ...(r.contact || {}) },
     social: { ...d.social, ...(r.social || {}) },
+    theme: mergeTheme(r.theme, d.theme),
+    faviconUrl: typeof r.faviconUrl === "string" ? r.faviconUrl : "",
+    pages: mergePages(r.pages, STORE_PAGE_KEYS),
+    // server controlled: only a literal true hides the "Powered by looq" badge
+    whiteLabel: r.whiteLabel === true,
+    orderModes: mergeOrderModes(r.orderModes, d.orderModes),
   };
 }
 
@@ -79,7 +86,13 @@ export default function StoreProvider({ children }) {
   const [previewAds, setPreviewAds] = useState(null);
 
   const src = source || FALLBACK_SOURCE;
-  const config = useMemo(() => mergeConfig(preview ? overlay(remoteConfig, preview) : remoteConfig), [remoteConfig, preview]);
+  const config = useMemo(() => {
+    const c = mergeConfig(preview ? overlay(remoteConfig, preview) : remoteConfig);
+    // the admin preview can never switch the badge off: only the server's own answer counts
+    return { ...c, whiteLabel: remoteConfig?.whiteLabel === true };
+  }, [remoteConfig, preview]);
+  const orderModes = useMemo(() => availableModes(config, { backendKind: backendInfo.kind, source: src }), [config, backendInfo.kind, src]);
+  const canOrder = canOrderFrom(orderModes, src);
 
   /* ---------- admin preview bridge ---------- */
   useEffect(() => {
@@ -116,9 +129,15 @@ export default function StoreProvider({ children }) {
     root.style.setProperty("--ls-accent", accent);
     root.style.setProperty("--ls-accent-ink", readableInk(accent));
   }, [config.accent]);
-  useEffect(() => { applyBranding({ storeName: config.storeName, logoUrl: config.logoUrl, accent: isHex(config.accent) ? config.accent : DEFAULT_STOREFRONT.accent }); }, [config.storeName, config.logoUrl, config.accent]);
+  useEffect(() => { applyBranding({ storeName: config.storeName, logoUrl: config.logoUrl, faviconUrl: config.faviconUrl, accent: isHex(config.accent) ? config.accent : DEFAULT_STOREFRONT.accent }); }, [config.storeName, config.logoUrl, config.faviconUrl, config.accent]);
   useEffect(() => { setStoreName(config.storeName); }, [config.storeName]);
   useEffect(() => { document.documentElement.dataset.density = config.layout.density; }, [config.layout.density]);
+  // theme: curated background + font pair (CSS variables in store.css; system / local font stacks only)
+  useEffect(() => {
+    const el = document.documentElement;
+    el.dataset.bg = config.theme.background;
+    el.dataset.font = config.theme.fontPair;
+  }, [config.theme.background, config.theme.fontPair]);
 
   /* ---------- live updates (SSE) ---------- */
   const live = backendInfo.caps?.live !== false;
@@ -270,7 +289,7 @@ export default function StoreProvider({ children }) {
   const value = useMemo(
     () => ({
       boot, reload: load, ready: boot !== "loading",
-      source: src, sourceLoaded: !!source, config, previewAds, isPreview: PREVIEW,
+      source: src, sourceLoaded: !!source, config, orderModes, canOrder, previewAds, isPreview: PREVIEW,
       backendKind: backendInfo.kind, caps: backendInfo.caps, tenant: backendInfo.tenant,
       cart: cart || emptyCart(src.currency), cartLoaded: !!cart,
       cartOpen, openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false),
@@ -279,7 +298,7 @@ export default function StoreProvider({ children }) {
       addItem, setQty, removeItem, refreshCart, resetCart, forgetCart,
       money: (n, currency) => formatMoney(n, currency || src.currency),
     }),
-    [boot, load, src, source, config, previewAds, backendInfo, cart, cartOpen, bump, flights, announcement, addItem, setQty, removeItem, refreshCart, resetCart, forgetCart]
+    [boot, load, src, source, config, orderModes, canOrder, previewAds, backendInfo, cart, cartOpen, bump, flights, announcement, addItem, setQty, removeItem, refreshCart, resetCart, forgetCart]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

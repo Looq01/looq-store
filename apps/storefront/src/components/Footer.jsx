@@ -11,6 +11,7 @@ import { openAssistant } from "../assistant/store";
 import { isEmail, isInternal, safeHref, socialHref } from "../lib/format";
 import Container from "./Container";
 import Logo from "./Logo";
+import PoweredBy from "./PoweredBy";
 import ClampText from "./ClampText";
 
 const SOCIALS = [
@@ -20,6 +21,9 @@ const SOCIALS = [
   { key: "youtube", label: "YouTube", Icon: YoutubeLogo },
   { key: "pinterest", label: "Pinterest", Icon: PinterestLogo },
 ];
+
+/** Always-present links to the owner pages (/p/:key); the config legalLinks add to these, never replace them. */
+const LEGAL = [{ label: "Terms", href: "/p/terms" }, { label: "Privacy", href: "/p/privacy" }];
 
 const LG_GRID = { 2: "lg:grid-cols-[1.6fr_1fr_1fr]", 3: "lg:grid-cols-[1.5fr_repeat(3,1fr)]", 4: "lg:grid-cols-[1.4fr_repeat(4,1fr)]" };
 const MD_GRID = { 2: "md:grid-cols-2", 3: "md:grid-cols-3" };
@@ -113,9 +117,10 @@ export default function Footer() {
   const methods = source.paymentMethods || [];
   const customCols = (footer.columns || []).filter((c) => c?.title && c.links?.some((l) => safeHref(l.href)));
   const cols = 2 + customCols.length;
+  const legal = [...LEGAL, ...(footer.legalLinks || []).filter((l) => l?.label && safeHref(l.href) && !LEGAL.some((x) => x.href === l.href))];
 
   return (
-    <footer className="mt-20 border-t border-border bg-tile/60 font-inter" aria-label="Site footer">
+    <footer className="mt-20 print:hidden border-t border-border bg-tile/60 font-inter" aria-label="Site footer">
       <Container className="py-12 lg:py-16">
         <div className={`grid gap-10 lg:gap-12 ${LG_GRID[Math.min(cols, 4)]}`}>
           <div className="max-w-sm lg:pr-4">
@@ -146,6 +151,7 @@ export default function Footer() {
               <li><FooterLink href="/p/returns">Returns &amp; refunds</FooterLink></li>
               <li><FooterLink href="/track">Track order</FooterLink></li>
               <li><FooterLink href="/p/faq">FAQ</FooterLink></li>
+              <li><FooterLink href="/p/about">About us</FooterLink></li>
               <li><FooterLink href="/p/contact">Contact us</FooterLink></li>
               {tenant?.features?.ai !== false && <li><button type="button" onClick={() => openAssistant()} className={linkCls}>Ask AI</button></li>}
             </Column>
@@ -178,12 +184,10 @@ export default function Footer() {
               </p>
             )}
           </div>
-          {((footer.legalLinks || []).some((l) => safeHref(l.href)) || canSettings) && (
-            <ul className="flex flex-wrap gap-x-5 gap-y-1">
-              {(footer.legalLinks || []).map((l, i) => <li key={`${l.href}-${i}`}><FooterLink href={l.href}>{l.label}</FooterLink></li>)}
-              {canSettings && <li><button type="button" onClick={openSettings} className={linkCls}>Cookie settings</button></li>}
-            </ul>
-          )}
+          <ul className="flex flex-wrap gap-x-5 gap-y-1" aria-label="Legal">
+            {legal.map((l, i) => <li key={`${l.href}-${i}`}><FooterLink href={l.href}>{l.label}</FooterLink></li>)}
+            {canSettings && <li><button type="button" onClick={openSettings} className={linkCls}>Cookie settings</button></li>}
+          </ul>
           <ul className="flex flex-wrap items-center gap-1.5" aria-label="Accepted payment methods">
             {methods.includes("cod") && <li><Pay title="Cash on delivery">COD</Pay></li>}
             {(methods.includes("mock") || methods.includes("razorpay")) && (
@@ -195,6 +199,7 @@ export default function Footer() {
             {methods.includes("razorpay") && <li><Pay title="UPI">UPI</Pay></li>}
           </ul>
         </div>
+        <div className="mt-5 flex justify-center md:justify-end"><PoweredBy /></div>
       </Container>
     </footer>
   );

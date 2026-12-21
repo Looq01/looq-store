@@ -17,6 +17,7 @@ const CartPage = lazy(loaders.CartPage);
 const Checkout = lazy(loaders.Checkout);
 const OrderConfirmed = lazy(loaders.OrderConfirmed);
 const OrderStatus = lazy(loaders.OrderStatus);
+const OrderSummary = lazy(loaders.OrderSummary);
 const TrackOrder = lazy(loaders.TrackOrder);
 const StaticPage = lazy(loaders.StaticPage);
 const NotFound = lazy(loaders.NotFound);
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="wishlist" element={<Wishlist />} />
             <Route path="cart" element={<CartPage />} />
             <Route path="checkout" element={<Checkout />} />
+            <Route path="o" element={<OrderSummary />} />
             <Route path="order/:id/confirmed" element={<OrderConfirmed />} />
             <Route path="order/:id" element={<OrderStatus />} />
             <Route path="track" element={<TrackOrder />} />

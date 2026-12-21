@@ -13,6 +13,7 @@ import { buildContext, describeFilters, filtersUrl, starters } from "./context";
 import { getPageProductId } from "./page";
 import RichText from "./RichText";
 import ProductMini from "./ProductMini";
+import OrderPreview from "./OrderPreview";
 
 const FOCUSABLE = 'a[href],button:not([disabled]),textarea,[tabindex]:not([tabindex="-1"])';
 const chipCls = "inline-flex min-h-8 items-center rounded-pill border border-border bg-surface px-3 py-1 text-left text-[13px] text-ink transition-colors hover:border-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
@@ -237,6 +238,8 @@ export default function AssistantPanel() {
                 <Message key={m.id || i} m={m} prev={messages[i - 1]} last={i === messages.length - 1} desktop={desktop} onSend={send} onRetry={send} dismiss={closeAssistant} />
               ))}
             </div>
+
+            <OrderPreview onNavigate={() => { if (!desktop) closeAssistant(); }} />
 
             <div className="shrink-0 border-t border-border px-4 pb-3 pt-3">
               <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-end gap-2 rounded-[18px] border border-border bg-surface p-1.5 pl-4 focus-within:border-ink">

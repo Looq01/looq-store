@@ -78,3 +78,24 @@
 
 /* Swipe nudge on the product gallery: snapping is paused while the script moves the strip */
 .ls-swipe--nudge { scroll-snap-type: none !important; }
+
+/* ---- Owner theme (config.theme), set on <html data-bg data-font> by StoreProvider. System / locally installed fonts only. ---- */
+html[data-bg="warm"] { --ls-bg: #fbf7f1; --ls-tile: #f3ece1; --ls-border: #e8dfd0; }
+html[data-bg="cool"] { --ls-bg: #f5f8fc; --ls-tile: #e9eff7; --ls-border: #dbe3ee; }
+
+html[data-font="inter"] { --ls-font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --ls-font-heading: var(--ls-font-body); }
+html[data-font="serif-sans"] { --ls-font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; --ls-font-heading: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; }
+html[data-font="rounded"] { --ls-font-body: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand, Nunito, "Segoe UI", system-ui, sans-serif; --ls-font-heading: var(--ls-font-body); }
+/* html[data-font] raises specificity above the `.font-inter` utility the UI kit puts on its components */
+html[data-font] body, html[data-font] .font-inter, html[data-font] input, html[data-font] textarea, html[data-font] button, html[data-font] select { font-family: var(--ls-font-body); }
+html[data-font] h1, html[data-font] h2, html[data-font] h3 { font-family: var(--ls-font-heading); }
+
+/* ---- Sticky listing toolbar: sits right under the navbar, and moves to the top edge while the navbar is hidden (Navbar sets the var) ---- */
+:root { --ls-sticky-top: 0px; }
+
+/* ---- Print: the order summary page prints without the store chrome ---- */
+@media print {
+  .ls-noprint, body header, body footer { display: none !important; }
+  .ls-print-only { display: block !important; }
+  body { background: #fff !important; }
+}

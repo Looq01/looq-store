@@ -21,6 +21,11 @@ export const api = {
   storefront: (o) => request("GET", "/api/storefront", o),
   newsletter: (email) => request("POST", "/api/newsletter", { body: { email } }),
 
+  /** v5 order modes. Both are optional on the server: the chat record is fire-and-forget (never blocks, failures ignored). */
+  recordChatOrder: (body) => beacon("/api/orders/chat", body),
+  /** Creates a gateway order with the owner's own keys (razorpay / stripe). The browser only ever holds publishable keys. */
+  ownPayment: (body, o) => request("POST", "/api/orders/own-payment", { body, timeoutMs: 15000, credentials: "omit", ...o }),
+
   /** Only the chat text + page context are sent; no cookies (credentials omitted). */
   assistant: async (body, o) => {
     for (;;) {

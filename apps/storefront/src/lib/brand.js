@@ -33,9 +33,12 @@ function setLink(rel, href, type) {
   el.href = href;
 }
 
-export function applyBranding({ storeName, logoUrl, accent }) {
+/** Favicon priority: the owner's faviconUrl, then the logo, then the store initial on the accent colour. */
+export function applyBranding({ storeName, logoUrl, faviconUrl, accent }) {
+  const fav = String(faviconUrl || "").trim();
   const logo = String(logoUrl || "").trim();
-  if (logo && isIconUrl(logo)) setLink("icon", logo, /^data:image\/svg/i.test(logo) || /\.svg(\?|$)/i.test(logo) ? "image/svg+xml" : undefined);
+  const icon = fav && isIconUrl(fav) ? fav : logo && isIconUrl(logo) ? logo : "";
+  if (icon) setLink("icon", icon, /^data:image\/svg/i.test(icon) || /\.svg(\?|$)/i.test(icon) ? "image/svg+xml" : undefined);
   else setLink("icon", initialIcon(storeName, accent), "image/svg+xml");
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }

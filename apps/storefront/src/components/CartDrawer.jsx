@@ -10,7 +10,7 @@ import CheckoutBanner from "./CheckoutBanner";
 const FOCUSABLE = 'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';
 
 export default function CartDrawer() {
-  const { cartOpen, closeCart, cart, source } = useStore();
+  const { cartOpen, closeCart, cart, source, canOrder } = useStore();
   const reduced = useReducedMotion();
   const navigate = useNavigate();
   const panel = useRef(null);
@@ -85,7 +85,7 @@ export default function CartDrawer() {
                   <CartTotals />
                   <div className="grid grid-cols-2 gap-2">
                     <Button variant="secondary" size="lg" onClick={() => go("/cart")}>View cart</Button>
-                    <Button size="lg" disabled={!source.checkoutEnabled} disabledReason={source.checkoutDisabledReason} onClick={() => go("/checkout")}>Checkout</Button>
+                    <Button size="lg" disabled={!canOrder} disabledReason={source.checkoutDisabledReason} onClick={() => go("/checkout")}>Checkout</Button>
                   </div>
                   <p className="text-center text-caption text-ink-muted">Taxes included where applicable. <Link to="/p/shipping" onClick={closeCart} className="underline">Shipping info</Link></p>
                 </div>

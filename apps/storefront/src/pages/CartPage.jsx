@@ -11,7 +11,7 @@ import AdSlot from "../ads/AdSlot";
 
 export default function CartPage() {
   usePageTitle("Your cart");
-  const { cart, cartLoaded, source } = useStore();
+  const { cart, cartLoaded, source, canOrder } = useStore();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
 
@@ -47,7 +47,7 @@ export default function CartPage() {
           <h2 className="text-title">Order summary</h2>
           <CartTotals />
           <CheckoutBanner compact />
-          <Button size="lg" fullWidth disabled={!source.checkoutEnabled || cart.lines.some((l) => !l.available)} disabledReason={!source.checkoutEnabled ? source.checkoutDisabledReason : "Remove unavailable items to continue"} onClick={() => navigate("/checkout")}>
+          <Button size="lg" fullWidth disabled={!canOrder || cart.lines.some((l) => !l.available)} disabledReason={!canOrder ? source.checkoutDisabledReason : "Remove unavailable items to continue"} onClick={() => navigate("/checkout")}>
             Proceed to checkout
           </Button>
           <p className="text-center text-caption text-ink-muted">Shipping and taxes are shown at checkout.</p>
