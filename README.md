@@ -55,3 +55,9 @@ A self-serve builder where an owner connects a sheet, picks colours and publishe
 ## Status
 
 Built and type/bundle-checked. The UI has **not** been exercised in a real browser session by the authors of this code; Medusa and Google Sheets integrations have never run against real accounts.
+
+## License
+
+Open source under the [GNU AGPL-3.0](LICENSE). You can read, run, change and self-host it. If you run a modified version as a service for others, you must publish your changes under the same license.
+
+Self-hosting is also how you use your own domain: the hosted service gives every store a looq subdomain (for example `yourstore.looq.app`).
