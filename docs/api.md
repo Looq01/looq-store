@@ -196,3 +196,17 @@ Auto-confirmed only when every required field maps with confidence ≥ 0.85; oth
 | `POST /api/integrations/telegram/webhook` | Telegram → server; header `X-Telegram-Bot-Api-Secret-Token` checked |
 | `GET/PUT /api/admin/integrations/relay` | `{ hasKey, keyHint?, webhookUrl? }`; `POST …/relay/key` rotates and returns the key ONCE |
 | `POST /api/integrations/telegram/relay` | bot-to-bot/automation commands, `X-Relay-Key` per-tenant key |
+
+## v5: order modes (chat order, own payment provider, hosted)
+
+`StorefrontConfig.orderModes` (public via `GET /api/storefront`; secrets never included):
+- `hosted`: platform checkout (cod/mock/razorpay). The only mode for Medusa and looq-hosted stores.
+- `chat`: WhatsApp / Telegram order. Built fully in the browser. Message from `template` with placeholders; `wa.me/<number>?text=`; Telegram via `t.me/share/url` or `t.me/<username>` with the text copied. Order ref is generated client-side (`LQ-XXXXXX`). The summary page `/o#<base64url cart>` works without any server.
+- `ownPayment`: the owner's own gateway. Client uses publishable key only. `upi` builds `upi://pay?pa=&am=&tn=<ref>`, `link` opens `paymentLink`, `razorpay`/`stripe` need the secret on the platform server.
+
+Server endpoints (all optional for Sheet stores; the storefront must work when they are unreachable):
+- `POST /api/orders/chat` body `{ref, items:[{handle|productId, variantId?, qty}], customer:{name?,phone?,address?,note?}, channel:"whatsapp"|"telegram"|"upi"|"link", total?}` records the intent in the owner's admin (status `awaiting_payment` or `pending`); prices are recomputed server-side; returns `{ref, orderNumber, token}`. Rate limited.
+- `PUT /api/admin/payments/provider` body `{provider, secretKey?, webhookSecret?}` stores secrets AES-GCM encrypted, write-only; `GET` returns `{provider, secretConfigured}`.
+- `POST /api/orders/own-payment` creates a gateway order with the tenant's own keys; `POST /webhooks/tenant-payments/:tenantId/:provider` verifies the owner's webhook secret and marks the order paid.
+- `PATCH /api/admin/orders/:id/status` can mark chat/UPI orders `paid`, `processing`, `shipped`, `delivered`, `cancelled`.
+The AI assistant may prepare the cart and the message but never opens the chat link or pays: the shopper taps the button.
