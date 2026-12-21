@@ -1,0 +1,109 @@
+import { useRef, useState } from "react";
+import { Plus, Trash, UploadSimple, X } from "@phosphor-icons/react";
+import { Button, Input, Switch, toast } from "@looq-store/core/ui";
+import { SOCIALS } from "../lib/storefront";
+import { MAX_LOGO_BYTES, errMsg, readAsDataUrl } from "../lib/util";
+import { MiniInput, Thumb } from "./common";
+
+export function LogoField({ value, onChange }) {
+  const ref = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const isData = (value || "").startsWith("data:");
+
+  const onFile = async (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast.error("Please choose an image file (PNG, JPG, SVG or WebP)."); return; }
+    if (f.size > MAX_LOGO_BYTES) { toast.error(`That image is ${Math.round(f.size / 1024)} KB — the limit is 200 KB. Try a smaller or compressed logo.`); return; }
+    setBusy(true);
+    try { onChange(await readAsDataUrl(f)); }
+    catch (err) { toast.error(errMsg(err)); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-start gap-3">
+        <Thumb src={value} alt="Logo preview" size="h-16 w-16" className="bg-tile" />
+        <div className="min-w-0 flex-1">
+          {isData ? (
+            <div className="flex h-12 items-center justify-between gap-2 rounded-tile border border-border bg-tile px-4">
+              <span className="truncate text-body text-ink">Uploaded image ({Math.round(value.length * 0.75 / 1024)} KB)</span>
+              <Button size="sm" variant="ghost" icon={X} onClick={() => onChange("")}>Remove</Button>
+            </div>
+          ) : (
+            <Input label="Logo URL" type="url" inputMode="url" placeholder="https://…/logo.png" value={value || ""} onChange={(e) => onChange(e.target.value)} />
+          )}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button size="sm" variant="secondary" icon={UploadSimple} loading={busy} onClick={() => ref.current?.click()}>Upload a file</Button>
+        <span className="text-caption text-ink-muted">PNG, JPG, SVG or WebP · max 200 KB</span>
+        <input ref={ref} type="file" accept="image/*" className="hidden" onChange={onFile} />
+      </div>
+    </div>
+  );
+}
+
+export function ContactFields({ contact, onChange }) {
+  const set = (k) => (e) => onChange({ ...contact, [k]: e.target.value });
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Input label="Contact email" type="email" inputMode="email" value={contact.email} onChange={set("email")} placeholder="hello@yourstore.com" />
+      <Input label="Phone" type="tel" inputMode="tel" value={contact.phone} onChange={set("phone")} placeholder="+91 98765 43210" />
+      <Input label="Address" value={contact.address} onChange={set("address")} placeholder="12 MG Road, Bengaluru" className="sm:col-span-2" />
+      <Input label="Opening hours" value={contact.hours} onChange={set("hours")} placeholder="Mon–Sat, 10am–7pm" className="sm:col-span-2" />
+    </div>
+  );
+}
+
+export function SocialFields({ social, onChange }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {SOCIALS.map((s) => (
+        <Input key={s.key} label={s.label} type="url" inputMode="url" value={social[s.key] || ""} placeholder={s.placeholder} onChange={(e) => onChange({ ...social, [s.key]: e.target.value })} />
+      ))}
+    </div>
+  );
+}
+
+export function LinkListEditor({ links, onChange, addLabel = "Add link", labelPh = "Label", hrefPh = "/p/page or https://…" }) {
+  const upd = (i, patch) => onChange(links.map((l, n) => (n === i ? { ...l, ...patch } : l)));
+  return (
+    <div className="flex flex-col gap-2">
+      {links.length === 0 && <p className="text-body text-ink-muted">No links yet.</p>}
+      {links.map((l, i) => (
+        <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-2 sm:grid-cols-[1fr_1.4fr_auto]">
+          <MiniInput aria-label="Link label" placeholder={labelPh} value={l.label} onChange={(e) => upd(i, { label: e.target.value })} />
+          <MiniInput aria-label="Link address" className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto" placeholder={hrefPh} value={l.href} onChange={(e) => upd(i, { href: e.target.value })} />
+          <Button size="sm" variant="ghost" aria-label="Remove link" icon={X} onClick={() => onChange(links.filter((_, n) => n !== i))} />
+        </div>
+      ))}
+      <Button size="sm" variant="secondary" icon={Plus} className="self-start" onClick={() => onChange([...links, { label: "", href: "" }])}>{addLabel}</Button>
+    </div>
+  );
+}
+
+export function ColumnsEditor({ columns, onChange }) {
+  const upd = (i, patch) => onChange(columns.map((c, n) => (n === i ? { ...c, ...patch } : c)));
+  return (
+    <div className="flex flex-col gap-3">
+      {columns.length === 0 && <p className="text-body text-ink-muted">No custom columns — "Shop" and "Help" columns are generated automatically.</p>}
+      {columns.map((c, i) => (
+        <div key={i} className="rounded-card border border-border p-3">
+          <div className="mb-3 flex items-center gap-2">
+            <MiniInput aria-label="Column title" placeholder="Column title" className="font-semibold" value={c.title} onChange={(e) => upd(i, { title: e.target.value })} />
+            <Button size="sm" variant="ghost" icon={Trash} aria-label="Remove column" onClick={() => onChange(columns.filter((_, n) => n !== i))} />
+          </div>
+          <LinkListEditor links={c.links} onChange={(links) => upd(i, { links })} />
+        </div>
+      ))}
+      {columns.length < 4 && <Button size="sm" variant="secondary" icon={Plus} className="self-start" onClick={() => onChange([...columns, { title: "", links: [{ label: "", href: "" }] }])}>Add column</Button>}
+    </div>
+  );
+}
+
+export function NewsletterSwitch({ checked, onChange }) {
+  return <Switch label="Newsletter sign-up in the footer" description="Shoppers can leave their email; you can see subscribers in the admin API." checked={checked} onChange={onChange} />;
+}

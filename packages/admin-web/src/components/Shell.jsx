@@ -1,0 +1,158 @@
+import { Suspense, useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { motion, useReducedMotion } from "motion/react";
+import { ArrowSquareOut, Package, PlugsConnected, Receipt, SignOut, SquaresFour, Storefront, UploadSimple } from "@phosphor-icons/react";
+import { IconButton, Button } from "@looq-store/core/ui";
+import { useAdmin } from "../lib/context";
+import { safeHttpUrl, useStorefrontUrl } from "../lib/util";
+import SourceBadge from "./SourceBadge";
+import { PageFallback } from "./common";
+
+const NAV = [
+  { to: "/", label: "Dashboard", icon: SquaresFour, end: true },
+  { to: "/products", label: "Products", icon: Package },
+  { to: "/orders", label: "Orders", icon: Receipt },
+  { to: "/source", label: "Source", icon: PlugsConnected },
+  { to: "/storefront", label: "Storefront", icon: Storefront },
+  { to: "/import", label: "Import", icon: UploadSimple },
+];
+
+const SPRING = { type: "spring", stiffness: 420, damping: 36 };
+
+export function Brand({ className = "" }) {
+  return (
+    <div className={`flex items-center gap-2.5 ${className}`}>
+      <span className="grid h-9 w-9 place-items-center rounded-tile bg-ink" aria-hidden="true">
+        <span className="relative block h-4 w-4 rounded-full border-[3px] border-white">
+          <span className="absolute -right-2 -top-2 h-2.5 w-2.5 rounded-full bg-accent" />
+        </span>
+      </span>
+      <div className="leading-tight">
+        <p className="text-[1.0625rem] font-extrabold tracking-tight text-ink">looq<span className="text-accent">.</span>admin</p>
+        <p className="text-caption text-ink-muted">Store management</p>
+      </div>
+    </div>
+  );
+}
+
+function SideNav() {
+  return (
+    <nav aria-label="Main" className="flex flex-col gap-1">
+      {NAV.map(({ to, label, icon: Icon, end }) => (
+        <NavLink key={to} to={to} end={end} className="group relative rounded-tile outline-none focus-visible:ring-2 focus-visible:ring-ink">
+          {({ isActive }) => (
+            <span className={`relative flex h-11 items-center gap-3 px-3 text-label transition-colors ${isActive ? "text-bg" : "text-ink-muted group-hover:text-ink"}`}>
+              {isActive && <motion.span layoutId="side-active" transition={SPRING} className="absolute inset-0 rounded-tile bg-ink" aria-hidden="true" />}
+              {!isActive && <span className="absolute inset-0 rounded-tile bg-tile opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />}
+              <Icon size={20} weight={isActive ? "fill" : "regular"} className="relative" aria-hidden="true" />
+              <span className="relative">{label}</span>
+            </span>
+          )}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function TabBar() {
+  return (
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 backdrop-blur lg:hidden"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <ul className="mx-auto grid max-w-xl grid-cols-6">
+        {NAV.map(({ to, label, icon: Icon, end }) => (
+          <li key={to}>
+            <NavLink to={to} end={end} className="relative flex h-16 flex-col items-center justify-center gap-1 outline-none focus-visible:bg-tile">
+              {({ isActive }) => (
+                <>
+                  {isActive && <motion.span layoutId="tab-active" transition={SPRING} className="absolute inset-x-3 top-0 h-[3px] rounded-b-pill bg-accent" aria-hidden="true" />}
+                  <Icon size={22} weight={isActive ? "fill" : "regular"} className={isActive ? "text-ink" : "text-ink-muted"} aria-hidden="true" />
+                  <span className={`text-[10.5px] font-medium leading-none ${isActive ? "text-ink" : "text-ink-muted"}`}>{label}</span>
+                </>
+              )}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export default function Shell() {
+  const { info, storefront, signOut } = useAdmin();
+  const [storeUrl] = useStorefrontUrl();
+  const reduced = useReducedMotion();
+  const loc = useLocation();
+  const navigate = useNavigate();
+  const prompted = useRef(false);
+  const [confirmOut, setConfirmOut] = useState(false);
+  const href = safeHttpUrl(storeUrl);
+
+  // First run: offer the onboarding wizard once per browser session.
+  useEffect(() => {
+    if (!storefront || storefront.onboarded || prompted.current) return;
+    prompted.current = true;
+    let seen = false;
+    try { seen = sessionStorage.getItem("looq.onboardingPrompted") === "1"; sessionStorage.setItem("looq.onboardingPrompted", "1"); } catch { /* blocked */ }
+    if (!seen && loc.pathname === "/") navigate("/onboarding", { replace: true });
+  }, [storefront, loc.pathname, navigate]);
+
+  useEffect(() => { window.scrollTo?.({ top: 0 }); }, [loc.pathname]);
+
+  return (
+    <div className="min-h-dvh bg-tile/50 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-border bg-surface px-3 py-5 lg:flex">
+        <Brand className="px-2" />
+        <SideNav />
+        <div className="mt-auto rounded-card bg-tile p-3 text-caption text-ink-muted">
+          <p className="font-medium text-ink">Your data stays yours</p>
+          <p className="mt-0.5">Sheets & files are never modified — orders go to their own tabs.</p>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-surface/90 px-4 backdrop-blur sm:gap-3 lg:px-8">
+          <Brand className="lg:hidden [&>div]:hidden sm:[&>div]:block" />
+          <div className="min-w-0 flex-1 lg:flex-none"><div className="flex justify-end lg:justify-start"><SourceBadge info={info} /></div></div>
+          <div className="hidden flex-1 lg:block" />
+          {href ? (
+            <a href={href} target="_blank" rel="noopener noreferrer"
+              className="hidden h-9 items-center gap-1.5 rounded-pill px-3 text-label text-ink transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:inline-flex">
+              Open storefront <ArrowSquareOut size={15} aria-hidden="true" />
+            </a>
+          ) : null}
+          {href && (
+            <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Open storefront"
+              className="grid h-9 w-9 place-items-center rounded-pill text-ink transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:hidden">
+              <ArrowSquareOut size={20} aria-hidden="true" />
+            </a>
+          )}
+          {confirmOut ? (
+            <div className="flex items-center gap-1">
+              <Button size="sm" variant="danger" onClick={signOut}>Sign out</Button>
+              <Button size="sm" variant="ghost" onClick={() => setConfirmOut(false)}>Stay</Button>
+            </div>
+          ) : (
+            <IconButton icon={SignOut} label="Sign out" size="sm" onClick={() => setConfirmOut(true)} />
+          )}
+        </header>
+
+        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-28 pt-6 lg:px-8 lg:pb-12 lg:pt-8">
+          <motion.div
+            key={loc.pathname}
+            initial={reduced ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Suspense fallback={<PageFallback />}>
+              <Outlet />
+            </Suspense>
+          </motion.div>
+        </main>
+      </div>
+      <TabBar />
+    </div>
+  );
+}
