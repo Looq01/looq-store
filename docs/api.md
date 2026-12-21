@@ -205,7 +205,7 @@ Auto-confirmed only when every required field maps with confidence ≥ 0.85; oth
 - `ownPayment`: the owner's own gateway. Client uses publishable key only. `upi` builds `upi://pay?pa=&am=&tn=<ref>`, `link` opens `paymentLink`, `razorpay`/`stripe` need the secret on the platform server.
 
 Server endpoints (all optional for Sheet stores; the storefront must work when they are unreachable):
-- `POST /api/orders/chat` body `{ref, items:[{handle|productId, variantId?, qty}], customer:{name?,phone?,address?,note?}, channel:"whatsapp"|"telegram"|"upi"|"link", total?}` records the intent in the owner's admin (status `awaiting_payment` or `pending`); prices are recomputed server-side; returns `{ref, orderNumber, token}`. Rate limited.
+- `POST /api/orders/chat` body `{ref, items:[{handle|productId, variantId?, qty}], customer:{name?,phone?,address?,note?}, channel:"whatsapp"|"telegram"|"upi"|"link", total?}` records the intent in the owner's admin (status `pending`, paymentStatus `unpaid`; the admin shows it as awaiting payment); prices are recomputed server-side; returns `{ref, orderNumber, token}`. Rate limited.
 - `PUT /api/admin/payments/provider` body `{provider, secretKey?, webhookSecret?}` stores secrets AES-GCM encrypted, write-only; `GET` returns `{provider, secretConfigured}`.
 - `POST /api/orders/own-payment` creates a gateway order with the tenant's own keys; `POST /webhooks/tenant-payments/:tenantId/:provider` verifies the owner's webhook secret and marks the order paid.
 - `PATCH /api/admin/orders/:id/status` can mark chat/UPI orders `paid`, `processing`, `shipped`, `delivered`, `cancelled`.
