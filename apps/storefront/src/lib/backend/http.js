@@ -99,10 +99,15 @@ const TOKENS_KEY = "looq.orderTokens";
 export const getCartId = () => storage.get(CART_KEY);
 export const setCartId = (id) => (id ? storage.set(CART_KEY, id) : storage.del(CART_KEY));
 
+/** localStorage is user/extension-writable: only a plain object of string values is accepted. */
 function readTokens() {
-  try { return JSON.parse(storage.get(TOKENS_KEY) || "{}") || {}; } catch { return {}; }
+  try {
+    const v = JSON.parse(storage.get(TOKENS_KEY) || "{}");
+    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+    return Object.fromEntries(Object.entries(v).filter(([k, t]) => typeof t === "string" && k !== "__proto__"));
+  } catch { return {}; }
 }
-export const getOrderToken = (orderId) => readTokens()[orderId] || null;
+export const getOrderToken = (orderId) => { const t = readTokens(); return Object.prototype.hasOwnProperty.call(t, orderId) ? t[orderId] : null; };
 export function setOrderToken(orderId, token) {
   if (!orderId || !token) return;
   const all = readTokens();

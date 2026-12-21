@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { isInternal, safeHref } from "../lib/format";
+import { isInternal, safeWebHref } from "../lib/format";
 
 const INLINE = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g;
 
@@ -8,12 +8,12 @@ function inline(text, onLink) {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
     const m = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (m) {
-      const href = safeHref(m[2]);
+      const href = safeWebHref(m[2]); // model output is untrusted: in-store path or http(s) only
       if (!href) return m[1];
       const cls = "font-semibold text-accent underline underline-offset-2";
       return isInternal(href)
         ? <Link key={i} to={href} onClick={onLink} className={cls}>{m[1]}</Link>
-        : <a key={i} href={href} className={cls} target="_blank" rel="noopener noreferrer">{m[1]}</a>;
+        : <a key={i} href={href} className={cls} target="_blank" rel="noopener noreferrer nofollow">{m[1]}</a>;
     }
     return part;
   });

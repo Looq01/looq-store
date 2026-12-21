@@ -1,4 +1,7 @@
 # ---------------------------------------------------------------------------------------------
+# Security headers (Cloudflare Pages / Netlify). Keep in sync with vercel.json and netlify.toml; see docs/SECURITY.md.
+# frame-ancestors: only the admin may frame the storefront (live preview). Replace https://admin.example.com with your admin
+# origin; left as is, nobody can frame the site. There is deliberately no X-Frame-Options (it cannot name an origin).
 # CSP + ads. Only the 5 Google hosts in script-src and the 4 in frame-src exist for Google ads
 # (AdSense / Google Ad Manager). Not using Google ads? Delete exactly those tokens.
 # Other ad networks: add their origins to script-src, frame-src and (if needed) img-src. The same
@@ -6,15 +9,16 @@
 # img-src https: data: blob: already allows creatives from any https host. Inline scripts stay blocked
 # (no 'unsafe-inline' for scripts); that also applies to third-party snippets rendered in the sandboxed srcdoc iframe.
 # https://checkout.razorpay.com / https://api.razorpay.com are only used when a store enables its own Razorpay account (order modes > own payment); remove them if unused.
+# connect-src stays https: on purpose (ad networks, Razorpay and a Medusa backend call many hosts); to lock it down see docs/SECURITY.md.
 # Keep Referrer-Policy as is: ad requests get the origin only.
 # ---------------------------------------------------------------------------------------------
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://checkout.razorpay.com https://pagead2.googlesyndication.com https://securepubads.g.doubleclick.net https://www.googletagservices.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' https: blob:; connect-src 'self' https:; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://checkout.razorpay.com https://pagead2.googlesyndication.com https://securepubads.g.doubleclick.net https://www.googletagservices.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' https: blob:; connect-src 'self' https:; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors https://admin.example.com
   X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self)
-  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), interest-cohort=(), payment=(self)
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

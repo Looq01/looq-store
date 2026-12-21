@@ -93,7 +93,7 @@ function ChatConfig({ chat, setChat, errors, storeName, siteUrl }) {
                 onChange={(e) => setChat({ telegram: { ...chat.telegram, username: cleanTelegramUsername(e.target.value).slice(0, 32) } })}
                 error={errors.telegram} hint="Without the @." />
               {tgOk && (
-                <a href={`https://t.me/${chat.telegram.username}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-label font-medium text-ink underline underline-offset-2">
+                <a href={`https://t.me/${encodeURIComponent(chat.telegram.username)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-label font-medium text-ink underline underline-offset-2">
                   Test link: t.me/{chat.telegram.username} <ArrowSquareOut size={14} aria-hidden="true" />
                 </a>
               )}

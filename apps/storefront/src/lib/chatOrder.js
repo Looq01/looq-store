@@ -129,7 +129,7 @@ export function encodeOrder(args) {
 }
 export const orderLink = (origin, args) => `${origin.replace(/\/+$/, "")}/o#${encodeOrder(args)}`;
 
-const num = (v, max = 1e9) => { const n = Number(v); return Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
+const num = (v, max = 1e9) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max ? v : null);
 const txt = (v, n) => (typeof v === "string" ? cleanLine(v, n) : "");
 /**
  * Read an order hash back for DISPLAY only. Returns null for anything that is not a well-formed order.
@@ -152,13 +152,13 @@ export function decodeOrder(hash) {
     const total = num(o.total);
     const c = o.customer && typeof o.customer === "object" ? o.customer : {};
     return {
-      ref: isOrderRef(o.ref) ? o.ref : "",
+      ref: typeof o.ref === "string" && isOrderRef(o.ref) ? o.ref : "",
       store: txt(o.store, LIMITS.store),
       items,
       total: total === null ? Math.round(items.reduce((t, i) => t + i.unit * i.qty, 0) * 100) / 100 : total,
-      currency: /^[A-Z]{3}$/.test(o.cur) ? o.cur : "INR",
+      currency: typeof o.cur === "string" && /^[A-Z]{3}$/.test(o.cur) ? o.cur : "INR",
       customer: { name: txt(c.name, LIMITS.name), phone: txt(c.phone, LIMITS.phone), address: cleanText(typeof c.address === "string" ? c.address : "", LIMITS.address), note: cleanText(typeof c.note === "string" ? c.note : "", LIMITS.note) },
-      ts: Number.isFinite(Number(o.ts)) ? Number(o.ts) : 0,
+      ts: typeof o.ts === "number" && Number.isFinite(o.ts) ? o.ts : 0,
     };
   } catch {
     return null;
@@ -167,7 +167,7 @@ export function decodeOrder(hash) {
 
 /* ---------- outgoing URLs ---------- */
 export const waUrl = (number, text) => `https://wa.me/${phoneDigits(number)}?text=${encodeURIComponent(text)}`;
-export const tgUserUrl = (username) => `https://t.me/${String(username).replace(/^@/, "").trim()}`;
+export const tgUserUrl = (username) => `https://t.me/${encodeURIComponent(String(username).replace(/^@/, "").trim())}`;
 export const tgShareUrl = (link, text) => `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
 
 /** UPI deep link (INR only). The `@` in the VPA stays readable; everything else is encoded. */
@@ -218,6 +218,7 @@ export function copyText(text) {
 
 /** window.open from a click handler; if the browser blocks the pop-up, navigate this tab instead. */
 export function openOrNavigate(url) {
+  if (!/^(https?:|upi:)/i.test(String(url))) return false; // never javascript:, data: and friends
   let w = null;
   try { w = window.open(url, "_blank"); } catch { w = null; }
   if (w) { try { w.opener = null; } catch { /* cross-origin already */ } return true; }

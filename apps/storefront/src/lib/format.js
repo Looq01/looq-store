@@ -21,9 +21,14 @@ export function readableInk(hex) {
 export function safeHref(u) {
   const s = String(u || "").trim();
   if (!s) return "";
-  if (s.startsWith("/") && !s.startsWith("//")) return s;
+  if (s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\")) return s; // "/\\host" is read by browsers as "//host"
   if (/^(https?:|mailto:|tel:)/i.test(s)) return s;
   return "";
+}
+/** Stricter variant for text we do not control (assistant answers): in-store paths and http(s) only, no mailto/tel. */
+export function safeWebHref(u) {
+  const h = safeHref(u);
+  return h && (h.startsWith("/") || /^https?:\/\//i.test(h)) ? h : "";
 }
 export const isInternal = (href) => href.startsWith("/");
 

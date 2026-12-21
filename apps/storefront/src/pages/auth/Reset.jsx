@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle } from "@phosphor-icons/react";
 import { Button } from "@looq-store/shared/ui";
@@ -11,8 +11,10 @@ import AuthShell, { FormError } from "./AuthShell";
 export default function Reset() {
   usePageTitle("Reset password");
   const [sp] = useSearchParams();
-  const token = sp.get("token") || "";
-  const email = sp.get("email") || ""; // Medusa reset links carry the email too
+  // read once, then take the one-time token out of the address bar / history (third-party scripts and screen shares can see the URL)
+  const [token] = useState(() => sp.get("token") || "");
+  const [email] = useState(() => sp.get("email") || ""); // Medusa reset links carry the email too
+  useEffect(() => { if (token || email) window.history.replaceState(window.history.state, "", window.location.pathname); }, [token, email]);
   const navigate = useNavigate();
   const { providers } = useAuth();
   const minLength = providers?.passwordRules?.minLength || 8;

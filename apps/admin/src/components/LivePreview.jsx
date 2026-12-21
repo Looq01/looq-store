@@ -160,7 +160,10 @@ export default function LivePreview({ config, ads, routes: extraRoutes, defaultR
                 src={src}
                 onLoad={() => { /* readiness is signalled by the storefront's postMessage */ }}
                 allow="autoplay; fullscreen"
-                referrerPolicy="no-referrer-when-downgrade"
+                // the storefront is a different site: it may run and use its own storage, but cannot navigate THIS (top) page.
+                // The referrer (origin only) lets the storefront check it is being framed by this admin.
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                referrerPolicy="strict-origin-when-cross-origin"
                 className="block h-full w-full border-0 bg-white"
                 style={device === "desktop" ? undefined : { borderRadius: device === "mobile" ? 34 : 20 }}
               />
@@ -180,7 +183,7 @@ export default function LivePreview({ config, ads, routes: extraRoutes, defaultR
         {state === "silent" && (
           <div className="absolute inset-x-3 bottom-3 z-10 rounded-card border border-warning/30 bg-surface/95 p-3 text-caption text-ink shadow-float backdrop-blur">
             <p className="font-semibold">The storefront loaded but isn't answering the preview.</p>
-            <p className="mt-0.5 text-ink-muted">Changes will show after you save. Make sure the storefront is up to date and allows embedding from this admin (no <code>X-Frame-Options: DENY</code>).</p>
+            <p className="mt-0.5 text-ink-muted">Changes will show after you save. Make sure the storefront is up to date, allows embedding from this admin (<code>frame-ancestors</code>, no <code>X-Frame-Options</code>) and was built with <code>VITE_ADMIN_ORIGIN</code> set to this admin address.</p>
             <div className="mt-2 flex gap-2"><Button size="sm" variant="secondary" icon={ArrowClockwise} onClick={() => setNonce((n) => n + 1)}>Reload</Button></div>
           </div>
         )}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Eye, EyeSlash, LockKey } from "@phosphor-icons/react";
 import { Button, IconButton, Input } from "@looq-store/shared/ui";
@@ -9,7 +9,8 @@ import { Frame } from "../../components/auth/AuthFrame";
 
 export default function Reset() {
   const [params] = useSearchParams();
-  const token = params.get("token") || "";
+  const [token] = useState(() => params.get("token") || ""); // read once, then removed from the address bar / history
+  useEffect(() => { if (token) window.history.replaceState(window.history.state, "", window.location.pathname); }, [token]);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [show, setShow] = useState(false);

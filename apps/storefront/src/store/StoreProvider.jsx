@@ -61,15 +61,38 @@ function mergeConfig(remote) {
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 /** Preview overlay: nested plain objects merge one level deep, everything else (incl. arrays such as home.sections) replaces. */
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 function overlay(base, patch) {
   if (!isObj(patch)) return base;
   const out = { ...(base || {}) };
-  for (const [k, v] of Object.entries(patch)) out[k] = isObj(v) && isObj(out[k]) ? { ...out[k], ...v } : v;
+  for (const [k, v] of Object.entries(patch)) {
+    if (UNSAFE_KEYS.has(k)) continue; // a structured-cloned message can carry an own "__proto__" key
+    out[k] = isObj(v) && isObj(out[k]) ? { ...out[k], ...v } : v;
+  }
   return out;
 }
 
-/** Admin live preview: only when embedded (`?lsPreview=1` and inside an iframe). */
-const PREVIEW = typeof window !== "undefined" && window.parent !== window && new URLSearchParams(window.location.search).get("lsPreview") === "1";
+/**
+ * Origin of the page that embeds us, or "" when it can't be told (then the preview bridge stays OFF).
+ * `ancestorOrigins` (Chromium, Safari) is exact; `document.referrer` is the fallback (the admin iframe sends its origin).
+ */
+function parentOrigin() {
+  try {
+    const a = window.location.ancestorOrigins;
+    if (a && a.length) return a[0] === "null" ? "" : a[0];
+  } catch { /* not available */ }
+  try { return document.referrer ? new URL(document.referrer).origin : ""; } catch { return ""; }
+}
+/** Admin origin(s) allowed to drive the preview: VITE_ADMIN_ORIGIN (comma separated, build time, not a secret). Localhost is always allowed for dev. */
+const ADMIN_ORIGINS = String(import.meta.env.VITE_ADMIN_ORIGIN || "").split(",").map((x) => x.trim().replace(/\/+$/, "")).filter(Boolean);
+const isLocalOrigin = (o) => { try { const h = new URL(o).hostname; return h === "localhost" || h === "127.0.0.1" || h === "[::1]"; } catch { return false; } };
+
+/**
+ * Admin live preview: only when embedded (`?lsPreview=1`, inside an iframe) AND the embedding page is the configured admin
+ * origin (or localhost in dev). Anyone else framing the storefront with ?lsPreview=1 gets a normal storefront that ignores them.
+ */
+const PREVIEW_PARENT = typeof window !== "undefined" && window.parent !== window && new URLSearchParams(window.location.search).get("lsPreview") === "1" ? parentOrigin() : "";
+const PREVIEW = !!PREVIEW_PARENT && (ADMIN_ORIGINS.includes(PREVIEW_PARENT) || isLocalOrigin(PREVIEW_PARENT));
 
 export default function StoreProvider({ children }) {
   const [boot, setBoot] = useState("loading"); // loading | ready | error
@@ -98,12 +121,12 @@ export default function StoreProvider({ children }) {
   useEffect(() => {
     if (!PREVIEW) return undefined;
     const onMsg = (e) => {
-      if (e.source !== window.parent || !isObj(e.data) || e.data.type !== "looq-preview-config") return;
+      if (e.source !== window.parent || e.origin !== PREVIEW_PARENT || !isObj(e.data) || e.data.type !== "looq-preview-config") return;
       if (isObj(e.data.config)) setPreview((p) => overlay(p || {}, e.data.config));
       if (isObj(e.data.ads)) setPreviewAds((p) => ({ ...(p || {}), ...e.data.ads }));
     };
     window.addEventListener("message", onMsg);
-    window.parent.postMessage({ type: "looq-preview-ready" }, "*");
+    window.parent.postMessage({ type: "looq-preview-ready" }, PREVIEW_PARENT); // never "*": only the admin origin may hear it
     return () => window.removeEventListener("message", onMsg);
   }, []);
   const srcRef = useRef(src);

@@ -10,7 +10,8 @@ VITE_STORE_API_URL=https://api.your-store.com npm run build -w @looq-store/store
 ```
 
 * `VITE_STORE_API_URL` is baked in **at build time**. Leave it empty only when the site and the API share one origin (a reverse proxy routes `/api` to the server).
-* Nothing secret belongs in this bundle. The admin key is never used by the storefront.
+* `VITE_ADMIN_ORIGIN=https://admin.example.com` (optional, build time) is the admin origin allowed to drive the live preview (see §6). Without it the preview only works from localhost.
+* Nothing secret belongs in this bundle. The admin key is never used by the storefront. Full threat model and deploy checklist: [../../docs/SECURITY.md](../../docs/SECURITY.md).
 
 ## 2. Allow the site on the API (CORS)
 
@@ -24,7 +25,7 @@ The storefront sends `credentials: "include"` plus the headers `X-Cart-Id` and `
 
 ## 3. Pick a host
 
-All presets ship in this folder: SPA fallback, security headers (CSP, `frame-ancestors 'none'`, nosniff, referrer and permissions policies) and long-lived caching for `/assets/*`.
+All presets ship in this folder (`public/_headers`, `vercel.json`, `netlify.toml`, same policy in each): SPA fallback, security headers (CSP, `frame-ancestors` limited to your admin, nosniff, referrer, permissions and opener policies, HSTS) and long-lived caching for `/assets/*`. **Replace the `https://admin.example.com` placeholder in `frame-ancestors` with your admin origin** (left as is, nothing can frame the store).
 
 ### Cloudflare Pages
 * Build command: `npm run build -w @looq-store/storefront` (root directory = repo root)
@@ -79,7 +80,10 @@ If you do not use Google ads, delete those hosts from the header. If you use ano
 
 ## 6. Admin live preview
 
-When the storefront is opened in an iframe with `?lsPreview=1`, it accepts `postMessage({ type: "looq-preview-config", config, ads }, "*")` from the parent window only and posts `{ type: "looq-preview-ready" }` once. Because `X-Frame-Options: DENY` / `frame-ancestors 'none'` are set above, the admin must be allowed to frame the storefront: change those two headers to your admin origin (`frame-ancestors https://admin.example.com`, and drop `X-Frame-Options`) on the host that serves the preview.
+When the storefront is opened in an iframe with `?lsPreview=1`, it checks who embeds it (`location.ancestorOrigins`, else the referrer origin). Only an origin listed in `VITE_ADMIN_ORIGIN` (or localhost, for dev) may use the bridge: it then accepts `postMessage({ type: "looq-preview-config", config, ads })` from that parent window and origin only, and posts `{ type: "looq-preview-ready" }` to that origin once. Everyone else gets a normal storefront. Two settings make the preview work in production, and both name the same admin origin:
+
+1. the header `frame-ancestors https://admin.example.com` (already in the shipped headers; replace the placeholder; there is no `X-Frame-Options` on the storefront), and
+2. the build variable `VITE_ADMIN_ORIGIN=https://admin.example.com`.
 
 ## 7. Commerce backend (`looq` or `medusa`)
 
