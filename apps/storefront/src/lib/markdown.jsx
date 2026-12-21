@@ -15,7 +15,7 @@ const hrefOk = (u) => {
   if (/^(https?:|mailto:|tel:)/i.test(s)) {
     try { new URL(s); return s; } catch { return ""; }
   }
-  if (s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\")) return s; // in-store links such as /p/returns
+  if (s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") && !/[\u0000-\u001f\u007f]/.test(s)) return s; // in-store links such as /p/returns
   return "";
 };
 

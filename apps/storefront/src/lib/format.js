@@ -21,7 +21,8 @@ export function readableInk(hex) {
 export function safeHref(u) {
   const s = String(u || "").trim();
   if (!s) return "";
-  if (s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\")) return s; // "/\\host" is read by browsers as "//host"
+  // browsers delete tab/CR/LF inside a URL, so "/<tab>/host" becomes "//host"; "/\\host" is also read as "//host"
+  if (s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") && !/[\u0000-\u001f\u007f]/.test(s)) return s;
   if (/^(https?:|mailto:|tel:)/i.test(s)) return s;
   return "";
 }

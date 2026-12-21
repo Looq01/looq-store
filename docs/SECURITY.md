@@ -21,7 +21,7 @@ Out of scope here: a compromised API (it is trusted for config and catalogue), a
 
 **No HTML path.** There is no `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function` or `document.write` in either app.
 Owner pages (Markdown), the admin Markdown preview, order summaries and assistant answers are rendered as React elements only.
-Links from data go through an allow-list: `safeHref` (in-store path, http(s), mailto, tel), `safeWebHref` for assistant text
+Links from data go through an allow-list (control characters are rejected too: browsers strip a tab/CR/LF, so `/<tab>/host` would otherwise turn into `//host`): `safeHref` (in-store path, http(s), mailto, tel), `safeWebHref` for assistant text
 (in-store path or http(s) only), `safeHttpUrl` in the admin. `//host` and `/\host` are rejected. External links use
 `rel="noopener noreferrer"`; ads add `sponsored`.
 
