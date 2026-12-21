@@ -1,6 +1,6 @@
 # looq-store
 
-Frontends for looq stores: a fast, mobile-first **storefront** and a store-owner **admin**, plus the shared design system and API contract. The platform server is a separate repo: [`looq-store-server`](../looq-store-server). Store owners never run a server.
+Frontends for looq stores: a fast, mobile-first **storefront** and a store-owner **admin**, plus the shared design system and API contract. The platform server is a separate repo: [`looq-store-server`](https://github.com/Mayank06711/looq-store-server). Store owners never run a server.
 
 ```
 apps/storefront   customer storefront (React + Vite, static build)
