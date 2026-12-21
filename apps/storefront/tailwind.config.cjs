@@ -6,6 +6,6 @@ module.exports = {
   content: [
     path.join(__dirname, "index.html"),
     path.join(__dirname, "src/**/*.{js,jsx}"),
-    path.join(__dirname, "../shared/src/**/*.{js,jsx,ts,tsx}"),
+    path.join(__dirname, "../../packages/shared/src/**/*.{js,jsx,ts,tsx}"),
   ],
 };

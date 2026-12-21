@@ -1,5 +1,5 @@
 {
-  "name": "@looq-store/store-web",
+  "name": "@looq-store/admin",
   "version": "0.1.0",
   "private": true,
   "type": "module",

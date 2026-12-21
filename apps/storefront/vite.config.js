@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 
 // Dev: /api, /img, /store (Medusa-shaped mirror), /ads.txt and /webhooks are proxied to the store API so the browser sees one origin (no CORS needed).
 // Prod: build static files and set VITE_STORE_API_URL at build time (see DEPLOY.md).
-const API = process.env.VITE_DEV_API_TARGET || "http://localhost:5099";
+const API = process.env.VITE_DEV_API_TARGET || "http://localhost:5100";
 const proxy = Object.fromEntries(["/api", "/img", "/store", "/ads.txt", "/webhooks"].map((p) => [p, { target: API, changeOrigin: true }]));
 
 const vendor = (id) => {

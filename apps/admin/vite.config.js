@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5174,
-    proxy: { "/api": { target: "http://localhost:5099", changeOrigin: true } },
+    proxy: { "/api": { target: "http://localhost:5100", changeOrigin: true } },
   },
   build: { sourcemap: false, chunkSizeWarningLimit: 700 },
 });

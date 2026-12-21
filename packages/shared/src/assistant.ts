@@ -1,4 +1,4 @@
-/** Shopping assistant contract: POST /api/assistant (also reachable as /store/assistant). Shared by store-web and the server. */
+/** Shopping assistant contract: POST /api/assistant (also reachable as /store/assistant). Shared by storefront and the server. */
 import type { ProductQuery } from "./types";
 
 export type AssistantRole = "user" | "assistant";

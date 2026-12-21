@@ -2,17 +2,14 @@
   "name": "looq-store",
   "version": "0.1.0",
   "private": true,
-  "description": "Standalone e-commerce store: pluggable catalogue/order sources (Mongo, Medusa, Google Sheets, Excel, CSV), Express API, storefront and admin.",
-  "workspaces": ["packages/shared", "packages/store-server", "packages/store-web", "packages/admin-web"],
+  "description": "Looq Store frontends: customer storefront + store admin. The platform server lives in the separate looq-store-server repository.",
+  "workspaces": ["packages/shared", "apps/storefront", "apps/admin"],
   "scripts": {
-    "dev:server": "npm run dev -w @looq-store/store-server",
-    "dev:web": "npm run dev -w @looq-store/store-web",
-    "dev:admin": "npm run dev -w @looq-store/admin-web",
-    "build:web": "npm run build -w @looq-store/store-web",
-    "build:admin": "npm run build -w @looq-store/admin-web",
-    "typecheck": "npm run typecheck -w @looq-store/store-server",
-    "seed": "npm run seed -w @looq-store/store-server",
-    "samples": "npm run samples -w @looq-store/store-server"
+    "dev:storefront": "npm run dev -w @looq-store/storefront",
+    "dev:admin": "npm run dev -w @looq-store/admin",
+    "build:storefront": "npm run build -w @looq-store/storefront",
+    "build:admin": "npm run build -w @looq-store/admin",
+    "build": "npm run build:storefront && npm run build:admin"
   },
   "engines": { "node": ">=20" }
 }

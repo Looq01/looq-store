@@ -1,6 +1,6 @@
 # looq-store HTTP API (contract)
 
-Base URL = `VITE_STORE_API_URL` on the web apps (empty string = same origin / Vite dev proxy to `http://localhost:5099`).
+Base URL = `VITE_STORE_API_URL` on the web apps (empty string = same origin / Vite dev proxy to `http://localhost:5100`).
 All bodies are JSON unless stated. All types live in `@looq-store/shared` (`packages/shared/src/types.ts`).
 Errors: `{ "error": { "code": "string", "message": "human readable", "details"?: any } }` with a proper HTTP status.
 
@@ -97,7 +97,7 @@ Sponsored products are *not* mixed in by the server; the storefront asks `GET /a
 
 ## Images
 
-`GET /img?url=<encoded absolute https url>&w=<px>&q=<1-100>&fmt=auto|webp|avif|jpeg` is the image helper endpoint. Because no image library is allowed, the server **does not resize bytes itself**; it validates the URL against `IMAGE_HOST_ALLOWLIST`, and answers with a `302` redirect to the best CDN transform (Unsplash / Cloudinary / imgix / Shopify CDN / picsum param rewriting) or, for unknown hosts, streams the original with long `Cache-Control`. Storefronts should prefer the client helper `imageUrl(src, { w, q })` (pure function in store-web `src/lib/image.js`) which rewrites known CDN URLs directly (no round trip) and falls back to `/img` otherwise. Grids must never load images wider than 2× their rendered width; always `loading="lazy"`, `decoding="async"`, `srcset`/`sizes`, blur-up background colour.
+`GET /img?url=<encoded absolute https url>&w=<px>&q=<1-100>&fmt=auto|webp|avif|jpeg` is the image helper endpoint. Because no image library is allowed, the server **does not resize bytes itself**; it validates the URL against `IMAGE_HOST_ALLOWLIST`, and answers with a `302` redirect to the best CDN transform (Unsplash / Cloudinary / imgix / Shopify CDN / picsum param rewriting) or, for unknown hosts, streams the original with long `Cache-Control`. Storefronts should prefer the client helper `imageUrl(src, { w, q })` (pure function in storefront `src/lib/image.js`) which rewrites known CDN URLs directly (no round trip) and falls back to `/img` otherwise. Grids must never load images wider than 2× their rendered width; always `loading="lazy"`, `decoding="async"`, `srcset`/`sizes`, blur-up background colour.
 
 ## Ads
 
