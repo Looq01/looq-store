@@ -10,6 +10,7 @@ import Footer from "./Footer";
 import CartDrawer from "./CartDrawer";
 import FlyLayer from "./FlyLayer";
 import ConsentBanner from "../ads/ConsentBanner";
+import AssistantLauncher from "../assistant/AssistantLauncher";
 import { readScroll, restoreScroll, saveScroll } from "../lib/scroll";
 import { PageSkeleton } from "./Skeletons";
 
@@ -89,6 +90,7 @@ export default function Layout() {
       <Footer />
       <CartDrawer />
       <ConsentBanner />
+      <AssistantLauncher />
       <FlyLayer />
       <div className="sr-only" aria-live="polite" role="status">{announcement}</div>
     </div>

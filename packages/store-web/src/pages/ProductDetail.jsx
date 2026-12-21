@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CaretRight, Heart, ShoppingBag, Storefront, Truck } from "@phosphor-icons/react";
+import { CaretRight, Heart, ShoppingBag, Sparkle, Storefront, Truck } from "@phosphor-icons/react";
 import { Button, EmptyState, Input } from "@looq-store/shared/ui";
 import { percentOff } from "@looq-store/shared";
 import { api } from "../lib/api";
@@ -23,6 +23,8 @@ import SectionHeading from "../components/SectionHeading";
 import CheckoutBanner from "../components/CheckoutBanner";
 import ErrorState from "../components/ErrorState";
 import AdSlot from "../ads/AdSlot";
+import { openAssistant } from "../assistant/store";
+import { useAssistantProduct } from "../assistant/page";
 import { categoryHref } from "../lib/filters";
 import { ProductPageSkeleton } from "../components/Skeletons";
 
@@ -125,6 +127,7 @@ function Detail({ product }) {
   const ctaRef = useRef(null);
 
   usePageTitle(product.seoTitle || product.title);
+  useAssistantProduct(product); // lets the shopping assistant answer about this product
   useEffect(() => {
     setMetaDescription(product.seoDescription || (product.description || "").replace(/\s+/g, " ").slice(0, 160));
   }, [product]);
@@ -263,6 +266,11 @@ function Detail({ product }) {
                     className="rounded-[4px] text-label font-semibold text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 disabled:no-underline"
                   >
                     Buy now
+                  </button>
+                </div>
+                <div className="text-center">
+                  <button type="button" onClick={() => openAssistant("Is this a good buy? Tell me about fit, quality and what goes with it.")} className="inline-flex items-center gap-1.5 rounded-pill border border-border px-3.5 py-1.5 text-label font-semibold text-ink hover:border-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                    <Sparkle size={14} weight="fill" aria-hidden="true" /> Ask AI about this product
                   </button>
                 </div>
                 <CheckoutBanner compact />

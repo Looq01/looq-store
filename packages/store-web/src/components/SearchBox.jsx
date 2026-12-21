@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MagnifyingGlass, X } from "@phosphor-icons/react";
+import { MagnifyingGlass, Sparkle, X } from "@phosphor-icons/react";
 import { Spinner } from "@looq-store/shared/ui";
 import StoreImg from "./StoreImg";
 import { api } from "../lib/api";
 import useDebounced from "../hooks/useDebounced";
 import { useStore } from "../store/StoreProvider";
+import { openAssistant } from "../assistant/store";
+
+const AI_EXAMPLE = "gifts under ₹2000 for dad";
 
 /** Search with live suggestions. Keyboard: ↑/↓ move, Enter opens, Esc closes. */
 export default function SearchBox({ autoFocus = false, onDone, className = "", inputClassName = "" }) {
@@ -37,21 +40,25 @@ export default function SearchBox({ autoFocus = false, onDone, className = "", i
   }, []);
 
   const finish = () => { setOpen(false); setQ(""); setItems([]); onDone?.(); };
+  const ask = (text) => { openAssistant(text); finish(); };
+  const empty = q.trim() === "";
+  const aiAt = empty ? 0 : items.length; // the "Ask AI" row is the last option
   const submit = () => {
     const t = q.trim();
+    if (active === aiAt) { ask(empty ? AI_EXAMPLE : t); return; }
     if (active >= 0 && items[active]) { navigate(`/product/${encodeURIComponent(items[active].handle)}`); finish(); return; }
     if (!t) return;
     navigate(`/search?q=${encodeURIComponent(t)}`);
     finish();
   };
   const onKey = (e) => {
-    if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => (items.length ? (a + 1) % items.length : -1)); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => (items.length ? (a <= 0 ? items.length - 1 : a - 1) : -1)); }
+    if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => (a + 1) % (aiAt + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => (a <= 0 ? aiAt : a - 1)); }
     else if (e.key === "Enter") { e.preventDefault(); submit(); }
     else if (e.key === "Escape") { if (open) { e.stopPropagation(); setOpen(false); } else onDone?.(); }
   };
 
-  const showList = open && term.length >= 2;
+  const showList = open && (term.length >= 2 || empty);
   const listId = `${id}-list`;
   return (
     <div ref={wrap} className={`relative ${className}`} role="search">
@@ -82,8 +89,8 @@ export default function SearchBox({ autoFocus = false, onDone, className = "", i
       </div>
       {showList && (
         <ul id={listId} role="listbox" aria-label="Suggestions" className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[70vh] overflow-y-auto rounded-card border border-border bg-surface p-1.5 shadow-float">
-          {items.length === 0 && !busy && <li className="px-3 py-3 text-body text-ink-muted">No matches for “{term}”</li>}
-          {items.map((p, i) => (
+          {!empty && items.length === 0 && !busy && <li className="px-3 py-3 text-body text-ink-muted">No matches for “{term}”</li>}
+          {!empty && items.map((p, i) => (
             <li
               key={p.id}
               id={`${id}-opt-${i}`}
@@ -101,13 +108,25 @@ export default function SearchBox({ autoFocus = false, onDone, className = "", i
               </span>
             </li>
           ))}
-          {items.length > 0 && (
+          {!empty && items.length > 0 && (
             <li role="presentation">
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={submit} className="mt-1 w-full rounded-tile px-3 py-2 text-left text-label font-semibold text-accent hover:bg-tile">
                 See all results for “{term}”
               </button>
             </li>
           )}
+          <li
+            id={`${id}-opt-${aiAt}`}
+            role="option"
+            aria-selected={active === aiAt}
+            onMouseMove={() => setActive(aiAt)}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => ask(empty ? AI_EXAMPLE : q.trim())}
+            className={`mt-1 flex cursor-pointer items-center gap-3 rounded-tile p-2 ${active === aiAt ? "bg-tile" : ""}`}
+          >
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-pill bg-ink text-bg" aria-hidden="true"><Sparkle size={16} weight="fill" /></span>
+            <span className="min-w-0 flex-1 truncate text-body text-ink">{empty ? <>Ask AI — try “{AI_EXAMPLE}”</> : <>Ask AI: “{q.trim()}”</>}</span>
+          </li>
         </ul>
       )}
     </div>

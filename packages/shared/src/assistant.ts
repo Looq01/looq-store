@@ -38,3 +38,12 @@ export interface AssistantResponse {
   /** "demo" = rule-based engine over the catalogue (no LLM configured). */
   mode: "llm" | "demo";
 }
+
+/* Names used by assistant.schemas.ts (zod) on the server. */
+export type ChatMessage = AssistantMessage;
+export type ShopperContext = AssistantContext;
+export type ShopperRequest = AssistantRequest;
+export type ShopperResponse = AssistantResponse;
+export type ShopperAction = AssistantAction & { label?: string };
+export type ShopperAssistantRequest = AssistantRequest;
+export type ShopperAssistantResponse = AssistantResponse;
