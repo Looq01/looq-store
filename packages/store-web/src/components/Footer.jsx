@@ -7,6 +7,7 @@ import { useCategories, useStore } from "../store/StoreProvider";
 import { api } from "../lib/api";
 import { categoryHref } from "../lib/filters";
 import { useAds } from "../ads/AdsProvider";
+import { openAssistant } from "../assistant/store";
 import { isEmail, isInternal, safeHref, socialHref } from "../lib/format";
 import Container from "./Container";
 import Logo from "./Logo";
@@ -102,7 +103,7 @@ const MastercardMark = () => (
 );
 
 export default function Footer() {
-  const { config, source } = useStore();
+  const { config, source, tenant } = useStore();
   const { categories } = useCategories();
   const { canSettings, openSettings } = useAds();
   const year = new Date().getFullYear();
@@ -146,6 +147,7 @@ export default function Footer() {
               <li><FooterLink href="/track">Track order</FooterLink></li>
               <li><FooterLink href="/p/faq">FAQ</FooterLink></li>
               <li><FooterLink href="/p/contact">Contact us</FooterLink></li>
+              {tenant?.features?.ai !== false && <li><button type="button" onClick={() => openAssistant()} className={linkCls}>Ask AI</button></li>}
             </Column>
             {customCols.map((c, i) => (
               <Column key={`${c.title}-${i}`} title={c.title}>

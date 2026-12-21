@@ -1,19 +1,24 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaretDown, Check, CreditCard, HandCoins, Lightning, LockSimple, ShoppingBag, Truck, WarningCircle } from "@phosphor-icons/react";
-import { Button, EmptyState, Input, Radio, RadioGroup } from "@looq-store/shared/ui";
+import { Button, EmptyState, Input, Radio, RadioGroup, Skeleton } from "@looq-store/shared/ui";
 import { validateAddress } from "@looq-store/shared";
 import { api } from "../lib/api";
 import { newKey } from "../lib/format";
 import StoreImg from "../components/StoreImg";
 import { useStore } from "../store/StoreProvider";
+import { useAuth } from "../auth/AuthProvider";
 import usePageTitle from "../hooks/usePageTitle";
 import Container from "../components/Container";
 import CheckoutBanner from "../components/CheckoutBanner";
 
-/** Express costs this much on top of the base shipping (docs/api.md: "express = base + 99"). */
-const EXPRESS_EXTRA = 99;
+/** Guest-first store: only checkout asks for an account. `VITE_CHECKOUT_LOGIN=optional` keeps guest checkout open. */
+const REQUIRE_LOGIN = import.meta.env.VITE_CHECKOUT_LOGIN !== "optional";
+const DRAFT_KEY = "looq.checkout.draft.v1";
+/** Contact + address + chosen step survive the trip to /login and back. Card details are never stored. */
+const readDraft = () => { try { const d = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) || "null"); return d && typeof d === "object" ? d : null; } catch { return null; } };
+const writeDraft = (d) => { try { if (d) window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d)); else window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ } };
 const STEPS = ["Contact", "Address", "Delivery", "Payment", "Review"];
 const CONTACT_FIELDS = ["phone", "email"];
 const ADDRESS_FIELDS = ["fullName", "line1", "city", "state", "pincode"];
@@ -98,17 +103,44 @@ function Summary({ deliveryFee, total, currency }) {
   );
 }
 
+function LoginGate({ currency, total }) {
+  const { money } = useStore();
+  const next = encodeURIComponent("/checkout");
+  return (
+    <Container size="narrow" className="py-8 sm:py-14">
+      <div className="mx-auto max-w-md">
+        <h1 className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] sm:text-[34px]">Log in to check out</h1>
+        <p className="mt-2 text-body text-ink-muted">Your bag is saved. Browsing, your bag and your wishlist never need an account; we only ask you to sign in to pay, so your order and payment stay protected.</p>
+        <div className="mt-6 space-y-3 rounded-card border border-border bg-surface p-5">
+          <p className="flex justify-between text-body"><span className="text-ink-muted">Bag total</span><span className="font-semibold tabular-nums">{money(total, currency)}</span></p>
+          <Link to={`/login?next=${next}`}><Button size="lg" fullWidth>Log in</Button></Link>
+          <Link to={`/signup?next=${next}`}><Button size="lg" fullWidth variant="secondary">Create an account</Button></Link>
+          <p className="text-center text-caption text-ink-muted">You'll come straight back here, to the same step.</p>
+        </div>
+        <Link to="/cart" className="mt-5 inline-block text-label font-semibold text-ink underline underline-offset-4 hover:text-accent">← Back to bag</Link>
+      </div>
+    </Container>
+  );
+}
+
 export default function Checkout() {
   usePageTitle("Checkout");
   const navigate = useNavigate();
   const reduced = useReducedMotion();
-  const { cart, cartLoaded, source, money, resetCart, refreshCart } = useStore();
+  const { cart, cartLoaded, source, money, resetCart, refreshCart, caps } = useStore();
+  const { user, enabled: authEnabled, loading: authLoading } = useAuth();
   const currency = cart.currency || source.currency;
+  const emailRequired = !!caps?.emailRequired;
+  const manualPay = !!caps?.localOrders; // Medusa's manual provider: "pay later" rather than cash-on-delivery
 
-  const [step, setStep] = useState(0);
-  const [contact, setContact] = useState({ phone: "", email: "" });
-  const [addr, setAddr] = useState({ fullName: "", line1: "", line2: "", city: "", state: "", pincode: "", country: "India" });
-  const [delivery, setDelivery] = useState("standard");
+  const draft = useRef(readDraft()).current;
+  const [step, setStep] = useState(() => (Number.isInteger(draft?.step) && draft.step >= 0 && draft.step <= 4 ? draft.step : 0));
+  const [contact, setContact] = useState(() => ({ phone: "", email: "", ...(draft?.contact || {}) }));
+  const [addr, setAddr] = useState(() => ({ fullName: "", line1: "", line2: "", city: "", state: "", pincode: "", country: "India", ...(draft?.addr || {}) }));
+  const [delivery, setDelivery] = useState(draft?.delivery || "standard");
+  const [opts, setOpts] = useState(null); // delivery options: null = loading
+  const [optsError, setOptsError] = useState("");
+  const [optsTry, setOptsTry] = useState(0);
   const methods = useMemo(() => source.paymentMethods.filter((m) => m === "cod" || m === "mock"), [source.paymentMethods]);
   const [method, setMethod] = useState(null);
   const payment = method && methods.includes(method) ? method : methods[0] || null;
@@ -122,13 +154,42 @@ export default function Checkout() {
   const [summaryOpen, setSummaryOpen] = useState(false);
   const key = useRef(newKey());
 
-  const errors = useMemo(() => validateAddress({ ...addr, phone: contact.phone, email: contact.email }), [addr, contact]);
+  // keep the shopper's progress for the login round-trip (never card details)
+  useEffect(() => {
+    if (placed) return;
+    writeDraft({ step, contact, addr, delivery });
+  }, [step, contact, addr, delivery, placed]);
+
+  // prefill from the account (only empty fields)
+  useEffect(() => {
+    if (!user) return;
+    setContact((c) => ({ ...c, phone: c.phone || user.phone || "", email: c.email || user.email || "" }));
+    setAddr((a) => ({ ...a, fullName: a.fullName || user.name || "" }));
+  }, [user]);
+
+  // delivery choices (fixed speeds for our server, the store's shipping options for Medusa)
+  useEffect(() => {
+    if (step < 2) return undefined;
+    let live = true;
+    setOpts(null);
+    setOptsError("");
+    api.deliveryOptions({ cart, address: { ...addr, phone: contact.phone, email: contact.email }, email: contact.email })
+      .then((o) => { if (!live) return; setOpts(o); setDelivery((d) => (o.some((x) => x.id === d) ? d : o[0]?.id || "")); })
+      .catch((e) => { if (live) { setOpts([]); setOptsError(e?.message || "We couldn't load delivery options."); } });
+    return () => { live = false; };
+  }, [step >= 2, cart.id, cart.itemCount, cart.shipping, optsTry]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const errors = useMemo(() => {
+    const e = validateAddress({ ...addr, phone: contact.phone, email: contact.email });
+    if (emailRequired && !contact.email.trim()) e.email = "Enter your email for the order confirmation";
+    return e;
+  }, [addr, contact, emailRequired]);
   const cardErrors = useMemo(() => validateCard(card), [card]);
   const contactErrs = pick(errors, CONTACT_FIELDS);
   const addrErrs = pick(errors, ADDRESS_FIELDS);
 
-  const baseShipping = cart.shipping;
-  const deliveryFee = delivery === "express" ? baseShipping + EXPRESS_EXTRA : baseShipping;
+  const chosen = opts?.find((o) => o.id === delivery) || null;
+  const deliveryFee = chosen ? chosen.price : cart.shipping;
   const total = Math.round((cart.subtotal + deliveryFee) * 100) / 100;
 
   const show = (name, stepIdx, errs) => (touched[name] || tried[stepIdx]) ? (errs[name] || serverErrors[name]) : serverErrors[name];
@@ -140,9 +201,16 @@ export default function Checkout() {
     onBlur: () => setTouched((t) => ({ ...t, [name]: true })),
   });
 
+  if (authLoading && REQUIRE_LOGIN) {
+    return <Container size="narrow" className="py-10"><div className="mx-auto max-w-md space-y-3" role="status" aria-label="Loading"><Skeleton className="h-9 w-64" rounded="rounded-pill" /><Skeleton className="h-48 w-full" rounded="rounded-card" /></div></Container>;
+  }
+  const needLogin = REQUIRE_LOGIN && authEnabled && !user && !placed;
+
   if (cartLoaded && cart.lines.length === 0 && !placing && !placed) {
     return <Container size="narrow" className="py-16"><EmptyState icon={ShoppingBag} title="Your cart is empty" description="Add something to your cart to check out." actionLabel="Continue shopping" onAction={() => navigate("/shop")} /></Container>;
   }
+
+  if (needLogin) return <LoginGate currency={currency} total={cart.total} />;
 
   const next = (from, ok) => {
     setTried((t) => ({ ...t, [from]: true }));
@@ -170,10 +238,16 @@ export default function Checkout() {
     try {
       const res = await api.checkout(body, key.current);
       setPlaced(true);
+      writeDraft(null);
       resetCart();
       navigate(`/order/${encodeURIComponent(res.order.id)}/confirmed`, { replace: true, state: { order: res.order } });
     } catch (e) {
       if (!e.isNetwork) key.current = newKey(); // definitive answer: next attempt is a fresh order (network errors keep the key so a retry is idempotent)
+      if (e.status === 401 || e.status === 403) {
+        setError({ message: "Please log in again to place your order." });
+        navigate(`/login?next=${encodeURIComponent("/checkout")}`);
+        return;
+      }
       if (e.status === 422 && e.details && typeof e.details === "object") {
         setServerErrors(e.details);
         const f = Object.keys(e.details);
@@ -220,7 +294,7 @@ export default function Checkout() {
           <Step index={0} title="Contact" active={step === 0} done={step > 0} onEdit={() => setStep(0)} summary={`${contact.phone}${contact.email ? ` · ${contact.email}` : ""}`}>
             <form noValidate className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); next(0, Object.keys(contactErrs).length === 0); }}>
               <Input label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" {...bind(contact, setContact, "phone", 0, errors)} />
-              <Input label="Email (optional)" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" hint="For your order confirmation" {...bind(contact, setContact, "email", 0, errors)} />
+              <Input label={emailRequired ? "Email" : "Email (optional)"} type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" hint="For your order confirmation" {...bind(contact, setContact, "email", 0, errors)} />
               <div className="sm:col-span-2"><Button type="submit" size="lg">Continue</Button></div>
             </form>
           </Step>
@@ -238,25 +312,30 @@ export default function Checkout() {
             </form>
           </Step>
 
-          <Step index={2} title="Delivery" active={step === 2} done={step > 2} onEdit={() => setStep(2)} summary={delivery === "express" ? "Express delivery" : "Standard delivery"}>
-            <RadioGroup value={delivery} onChange={setDelivery} label="Delivery method" className="!gap-3">
-              <OptionCard checked={delivery === "standard"}>
-                <div className="flex items-start justify-between gap-3">
-                  <Radio value="standard" label="Standard delivery" description="Usually 4–7 business days" />
-                  <span className="text-body font-semibold">{baseShipping === 0 ? "Free" : money(baseShipping, currency)}</span>
-                </div>
-              </OptionCard>
-              <OptionCard checked={delivery === "express"}>
-                <div className="flex items-start justify-between gap-3">
-                  <Radio value="express" label={<span className="inline-flex items-center gap-1.5">Express delivery <Lightning size={14} weight="fill" className="text-accent" aria-hidden="true" /></span>} description="Usually 1–3 business days" />
-                  <span className="text-body font-semibold">{money(baseShipping + EXPRESS_EXTRA, currency)}</span>
-                </div>
-              </OptionCard>
-            </RadioGroup>
-            <Button size="lg" className="mt-5" onClick={() => next(2, true)}>Continue</Button>
+          <Step index={2} title="Delivery" active={step === 2} done={step > 2} onEdit={() => setStep(2)} summary={chosen?.label || "Delivery"}>
+            {opts === null ? (
+              <div className="space-y-3" role="status" aria-label="Loading delivery options"><Skeleton className="h-16 w-full" rounded="rounded-tile" /><Skeleton className="h-16 w-full" rounded="rounded-tile" /></div>
+            ) : opts.length === 0 ? (
+              <div role="alert" className="rounded-tile bg-tile p-4 text-body text-ink-muted">
+                {optsError || "No delivery options are available for this address."}{" "}
+                <button type="button" onClick={() => setOptsTry((n) => n + 1)} className="font-semibold text-ink underline">Try again</button> or <button type="button" onClick={() => setStep(1)} className="font-semibold text-ink underline">change the address</button>.
+              </div>
+            ) : (
+              <RadioGroup value={delivery} onChange={setDelivery} label="Delivery method" className="!gap-3">
+                {opts.map((o) => (
+                  <OptionCard key={o.id} checked={delivery === o.id}>
+                    <div className="flex items-start justify-between gap-3">
+                      <Radio value={o.id} label={<span className="inline-flex items-center gap-1.5">{o.label} {o.express && <Lightning size={14} weight="fill" className="text-accent" aria-hidden="true" />}</span>} description={o.description || undefined} />
+                      <span className="text-body font-semibold">{o.price === 0 ? "Free" : money(o.price, currency)}</span>
+                    </div>
+                  </OptionCard>
+                ))}
+              </RadioGroup>
+            )}
+            <Button size="lg" className="mt-5" disabled={!chosen} onClick={() => next(2, !!chosen)}>Continue</Button>
           </Step>
 
-          <Step index={3} title="Payment" active={step === 3} done={step > 3} onEdit={() => setStep(3)} summary={payment === "cod" ? "Cash on delivery" : payment === "mock" ? `Card ending ${digits(card.number).slice(-4)}` : ""}>
+          <Step index={3} title="Payment" active={step === 3} done={step > 3} onEdit={() => setStep(3)} summary={payment === "cod" ? (manualPay ? "Pay later" : "Cash on delivery") : payment === "mock" ? `Card ending ${digits(card.number).slice(-4)}` : ""}>
             {methods.length === 0 ? (
               <p className="rounded-tile bg-tile p-4 text-body text-ink-muted">No payment method is available right now. Please contact the store.</p>
             ) : (
@@ -264,7 +343,7 @@ export default function Checkout() {
                 <RadioGroup value={payment} onChange={setMethod} label="Payment method" className="!gap-3">
                   {methods.includes("cod") && (
                     <OptionCard checked={payment === "cod"}>
-                      <div className="flex items-start gap-3"><Radio value="cod" label="Cash on delivery" description="Pay in cash when your order arrives" /><HandCoins size={22} className="ml-auto shrink-0 text-ink-muted" aria-hidden="true" /></div>
+                      <div className="flex items-start gap-3"><Radio value="cod" label={manualPay ? "Pay later" : "Cash on delivery"} description={manualPay ? "The store confirms payment details after you order" : "Pay in cash when your order arrives"} /><HandCoins size={22} className="ml-auto shrink-0 text-ink-muted" aria-hidden="true" /></div>
                     </OptionCard>
                   )}
                   {methods.includes("mock") && (
@@ -288,7 +367,7 @@ export default function Checkout() {
 
           <Step index={4} title="Review & place order" active={step === 4} done={false}>
             <dl className="divide-y divide-border rounded-tile border border-border text-body">
-              {[["Contact", `${contact.phone}${contact.email ? ` · ${contact.email}` : ""}`, 0], ["Ship to", addrSummary, 1], ["Delivery", delivery === "express" ? "Express" : "Standard", 2], ["Payment", payment === "cod" ? "Cash on delivery" : `Card ending ${digits(card.number).slice(-4)}`, 3]].map(([k, v, s]) => (
+              {[["Contact", `${contact.phone}${contact.email ? ` · ${contact.email}` : ""}`, 0], ["Ship to", addrSummary, 1], ["Delivery", chosen?.label || "—", 2], ["Payment", payment === "cod" ? (manualPay ? "Pay later" : "Cash on delivery") : `Card ending ${digits(card.number).slice(-4)}`, 3]].map(([k, v, s]) => (
                 <div key={k} className="flex items-start gap-3 px-4 py-3">
                   <dt className="w-20 shrink-0 text-ink-muted">{k}</dt>
                   <dd className="min-w-0 flex-1 break-words text-ink">{v}</dd>
@@ -313,7 +392,7 @@ export default function Checkout() {
         <aside aria-label="Order summary" className="hidden h-fit rounded-card border border-border bg-surface p-5 lg:sticky lg:top-24 lg:block">
           <h2 className="mb-4 text-title">Order summary</h2>
           <Summary deliveryFee={deliveryFee} total={total} currency={currency} />
-          <p className="mt-4 flex items-center gap-2 text-caption text-ink-muted"><Truck size={16} aria-hidden="true" /> {delivery === "express" ? "Express delivery" : "Standard delivery"}</p>
+          <p className="mt-4 flex items-center gap-2 text-caption text-ink-muted"><Truck size={16} aria-hidden="true" /> {chosen?.label || "Delivery"}</p>
         </aside>
       </div>
     </Container>

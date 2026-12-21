@@ -1,16 +1,18 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CaretLeft, CaretRight, Heart, Package, SquaresFour } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Package, SignIn, SignOut, SquaresFour, UserCircle } from "@phosphor-icons/react";
 import { Spinner } from "@looq-store/shared/ui";
 import { prefetchChildren, useCategoryChildren, useCategoryTree } from "../hooks/useCategoryTree";
 import { categoryHref } from "../lib/filters";
+import { useAuth } from "../auth/AuthProvider";
 import Sheet from "./Sheet";
 
 const rowCls = "flex min-h-12 w-full items-center justify-between gap-3 border-b border-border px-5 text-left text-[17px] font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink";
 
 function Level({ node, onPick, onClose }) {
   const tree = useCategoryTree(2);
+  const { user, enabled, logout } = useAuth();
   const kids = useCategoryChildren(node?.handle, !!node);
   const src = node ? kids : tree;
   const items = src.items;
@@ -35,9 +37,15 @@ function Level({ node, onPick, onClose }) {
       {!node && (
         <>
           {link("/categories", <span className="flex items-center gap-2"><SquaresFour size={20} aria-hidden="true" /> All categories</span>)}
-          {link("/wishlist", <span className="flex items-center gap-2"><Heart size={20} aria-hidden="true" /> Wishlist</span>)}
-          {link("/track", <span className="flex items-center gap-2"><Package size={20} aria-hidden="true" /> Track your order</span>)}
+          {enabled && (user
+            ? <>
+                {link("/account", <span className="flex items-center gap-2"><UserCircle size={20} aria-hidden="true" /> My account</span>)}
+                {link("/account#orders", <span className="flex items-center gap-2"><Package size={20} aria-hidden="true" /> My orders</span>)}
+              </>
+            : link("/login", <span className="flex items-center gap-2"><SignIn size={20} aria-hidden="true" /> Log in / Sign up</span>))}
+          {!(enabled && user) && link("/track", <span className="flex items-center gap-2"><Package size={20} aria-hidden="true" /> Track your order</span>)}
           {link("/p/contact", "Contact us")}
+          {enabled && user && <button type="button" onClick={() => { onClose(); logout(); }} className={rowCls}><span className="flex items-center gap-2"><SignOut size={20} aria-hidden="true" /> Log out</span></button>}
         </>
       )}
     </div>

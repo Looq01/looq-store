@@ -8,6 +8,7 @@ import { useSWR } from "../lib/swr";
 import { formatDateTime } from "../lib/format";
 import StoreImg from "../components/StoreImg";
 import { useStore } from "../store/StoreProvider";
+import { useAuth } from "../auth/AuthProvider";
 import usePageTitle from "../hooks/usePageTitle";
 import Container from "../components/Container";
 import ErrorState from "../components/ErrorState";
@@ -27,7 +28,8 @@ export default function OrderStatus() {
   const { money } = useStore();
   const reduced = useReducedMotion();
   usePageTitle("Order status");
-  const hasToken = !!getOrderToken(id);
+  const { user } = useAuth();
+  const hasToken = !!getOrderToken(id) || !!user; // a logged-in shopper is identified by their session
   const { data: order, error, loading, refetch } = useSWR(`order:${id}`, () => api.order(id), { ttl: 5000, enabled: hasToken });
 
   useEffect(() => {

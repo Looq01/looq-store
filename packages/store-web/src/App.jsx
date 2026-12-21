@@ -4,6 +4,7 @@ import { Toaster } from "@looq-store/shared/ui";
 import StoreProvider from "./store/StoreProvider";
 import WishlistProvider from "./store/WishlistProvider";
 import AdsProvider from "./ads/AdsProvider";
+import AuthProvider from "./auth/AuthProvider";
 import Layout from "./components/Layout";
 import { loaders } from "./routes";
 
@@ -19,11 +20,19 @@ const OrderStatus = lazy(loaders.OrderStatus);
 const TrackOrder = lazy(loaders.TrackOrder);
 const StaticPage = lazy(loaders.StaticPage);
 const NotFound = lazy(loaders.NotFound);
+const Login = lazy(loaders.Login);
+const Signup = lazy(loaders.Signup);
+const Verify = lazy(loaders.Verify);
+const Forgot = lazy(loaders.Forgot);
+const Reset = lazy(loaders.Reset);
+const Account = lazy(loaders.Account);
+const AuthCallback = lazy(loaders.AuthCallback);
 
 export default function App() {
   return (
     <BrowserRouter>
       <StoreProvider>
+        <AuthProvider>
         <WishlistProvider>
         <AdsProvider>
         <Routes>
@@ -40,6 +49,13 @@ export default function App() {
             <Route path="order/:id/confirmed" element={<OrderConfirmed />} />
             <Route path="order/:id" element={<OrderStatus />} />
             <Route path="track" element={<TrackOrder />} />
+            <Route path="login" element={<Login />} />
+            <Route path="signup" element={<Signup />} />
+            <Route path="verify" element={<Verify />} />
+            <Route path="forgot" element={<Forgot />} />
+            <Route path="reset" element={<Reset />} />
+            <Route path="account" element={<Account />} />
+            <Route path="auth/callback" element={<AuthCallback />} />
             <Route path="p/:slug" element={<StaticPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
@@ -47,6 +63,7 @@ export default function App() {
         <Toaster />
         </AdsProvider>
         </WishlistProvider>
+        </AuthProvider>
       </StoreProvider>
     </BrowserRouter>
   );

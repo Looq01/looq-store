@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import useDebouncedCallback from "../hooks/useDebouncedCallback";
 
 const niceStep = (range) => { const s = 10 ** Math.floor(Math.log10(Math.max(range, 1) / 100)); return Math.max(1, s); };
 
@@ -12,7 +11,7 @@ export default function PriceRange({ bounds, min, max, buckets = [], onChange, m
   const [hi, setHi] = useState(max ?? hi0);
   useEffect(() => { setLo(min ?? lo0); setHi(max ?? hi0); }, [min, max, lo0, hi0]);
 
-  const commit = useDebouncedCallback((a, b) => onChange({ minPrice: a <= lo0 ? undefined : a, maxPrice: b >= hi0 ? undefined : b }), 350);
+  const commit = (a, b) => onChange({ minPrice: a <= lo0 ? undefined : a, maxPrice: b >= hi0 ? undefined : b });
   const hasRange = hi0 > lo0;
   const pct = (v) => (hasRange ? ((v - lo0) / (hi0 - lo0)) * 100 : 0);
 
@@ -53,19 +52,15 @@ export default function PriceRange({ bounds, min, max, buckets = [], onChange, m
   );
 }
 
-/** Used when facets are unavailable: plain min/max boxes. */
+/** Used before facets arrive: plain min/max boxes. Every keystroke updates the (draft) filters, so Apply always sees what was typed. */
 export function PriceBoxes({ min, max, onChange }) {
-  const [a, setA] = useState(min ?? "");
-  const [b, setB] = useState(max ?? "");
-  useEffect(() => { setA(min ?? ""); setB(max ?? ""); }, [min, max]);
-  const go = () => onChange({ minPrice: a === "" ? undefined : Math.max(0, Number(a)), maxPrice: b === "" ? undefined : Math.max(0, Number(b)) });
+  const val = (v) => (v === "" ? undefined : Math.max(0, Number(v)));
   const cls = "h-10 min-w-0 flex-1 rounded-tile border border-border bg-surface px-3 text-[15px] text-ink outline-none focus:border-ink";
   return (
-    <form onSubmit={(e) => { e.preventDefault(); go(); }} className="flex items-center gap-2">
-      <input className={cls} aria-label="Minimum price" type="number" inputMode="numeric" min="0" placeholder="Min" value={a} onChange={(e) => setA(e.target.value)} onBlur={go} />
+    <div className="flex items-center gap-2">
+      <input className={cls} aria-label="Minimum price" type="number" inputMode="numeric" min="0" placeholder="Min" value={min ?? ""} onChange={(e) => onChange({ minPrice: val(e.target.value) })} />
       <span className="text-ink-muted" aria-hidden="true">–</span>
-      <input className={cls} aria-label="Maximum price" type="number" inputMode="numeric" min="0" placeholder="Max" value={b} onChange={(e) => setB(e.target.value)} onBlur={go} />
-      <button type="submit" className="sr-only">Apply price</button>
-    </form>
+      <input className={cls} aria-label="Maximum price" type="number" inputMode="numeric" min="0" placeholder="Max" value={max ?? ""} onChange={(e) => onChange({ maxPrice: val(e.target.value) })} />
+    </div>
   );
 }

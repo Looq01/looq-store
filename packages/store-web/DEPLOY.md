@@ -80,3 +80,26 @@ If you do not use Google ads, delete those hosts from the header. If you use ano
 ## 6. Admin live preview
 
 When the storefront is opened in an iframe with `?lsPreview=1`, it accepts `postMessage({ type: "looq-preview-config", config, ads }, "*")` from the parent window only and posts `{ type: "looq-preview-ready" }` once. Because `X-Frame-Options: DENY` / `frame-ancestors 'none'` are set above, the admin must be allowed to frame the storefront: change those two headers to your admin origin (`frame-ancestors https://admin.example.com`, and drop `X-Frame-Options`) on the host that serves the preview.
+
+## 7. Commerce backend (`looq` or `medusa`)
+
+At boot the storefront calls `GET /api/tenant/public` (fail-soft: if it is unreachable it behaves as `looq`). The answer decides where catalogue, cart, checkout and accounts live:
+
+| `backend` | Talks to | Notes |
+|---|---|---|
+| `looq` | our platform server (`VITE_STORE_API_URL`) | facets, price/brand filters, live updates, cookie + CSRF accounts |
+| `medusa` | `tenant.medusa.baseUrl` directly, Medusa v2 Store API, header `x-publishable-api-key` | no facets (the filter UI hides itself, sort = relevance / newest), brand links off, accounts = Medusa `emailpass` (+ Google when enabled) |
+
+The platform server is still used for storefront config, ads and the assistant in both modes. The same Medusa adapter also works against OUR server's read-only `/store/*` mirror.
+
+**`VITE_COMMERCE_BACKEND=looq|medusa`** is an optional *build-time override* that wins over the tenant config. With `medusa` and no Medusa block in the tenant it falls back to `VITE_MEDUSA_URL` / `VITE_MEDUSA_PUBLISHABLE_KEY`, and finally to the API origin (our `/store` mirror). The publishable key is public by design; never put a secret key in any `VITE_*` variable.
+
+Medusa notes: the browser needs CORS (`STORE_CORS`) for your storefront origin. Guest orders cannot be re-read from Medusa (the Store API needs a customer token), so the confirmation is kept on the device and "Track order" only finds orders placed on this device; logged-in customers see all their orders. Checkout supports Medusa's manual provider (`pp_system_default`); hosted gateways need their own payment UI. The access token lives in memory + `sessionStorage` only.
+
+## 8. Accounts & checkout
+
+* Cookie mode (default): `ls_session` is httpOnly; the storefront keeps only the CSRF token in memory and sends `X-CSRF-Token` on state-changing calls. The API must allow credentials and the headers `X-CSRF-Token`, `X-Cart-Id`, `X-Order-Token`, `X-Auth-Mode`, `Authorization`.
+* Static hosting on another site: build with `VITE_AUTH_MODE=bearer`; the token is kept in `sessionStorage`, never `localStorage`.
+* Browsing, bag and wishlist never need an account. By default **checkout asks the shopper to log in** (and returns to the same step afterwards, address and step are kept in `sessionStorage`, never card data). Set `VITE_CHECKOUT_LOGIN=optional` to allow guest checkout.
+* The server must recompute prices and totals itself and honour `Idempotency-Key` (the storefront sends one per order attempt). Card numbers must never reach our code in production: use hosted gateway fields; the `mock` card form exists for test mode only.
+* `/api/tenant/public` `features.ai === false` hides the shopping assistant; a 404 from the assistant endpoint hides it too.

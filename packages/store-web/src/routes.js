@@ -12,6 +12,13 @@ export const loaders = {
   TrackOrder: () => import("./pages/TrackOrder"),
   StaticPage: () => import("./pages/StaticPage"),
   NotFound: () => import("./pages/NotFound"),
+  Login: () => import("./pages/auth/Login"),
+  Signup: () => import("./pages/auth/Signup"),
+  Verify: () => import("./pages/auth/Verify"),
+  Forgot: () => import("./pages/auth/Forgot"),
+  Reset: () => import("./pages/auth/Reset"),
+  Account: () => import("./pages/auth/Account"),
+  AuthCallback: () => import("./pages/auth/AuthCallback"),
 };
 
 const warmed = new Set();

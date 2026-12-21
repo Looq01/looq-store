@@ -25,6 +25,8 @@ import ErrorState from "../components/ErrorState";
 import AdSlot from "../ads/AdSlot";
 import { openAssistant } from "../assistant/store";
 import { useAssistantProduct } from "../assistant/page";
+import GoesWith, { useGoesWith } from "../components/GoesWith";
+import { formatCopy, oneLine } from "../lib/text";
 import { categoryHref } from "../lib/filters";
 import { ProductPageSkeleton } from "../components/Skeletons";
 
@@ -114,11 +116,25 @@ function DeliveryCheck({ cod }) {
   );
 }
 
+/** Seller block: name + blurb (More/Less). Falls back to the store name when the catalogue has no seller. */
+function SoldBy({ product, fallbackName }) {
+  const name = product.sellerName || fallbackName;
+  const blurb = formatCopy(product.sellerDescription);
+  return (
+    <section aria-label="Seller" className="rounded-card border border-border p-4">
+      <p className="flex items-center gap-2 text-label text-ink-muted"><Storefront size={18} aria-hidden="true" /> Sold by <span className="font-semibold text-ink">{name}</span></p>
+      {blurb && <div className="mt-2 text-body text-ink-muted"><ClampText lines={3} className="whitespace-pre-line">{blurb}</ClampText></div>}
+    </section>
+  );
+}
+
 function Detail({ product }) {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
   const desktop = useMediaQuery("(min-width: 1024px)");
-  const { source, addItem, cart, money, config } = useStore();
+  const { source, addItem, cart, money, config, caps } = useStore();
+  const brandLinks = caps?.brandFilter !== false;
+  const pairs = useGoesWith(product);
   const { has, toggle } = useWishlist();
   const [sel, setSel] = useState(() => initialSelection(product));
   const [ok, setOk] = useState(false);
@@ -129,7 +145,7 @@ function Detail({ product }) {
   usePageTitle(product.seoTitle || product.title);
   useAssistantProduct(product); // lets the shopping assistant answer about this product
   useEffect(() => {
-    setMetaDescription(product.seoDescription || (product.description || "").replace(/\s+/g, " ").slice(0, 160));
+    setMetaDescription(product.seoDescription || oneLine(product.shortDescription || product.description, 160));
   }, [product]);
 
   // keep the selection valid after a live update replaces `product`
@@ -159,12 +175,15 @@ function Detail({ product }) {
       const handle = parts.length === names.length ? parts.slice(0, i + 1).join("/") : i === names.length - 1 ? product.categoryHandle : "";
       return handle ? { to: categoryHref(handle), label: name } : null;
     }).filter(Boolean),
-    product.brand && { to: `/shop?brand=${encodeURIComponent(product.brand)}`, label: product.brand },
+    brandLinks && product.brand && { to: `/shop?brand=${encodeURIComponent(product.brand)}`, label: product.brand },
   ].filter(Boolean);
   const adCtx = { category: product.categoryHandle };
   const specs = [
-    ["Brand", product.brand], ["Type", product.productType], ["Gender", product.gender], ...attrs, ["SKU", variant?.sku],
+    ["Brand", product.brand], ["Type", product.productType], ["Gender", product.gender], ["Material", product.material], ["Care", product.care],
+    ["Country of origin", product.originCountry], ...attrs.filter(([k]) => !/^(brand|material|care|country of origin)$/i.test(k)), ["SKU", variant?.sku],
   ].filter(([, v]) => v);
+  const about = formatCopy(product.description);
+  const blurb = formatCopy(product.shortDescription || product.subtitle);
 
   const inBag = inCart > 0;
   const addLabel = soldOut ? "Sold out" : inBag ? "Go to bag" : "Add to bag";
@@ -221,12 +240,13 @@ function Detail({ product }) {
           )}
 
           <StickyColumn className="min-w-0">
-            {product.brand && (
+            {product.brand && (brandLinks ? (
               <Link to={`/shop?brand=${encodeURIComponent(product.brand)}`} className="inline-block rounded-[4px] text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
                 {product.brand}
               </Link>
-            )}
+            ) : <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-muted">{product.brand}</p>)}
             <h1 className="mt-1 text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8 lg:text-[28px] lg:leading-9">{product.title}</h1>
+            {blurb && <p className="mt-2 whitespace-pre-line text-body text-ink-muted">{blurb}</p>}
 
             <div className="mt-3 border-b border-border pb-4">
               {variant ? (
@@ -278,28 +298,30 @@ function Detail({ product }) {
 
               <DeliveryCheck cod={cod} />
 
-              <p className="flex items-center gap-2 text-label text-ink-muted"><Storefront size={18} aria-hidden="true" /> Sold by <span className="font-semibold text-ink">{config.storeName}</span></p>
+              <SoldBy product={product} fallbackName={config.storeName} />
             </div>
 
+            {desktop && <GoesWith items={pairs.items} loading={pairs.loading} className="mt-6" />}
+
             <div className="mt-6 border-t border-border">
-              {product.description && (
-                <Accordion title="Product details" defaultOpen>
-                  <ClampText lines={4} className="whitespace-pre-line">{product.description}</ClampText>
-                </Accordion>
-              )}
-              {(product.material || product.care) && (
-                <Accordion title="Material &amp; care">
-                  <div className="space-y-3">
-                    {product.material && <div><p className="font-medium text-ink">Material</p><ClampText lines={3} className="whitespace-pre-line">{product.material}</ClampText></div>}
-                    {product.care && <div><p className="font-medium text-ink">Care</p><ClampText lines={3} className="whitespace-pre-line">{product.care}</ClampText></div>}
-                  </div>
+              {about && (
+                <Accordion title="About this product" defaultOpen>
+                  <ClampText lines={6} className="whitespace-pre-line">{about}</ClampText>
                 </Accordion>
               )}
               {specs.length > 0 && (
-                <Accordion title="Specifications">
-                  <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-6 gap-y-2">
-                    {specs.map(([k, v]) => <Fragment key={k}><dt className="font-medium text-ink">{k}</dt><dd className="break-words">{v}</dd></Fragment>)}
-                  </dl>
+                <Accordion title="Specifications" defaultOpen>
+                  <table className="w-full border-collapse text-left">
+                    <caption className="sr-only">Specifications</caption>
+                    <tbody>
+                      {specs.map(([k, v]) => (
+                        <tr key={k} className="border-b border-border last:border-0 align-top">
+                          <th scope="row" className="w-2/5 py-2 pr-4 font-medium text-ink">{k}</th>
+                          <td className="break-words py-2 text-ink-muted">{v}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </Accordion>
               )}
               <Accordion title="Returns &amp; exchange">
@@ -309,13 +331,14 @@ function Detail({ product }) {
                 </p>
               </Accordion>
             </div>
+            {!desktop && <GoesWith items={pairs.items} loading={pairs.loading} className="mt-6" />}
             {desktop && <AdSlot placement="product.sidebar" context={adCtx} className="mt-6" />}
           </StickyColumn>
         </div>
       </Container>
 
-      {product.brand && <MoreFromBrand product={product} />}
-      <Similar product={product} />
+      {product.brand && brandLinks && <MoreFromBrand product={product} />}
+      <Similar product={product} exclude={pairs.items} />
 
       {barVisible && <div className="h-20 lg:hidden" aria-hidden="true" />}
       <AnimatePresence>
@@ -358,11 +381,12 @@ function MoreFromBrand({ product }) {
 }
 
 /** Related products from the API (same leaf category, then parent); falls back to a plain category query. */
-function Similar({ product }) {
+function Similar({ product, exclude = [] }) {
   const { data, loading } = useSWR(`products:related:${product.id}`, async () => {
     try { return await api.related(product.id, 13); } catch { return api.products({ category: product.categoryHandle || undefined, limit: 13 }); }
   }, { ttl: 60000 });
-  const items = (data?.items || []).filter((p) => p.id !== product.id).slice(0, 12);
+  const skip = new Set(exclude.map((p) => p.id));
+  const items = (data?.items || []).filter((p) => p.id !== product.id && !skip.has(p.id)).slice(0, 12);
   if (!loading && items.length === 0) return null;
   return (
     <section aria-label="Similar products" className="ls-cv pt-8 sm:pt-12">

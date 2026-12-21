@@ -1,4 +1,10 @@
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@looq-store/shared/ui";
+import { api } from "../lib/api";
+import { useSWR } from "../lib/swr";
+import { CLEAR_PATCH, activeFilterCount, paramsFromFilters, queryKey, toApiQuery } from "../lib/filters";
+import { useStore } from "../store/StoreProvider";
+import useDebounced from "../hooks/useDebounced";
 import FilterGroup from "./FilterGroup";
 import { CheckList, ChipGrid, SingleList, Swatches } from "./Lists";
 import PriceRange, { PriceBoxes } from "./PriceRange";
@@ -6,13 +12,10 @@ import CategoryFacet from "./CategoryFacet";
 
 const hasValues = (a) => Array.isArray(a) && a.length > 0;
 const cnt = (a) => (Array.isArray(a) ? a.length : 0);
+const fmt = (n) => n.toLocaleString("en-IN");
 
-/**
- * Facet-driven filter groups (used by the desktop sidebar and the mobile sheet).
- * `filters` = current filter state, `facets` = server facets (may be missing: simple fallback), `onChange(patch)` merges into filters.
- */
-function FilterPanel({ filters, facets, onChange, money, categoryInfo, categoryHref, onNavigate, loading }) {
-  const f = filters;
+/** The facet groups themselves. Groups the backend can't serve (no facets for that field) simply don't render. */
+function Groups({ filters: f, facets, onChange, money, categoryInfo, categoryHref, onNavigate, loading }) {
   const attrNames = useMemo(() => Object.keys(facets?.attributes || {}).filter((k) => hasValues(facets.attributes[k]) || cnt(f.attrs[k])).sort((a, b) => a.localeCompare(b)), [facets, f.attrs]);
   const setAttr = (name, vals) => onChange({ attrs: { ...f.attrs, [name]: vals } });
 
@@ -93,6 +96,71 @@ function FilterPanel({ filters, facets, onChange, money, categoryInfo, categoryH
           <CheckList name={name} options={facets.attributes[name] || []} selected={f.attrs[name] || []} onChange={(v) => setAttr(name, v)} />
         </FilterGroup>
       ))}
+    </div>
+  );
+}
+
+/**
+ * THE filter component (desktop sidebar and phone sheet render this same thing, so they can never drift apart).
+ * Everything the shopper ticks lives in a local DRAFT; nothing reaches the URL/results until they press Apply.
+ * Multi-select works across every group (brand A + brand B + a price range, ...).
+ *
+ *   layout="sidebar": sticky bar with [Clear] [Apply filters]
+ *   layout="sheet"  : sticky bar with [Continue browsing] [Apply (N results)]  (Continue closes without applying)
+ */
+function FilterPanel({ layout = "sidebar", filters, facets: baseFacets, total, loading, money, categoryInfo, categoryHref, onApply, onContinue, onNavigate }) {
+  const { caps } = useStore();
+  const [draft, setDraft] = useState(filters);
+  const appliedKey = paramsFromFilters(filters).toString();
+  const draftKey = paramsFromFilters(draft).toString();
+  const dirty = draftKey !== appliedKey;
+  const sync = useRef(appliedKey);
+  // the applied filters changed from outside (chip removed, category link, back button): start the draft over from them
+  useEffect(() => {
+    if (sync.current !== appliedKey) { sync.current = appliedKey; setDraft(filters); }
+  }, [appliedKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const onChange = (patch) => setDraft((d) => ({ ...d, ...patch }));
+  const n = activeFilterCount(draft);
+
+  // live "N results" for the draft (debounced, only while it differs from what's applied)
+  const live = caps?.facets !== false && dirty;
+  const query = toApiQuery(draft, { limit: 1, facets: 1 });
+  const key = useDebounced(live ? `filters:count:${queryKey(query)}` : "", 300);
+  const { data, loading: counting, error } = useSWR(key || null, () => api.products(query), { ttl: 20000, enabled: !!key });
+  const stale = live && key !== `filters:count:${queryKey(query)}`;
+  const count = live ? (stale ? undefined : data?.total) : total;
+  const facets = (live && data?.facets) || baseFacets;
+
+  const label = layout === "sheet" ? "Apply" : "Apply filters";
+  const results = error || count === undefined ? "" : ` (${fmt(count)} ${count === 1 ? "result" : "results"})`;
+  const none = live && !stale && !counting && !error && count === 0;
+  const clear = () => setDraft((d) => ({ ...d, ...CLEAR_PATCH }));
+  const apply = () => onApply(draft);
+
+  return (
+    <div className={layout === "sheet" ? "flex min-h-full flex-col" : "flex flex-col"}>
+      <div className={layout === "sheet" ? "flex-1 px-5 py-4" : "flex-1"}>
+        <div className="mb-2 flex min-h-6 items-center justify-between gap-2">
+          <p className="text-caption text-ink-muted" aria-live="polite">{n > 0 ? `${n} selected${dirty ? " · not applied yet" : ""}` : dirty ? "Not applied yet" : ""}</p>
+          {n > 0 && <button type="button" onClick={clear} className="rounded-[4px] px-1 text-label font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Clear all</button>}
+        </div>
+        <Groups filters={draft} facets={facets} onChange={onChange} money={money} categoryInfo={categoryInfo} categoryHref={categoryHref} onNavigate={onNavigate} loading={loading} />
+      </div>
+
+      <div className={`sticky bottom-0 z-10 border-t border-border bg-surface ${layout === "sheet" ? "px-5 py-3" : "-mr-3 mt-3 pr-3 py-3"}`} style={layout === "sheet" ? { paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" } : undefined}>
+        {layout === "sheet" ? (
+          <div className="grid grid-cols-[1fr_1.4fr] gap-2">
+            <Button variant="secondary" size="lg" onClick={onContinue}>Continue browsing</Button>
+            <Button size="lg" onClick={apply} disabled={none}>{none ? "No results" : `${label}${results}`}</Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-[auto_1fr] gap-2">
+            <Button variant="secondary" size="md" onClick={clear} disabled={n === 0}>Clear</Button>
+            <Button size="md" onClick={apply} disabled={!dirty || none}>{none ? "No results" : `${label}${dirty ? results : ""}`}</Button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

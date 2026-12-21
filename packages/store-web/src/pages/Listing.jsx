@@ -4,7 +4,6 @@ import { FunnelSimple, MagnifyingGlass, SquaresFour } from "@phosphor-icons/reac
 import { Button, EmptyState, Select } from "@looq-store/shared/ui";
 import useInfiniteProducts from "../hooks/useInfiniteProducts";
 import { useCategoryInfo } from "../hooks/useCategoryTree";
-import useDebouncedCallback from "../hooks/useDebouncedCallback";
 import useOverflowing from "../hooks/useOverflowing";
 import usePageTitle from "../hooks/usePageTitle";
 import useMediaQuery from "../hooks/useMediaQuery";
@@ -65,7 +64,9 @@ export default function Listing() {
   const navigate = useNavigate();
   const navType = useNavigationType();
   const [sp] = useSearchParams();
-  const { money } = useStore();
+  const { money, caps } = useStore();
+  const filterable = caps?.facets !== false; // some backends (e.g. Medusa) can't compute facets: no filter UI then
+  const sorts = SORTS.filter((x) => !caps?.sorts || caps.sorts.includes(x.value));
   const ads = useAds();
   const desktop = useMediaQuery("(min-width: 1024px)");
 
@@ -73,26 +74,22 @@ export default function Listing() {
   const pathCategory = pathname.startsWith("/c/") ? decodeURIComponent(splat).replace(/^\/+|\/+$/g, "") : "";
   const committed = useMemo(() => filtersFromParams(sp, pathCategory), [sp, pathCategory]);
 
-  /* ----- URL-synced filter state: draft updates instantly, URL (and the data) follow after a short debounce ----- */
-  const [draft, setDraft] = useState(committed);
-  const draftRef = useRef(committed);
+  /* ----- the URL is the only source of truth: filters change only when a navigation happens (Apply, chip, sort, category link) ----- */
   const lastNav = useRef(0);
-  useEffect(() => { draftRef.current = committed; setDraft(committed); }, [committed]);
-
   const urlFor = useCallback((f) => {
     const search = paramsFromFilters(f, { withCategory: isSearch }).toString();
     const path = isSearch ? "/search" : f.category ? categoryHref(f.category) : "/shop";
     return `${path}${search ? `?${search}` : ""}`;
   }, [isSearch]);
   const go = useCallback((f) => {
+    const url = urlFor(f);
+    if (url === `${pathname}${location.search}`) return; // nothing changed
     const replace = Date.now() - lastNav.current < 700; // rapid tweaks replace; discrete steps are history entries
     lastNav.current = Date.now();
-    navigate(urlFor(f), { replace });
-  }, [navigate, urlFor]);
-  const commit = useDebouncedCallback(() => go(draftRef.current), 250);
-  const onChange = useCallback((patch) => { draftRef.current = { ...draftRef.current, ...patch }; setDraft(draftRef.current); commit(); }, [commit]);
-  const onChangeNow = useCallback((patch) => { draftRef.current = { ...draftRef.current, ...patch }; setDraft(draftRef.current); commit.cancel(); go(draftRef.current); }, [commit, go]);
-  const applyAll = useCallback((f) => { draftRef.current = f; setDraft(f); commit.cancel(); go(f); }, [commit, go]);
+    navigate(url, { replace });
+  }, [navigate, urlFor, pathname, location.search]);
+  const onChangeNow = useCallback((patch) => go({ ...committed, ...patch }), [go, committed]);
+  const applyAll = useCallback((f) => go(f), [go]);
 
   /* ----- data ----- */
   const query = useMemo(() => toApiQuery(committed), [committed]);
@@ -144,12 +141,12 @@ export default function Listing() {
   const tall = useOverflowing(aside, desktop);
 
   const [sheet, setSheet] = useState(false);
-  const chips = useMemo(() => filterChips(draft, { money }), [draft, money]);
-  const n = activeFilterCount(draft);
+  const chips = useMemo(() => filterChips(committed, { money }), [committed, money]);
+  const n = activeFilterCount(committed);
   const crumbs = [{ to: "/", label: "Home" }, ...((info?.breadcrumb || []).map((b, i, a) => ({ to: i < a.length - 1 ? categoryLink(b.handle) : undefined, label: b.name })))];
   if (!info?.breadcrumb?.length) crumbs.push({ label: committed.category ? catName : isSearch ? "Search" : "Shop" });
   const children = info?.children?.length ? info.children : (facets?.categories || []).map((c) => ({ handle: c.handle, name: c.name, productCount: c.count }));
-  const side = desktop;
+  const side = desktop && filterable;
 
   const clearFilters = () => onChangeNow({ ...CLEAR_PATCH });
   const removeChip = (c) => onChangeNow(c.patch);
@@ -195,17 +192,21 @@ export default function Listing() {
       <Subcategories items={children} buildHref={categoryLink} />
 
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-border py-3">
-        {!desktop && <Button variant="secondary" size="sm" icon={FunnelSimple} onClick={() => setSheet(true)}>Filters{n > 0 ? ` (${n})` : ""}</Button>}
-        <div className="min-w-0 flex-1 lg:order-2"><ActiveFilters chips={chips} onRemove={removeChip} onClear={clearFilters} /></div>
-        <div className="ml-auto w-52 shrink-0 sm:w-60 lg:order-3">
-          <Select label="Sort by" value={draft.sort} onChange={(v) => onChangeNow({ sort: v })} options={SORTS.map((s) => ({ value: s.value, label: `Sort: ${s.label}` }))} />
+        {filterable && !desktop && (
+          <Button variant="secondary" size="md" icon={FunnelSimple} onClick={() => setSheet(true)} aria-haspopup="dialog">
+            Filters{n > 0 && <span className="ml-0.5 grid h-5 min-w-5 place-items-center rounded-pill bg-ink px-1.5 text-[11px] font-semibold leading-none text-bg" aria-label={`${n} applied`}>{n}</span>}
+          </Button>
+        )}
+        <div className="ml-auto w-44 shrink-0 sm:w-60 lg:order-3">
+          <Select label="Sort by" value={committed.sort} onChange={(v) => onChangeNow({ sort: v })} options={sorts.map((s) => ({ value: s.value, label: `Sort: ${s.label}` }))} />
         </div>
+        <div className="min-w-0 basis-full empty:hidden lg:order-2 lg:flex-1 lg:basis-auto"><ActiveFilters chips={chips} onRemove={removeChip} onClear={clearFilters} /></div>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[270px_minmax(0,1fr)] xl:gap-12">
-        {desktop && (
+      <div className={filterable ? "lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[270px_minmax(0,1fr)] xl:gap-12" : ""}>
+        {desktop && filterable && (
           <aside ref={aside} aria-label="Filters" className={`sticky top-24 max-h-[calc(100dvh-7rem)] self-start overflow-y-auto pr-3 ${tall ? "overscroll-contain" : ""}`}>
-            <FilterPanel filters={draft} facets={facets} onChange={onChange} money={money} categoryInfo={info} categoryHref={categoryLink} loading={loading} />
+            <FilterPanel layout="sidebar" filters={committed} facets={facets} total={total} onApply={applyAll} money={money} categoryInfo={info} categoryHref={categoryLink} loading={loading} />
           </aside>
         )}
         <div className="min-w-0">
@@ -214,7 +215,7 @@ export default function Listing() {
         </div>
       </div>
 
-      {!desktop && <FilterSheet open={sheet} onClose={() => setSheet(false)} filters={committed} facets={facets} money={money} categoryInfo={info} categoryHref={categoryLink} onApply={(f) => { setSheet(false); applyAll(f); }} />}
+      {filterable && !desktop && <FilterSheet open={sheet} onClose={() => setSheet(false)} filters={committed} facets={facets} total={total} money={money} categoryInfo={info} categoryHref={categoryLink} onApply={(f) => { setSheet(false); applyAll(f); }} />}
     </Container>
   );
 }

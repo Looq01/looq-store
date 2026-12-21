@@ -128,3 +128,33 @@ export function filterChips(f, { money } = {}) {
 }
 
 export const CLEAR_PATCH = { collection: "", gender: "", brand: [], color: [], size: [], tag: [], attrs: {}, minPrice: undefined, maxPrice: undefined, minDiscount: undefined, minRating: undefined, inStock: false };
+
+/** Coerce an untrusted filters object (e.g. from the assistant) into valid listing filters. Unknown keys are dropped. */
+export function sanitizeFilters(raw) {
+  const f = emptyFilters();
+  const r = raw && typeof raw === "object" ? raw : {};
+  const text = (v) => (typeof v === "string" ? v.trim().slice(0, 120) : "");
+  const list = (v) => (Array.isArray(v) ? v : typeof v === "string" ? v.split(",") : []).map((x) => text(String(x))).filter(Boolean).slice(0, 20);
+  const n = (v) => { const x = Number(v); return Number.isFinite(x) && x >= 0 ? x : undefined; };
+  f.q = text(r.q);
+  f.category = text(r.category).replace(/^\/+|\/+$/g, "");
+  f.collection = text(r.collection);
+  f.gender = text(r.gender);
+  for (const k of LISTS) f[k] = list(r[k]);
+  for (const k of NUMS) f[k] = n(r[k]);
+  f.inStock = r.inStock === true || r.inStock === 1 || r.inStock === "1";
+  f.sort = typeof r.sort === "string" && SORT_VALUES.has(r.sort) ? r.sort : DEFAULT_SORT;
+  if (r.attrs && typeof r.attrs === "object" && !Array.isArray(r.attrs)) {
+    for (const [name, vals] of Object.entries(r.attrs).slice(0, 12)) { const v = list(vals); if (text(name) && v.length) f.attrs[text(name)] = v; }
+  }
+  return f;
+}
+
+/** Listing URL for a filters object: category => /c/…, search text only => /search?q=…, otherwise /shop. */
+export function listingHref(filters) {
+  const f = sanitizeFilters(filters);
+  const toSearch = !f.category && !!f.q;
+  const search = paramsFromFilters(f, { withCategory: toSearch }).toString();
+  const path = toSearch ? "/search" : f.category ? categoryHref(f.category) : "/shop";
+  return `${path}${search ? `?${search}` : ""}`;
+}

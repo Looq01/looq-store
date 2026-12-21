@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { DEFAULT_STOREFRONT, formatMoney, round2 } from "@looq-store/shared";
 import { toast } from "@looq-store/shared/ui";
 import { api, eventsUrl, setCartId } from "../lib/api";
+import { getBackendKind, getCaps, getTenant, initBackend } from "../lib/backend";
+import { applyBranding } from "../lib/brand";
 import { invalidate } from "../lib/swr";
 import { useCategoryTree } from "../hooks/useCategoryTree";
 import { isHex, readableInk } from "../lib/format";
@@ -27,13 +29,21 @@ const FALLBACK_SOURCE = {
 
 const emptyCart = (currency) => ({ id: "", lines: [], itemCount: 0, subtotal: 0, shipping: 0, total: 0, currency });
 
+/** Neutral hero used when the owner hasn't written one (the shared defaults are written for one vertical; this is a general store). */
+const GENERIC_HERO = { eyebrow: "Just in", title: "Find something you'll love", subtitle: "Fresh arrivals and great prices, delivered to your door.", cta: "Shop now", imageUrl: "" };
+
 function mergeConfig(remote) {
   const d = DEFAULT_STOREFRONT;
   const r = remote || {};
+  const rh = r.hero || {};
+  // a server that echoes the shared defaults is treated as "not customised"
+  const stock = !rh.title || rh.title === d.hero.title;
+  const custom = (k) => (rh[k] && rh[k] !== d.hero[k] ? { [k]: rh[k] } : {});
+  const hero = stock ? { ...GENERIC_HERO, ...custom("imageUrl"), ...custom("cta"), ...custom("eyebrow") } : { ...d.hero, ...rh };
   return {
     ...d,
     ...r,
-    hero: { ...d.hero, ...(r.hero || {}) },
+    hero,
     layout: { ...d.layout, ...(r.layout || {}), density: ["compact", "comfortable", "spacious"].includes(r.layout?.density) ? r.layout.density : d.layout.density },
     footer: { ...d.footer, ...(r.footer || {}), columns: r.footer?.columns ?? d.footer.columns, legalLinks: r.footer?.legalLinks ?? d.footer.legalLinks },
     home: { sections: Array.isArray(r.home?.sections) ? r.home.sections : [] },
@@ -63,6 +73,7 @@ export default function StoreProvider({ children }) {
   const [bump, setBump] = useState(0);
   const [flights, setFlights] = useState([]);
   const [announcement, setAnnouncement] = useState("");
+  const [backendInfo, setBackendInfo] = useState(() => ({ kind: getBackendKind(), caps: getCaps(), tenant: getTenant() }));
 
   const [preview, setPreview] = useState(null);
   const [previewAds, setPreviewAds] = useState(null);
@@ -88,6 +99,8 @@ export default function StoreProvider({ children }) {
   /* ---------- bootstrap ---------- */
   const load = useCallback(async () => {
     setBoot("loading");
+    await initBackend(); // tenant (looq | medusa); never rejects
+    setBackendInfo({ kind: getBackendKind(), caps: getCaps(), tenant: getTenant() });
     const [s, c] = await Promise.allSettled([api.source({ timeoutMs: 8000 }), api.storefront({ timeoutMs: 8000 })]);
     if (s.status === "fulfilled") setSource(s.value);
     if (c.status === "fulfilled") setRemoteConfig(c.value);
@@ -102,15 +115,15 @@ export default function StoreProvider({ children }) {
     const accent = isHex(config.accent) ? config.accent.trim() : DEFAULT_STOREFRONT.accent;
     root.style.setProperty("--ls-accent", accent);
     root.style.setProperty("--ls-accent-ink", readableInk(accent));
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", "#ffffff");
   }, [config.accent]);
+  useEffect(() => { applyBranding({ storeName: config.storeName, logoUrl: config.logoUrl, accent: isHex(config.accent) ? config.accent : DEFAULT_STOREFRONT.accent }); }, [config.storeName, config.logoUrl, config.accent]);
   useEffect(() => { setStoreName(config.storeName); }, [config.storeName]);
   useEffect(() => { document.documentElement.dataset.density = config.layout.density; }, [config.layout.density]);
 
   /* ---------- live updates (SSE) ---------- */
+  const live = backendInfo.caps?.live !== false;
   useEffect(() => {
-    if (typeof EventSource === "undefined") return undefined;
+    if (typeof EventSource === "undefined" || !live) return undefined;
     let es;
     let retry;
     let delay = 1000;
@@ -144,7 +157,7 @@ export default function StoreProvider({ children }) {
     };
     connect();
     return () => { closed = true; clearTimeout(retry); clearTimeout(burst); es?.close(); };
-  }, []);
+  }, [live]);
 
   /* ---------- cart ---------- */
   const reprice = useCallback((base, lines) => {
@@ -258,6 +271,7 @@ export default function StoreProvider({ children }) {
     () => ({
       boot, reload: load, ready: boot !== "loading",
       source: src, sourceLoaded: !!source, config, previewAds, isPreview: PREVIEW,
+      backendKind: backendInfo.kind, caps: backendInfo.caps, tenant: backendInfo.tenant,
       cart: cart || emptyCart(src.currency), cartLoaded: !!cart,
       cartOpen, openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false),
       bump, flights, endFlight: (id) => setFlights((f) => f.filter((x) => x.id !== id)),
@@ -265,7 +279,7 @@ export default function StoreProvider({ children }) {
       addItem, setQty, removeItem, refreshCart, resetCart, forgetCart,
       money: (n, currency) => formatMoney(n, currency || src.currency),
     }),
-    [boot, load, src, source, config, previewAds, cart, cartOpen, bump, flights, announcement, addItem, setQty, removeItem, refreshCart, resetCart, forgetCart]
+    [boot, load, src, source, config, previewAds, backendInfo, cart, cartOpen, bump, flights, announcement, addItem, setQty, removeItem, refreshCart, resetCart, forgetCart]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
