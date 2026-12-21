@@ -1,0 +1,30 @@
+{
+  "name": "@looq-store/store-server",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "ts-node src/index.ts",
+    "start": "ts-node --transpile-only src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "seed": "ts-node src/scripts/seed.ts",
+    "samples": "ts-node src/scripts/generateSamples.ts"
+  },
+  "dependencies": {
+    "@looq-store/core": "*",
+    "cookie-parser": "1.4.6",
+    "cors": "2.8.5",
+    "dotenv": "16.4.5",
+    "express": "4.21.0",
+    "mongoose": "8.7.0",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.7",
+    "@types/cors": "2.8.17",
+    "@types/express": "4.17.21",
+    "@types/node": "22.5.5",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  }
+}
