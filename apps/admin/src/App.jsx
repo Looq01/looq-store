@@ -16,6 +16,7 @@ const Orders = lazy(() => import("./pages/Orders"));
 const Source = lazy(() => import("./pages/Source"));
 const Mapping = lazy(() => import("./pages/Mapping"));
 const StorefrontPage = lazy(() => import("./pages/StorefrontPage"));
+const Branding = lazy(() => import("./pages/Branding"));
 const Homepage = lazy(() => import("./pages/Homepage"));
 const Ads = lazy(() => import("./pages/Ads"));
 const Import = lazy(() => import("./pages/Import"));
@@ -23,6 +24,8 @@ const Onboarding = lazy(() => import("./pages/Onboarding"));
 const AuthSettings = lazy(() => import("./pages/settings/AuthSettings"));
 const Users = lazy(() => import("./pages/settings/Users"));
 const StoreSettings = lazy(() => import("./pages/settings/StoreSettings"));
+const OrderModes = lazy(() => import("./pages/settings/OrderModes"));
+const Integrations = lazy(() => import("./pages/settings/Integrations"));
 
 function AdminOnly({ children }) {
   const { isAdmin } = useAdmin();
@@ -60,12 +63,15 @@ function Gate() {
           <Route path="source/mapping" element={<Mapping />} />
           <Route path="homepage" element={<Homepage />} />
           <Route path="storefront" element={<StorefrontPage />} />
+          <Route path="branding" element={<Branding />} />
           <Route path="ads" element={<Ads />} />
           <Route path="import" element={<Import />} />
           <Route path="settings" element={<Navigate to="/settings/auth" replace />} />
           <Route path="settings/auth" element={<AdminOnly><AuthSettings /></AdminOnly>} />
           <Route path="settings/users" element={<AdminOnly><Users /></AdminOnly>} />
           <Route path="settings/store" element={<AdminOnly><StoreSettings /></AdminOnly>} />
+          <Route path="settings/orders" element={<AdminOnly><OrderModes /></AdminOnly>} />
+          <Route path="settings/integrations" element={<AdminOnly><Integrations /></AdminOnly>} />
           <Route path="*" element={<EmptyState title="Page not found" description="That page doesn't exist." actionLabel="Go to dashboard" onAction={() => window.location.assign("/")} />} />
         </Route>
         <Route path="/index.html" element={<Navigate to="/" replace />} />

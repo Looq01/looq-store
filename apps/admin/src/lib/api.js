@@ -195,3 +195,28 @@ Object.assign(api, {
   collections: (signal) => publicGet("/api/collections", signal),
   sampleProducts: (signal) => publicGet("/api/products?limit=1", signal),
 });
+
+/* ---- v4/v5: own payment provider, Telegram, relay, webhooks, MCP keys ---- */
+Object.assign(api, {
+  paymentsProvider: () => request("/api/admin/payments/provider"),
+  /** Secrets are write-only: only sent when the owner typed a new value. Never read back. */
+  savePaymentsProvider: (body) => request("/api/admin/payments/provider", { method: "PUT", json: body }),
+
+  telegram: () => request("/api/admin/integrations/telegram"),
+  telegramLink: () => request("/api/admin/integrations/telegram/link", { method: "POST" }),
+  telegramPrefs: (prefs) => request("/api/admin/integrations/telegram/prefs", { method: "PUT", json: prefs }),
+  telegramTest: () => request("/api/admin/integrations/telegram/test", { method: "POST" }),
+  telegramDisconnect: () => request("/api/admin/integrations/telegram", { method: "DELETE" }),
+
+  relay: () => request("/api/admin/integrations/relay"),
+  saveRelay: (body) => request("/api/admin/integrations/relay", { method: "PUT", json: body }),
+  rotateRelayKey: () => request("/api/admin/integrations/relay/key", { method: "POST" }),
+
+  webhooks: () => request("/api/admin/integrations/webhooks"),
+  createWebhook: (body) => request("/api/admin/integrations/webhooks", { method: "POST", json: body }),
+  deleteWebhook: (id) => request(`/api/admin/integrations/webhooks/${enc(id)}`, { method: "DELETE" }),
+
+  mcpKeys: () => request("/api/admin/mcp/keys"),
+  createMcpKey: (body) => request("/api/admin/mcp/keys", { method: "POST", json: body }),
+  deleteMcpKey: (id) => request(`/api/admin/mcp/keys/${enc(id)}`, { method: "DELETE" }),
+});

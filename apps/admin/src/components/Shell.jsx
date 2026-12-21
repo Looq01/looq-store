@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate, useOutlet } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowSquareOut, Columns, DotsThreeOutline, Gear, Layout, LockKey, Megaphone, Package, PlugsConnected, Receipt, SignOut, SquaresFour, Storefront, UploadSimple, UsersThree } from "@phosphor-icons/react";
+import { ArrowSquareOut, Columns, DotsThreeOutline, Gear, Layout, LockKey, Megaphone, Package, PaintBrush, PlugsConnected, Receipt, ShareNetwork, ShoppingBag, SignOut, SquaresFour, Storefront, UploadSimple, UsersThree } from "@phosphor-icons/react";
 import { IconButton, Button, BottomSheet } from "@looq-store/shared/ui";
 import { useAdmin } from "../lib/context";
 import { AskAIButton, AssistantPanel } from "../assistant";
@@ -15,6 +15,7 @@ const NAV = [
   { to: "/orders", label: "Orders", icon: Receipt },
   { to: "/homepage", label: "Homepage", icon: Layout },
   { to: "/storefront", label: "Storefront", icon: Storefront },
+  { to: "/branding", label: "Branding", icon: PaintBrush },
   { to: "/ads", label: "Ads", icon: Megaphone },
   { to: "/source", label: "Source", icon: PlugsConnected, end: true },
   { to: "/source/mapping", label: "Map columns", icon: Columns },
@@ -25,11 +26,13 @@ const SETTINGS = [
   { to: "/settings/auth", label: "Sign-in & accounts", icon: LockKey },
   { to: "/settings/users", label: "Users", icon: UsersThree },
   { to: "/settings/store", label: "Store", icon: Gear },
+  { to: "/settings/orders", label: "Orders", icon: ShoppingBag },
+  { to: "/settings/integrations", label: "Integrations", icon: ShareNetwork },
 ];
 const PRIMARY = NAV.slice(0, 4); // mobile tab bar; the rest live in the "More" sheet
 const MORE = NAV.slice(4);
 /** Pages with a side-by-side live preview get extra width. */
-const WIDE = ["/homepage", "/storefront", "/ads", "/source/mapping"];
+const WIDE = ["/homepage", "/storefront", "/branding", "/ads", "/source/mapping"];
 
 const SPRING = { type: "spring", stiffness: 420, damping: 36 };
 

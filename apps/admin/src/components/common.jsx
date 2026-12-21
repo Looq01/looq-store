@@ -84,11 +84,11 @@ export function Pill({ tone = "neutral", children, className = "" }) {
 
 const STATUS_TONE = {
   active: "success", draft: "warning", archived: "neutral",
-  pending: "warning", paid: "success", processing: "accent", shipped: "accent", delivered: "success", cancelled: "danger", refunded: "neutral",
+  pending: "warning", awaiting_payment: "warning", paid: "success", processing: "accent", shipped: "accent", delivered: "success", cancelled: "danger", refunded: "neutral",
   unpaid: "warning", failed: "danger",
 };
 export function StatusPill({ status }) {
-  return <Pill tone={STATUS_TONE[status] || "neutral"}><span className="capitalize">{status}</span></Pill>;
+  return <Pill tone={STATUS_TONE[status] || "neutral"}><span className="capitalize">{String(status || "").replace(/_/g, " ")}</span></Pill>;
 }
 
 export function CopyButton({ text, label = "Copy", size = "sm", variant = "secondary", className = "" }) {
