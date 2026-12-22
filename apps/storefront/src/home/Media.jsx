@@ -25,5 +25,6 @@ export function LazyVideo({ src, poster, label, className = "" }) {
 export default function Media({ media, priority = false, maxWidth = 1920, sizes = "100vw", alt }) {
   if (!media?.url) return <div className="h-full w-full bg-tile" aria-hidden="true" />;
   if (media.kind === "video") return <LazyVideo src={media.url} poster={media.poster} label={alt ?? media.alt} />;
-  return <StoreImg src={media.url} alt={alt ?? media.alt ?? ""} ratio={null} priority={priority} maxWidth={maxWidth} sizes={sizes} />;
+  // Banners are mostly people: keep the upper part (faces) in frame when a tall photo is cropped wide.
+  return <StoreImg src={media.url} alt={alt ?? media.alt ?? ""} ratio={null} priority={priority} maxWidth={maxWidth} sizes={sizes} imgClassName="object-[center_25%]" />;
 }
