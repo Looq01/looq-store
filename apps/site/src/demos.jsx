@@ -196,55 +196,144 @@ export const MODES = [
   { id: "card", label: "Your own gateway", icon: CreditCard, title: "Plug in your own payment provider", text: "Connect your Stripe or Razorpay keys for a full checkout. Money goes straight to you; looq never holds it." },
 ];
 
-function OrderScreen({ mode }) {
-  if (mode === "wa" || mode === "tg") {
-    const wa = mode === "wa";
-    return (
-      <div className="flex h-full flex-col" style={{ background: wa ? "#efeae2" : "#dfe9f3" }}>
-        <div className="flex items-center gap-2 px-4 pb-3 pt-10 text-white" style={{ background: wa ? "#075e54" : "#2aabee" }}>
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 text-[13px] font-bold">M</span>
-          <div><p className="text-[13px] font-semibold">Mira Studio</p><p className="text-[10px] opacity-80">online</p></div>
+/* Each payment option plays as a short story. PHASES are the moments (ms) the story moves on; STEPS are the three
+ * lines on the left, each lit from a phase. The phone and the list share one clock so they always agree. */
+const PHASES = { wa: [0, 1100, 1700, 2700, 3500, 4500, 5600], tg: [0, 1100, 1700, 2700, 3500, 4500, 5600], upi: [0, 700, 3300], card: [0, 400, 1100, 1800, 2500, 3300, 4300] };
+const STEPS = {
+  wa: [["Shopper taps Order on WhatsApp", 1], ["The order lands in your chat, written for you", 2], ["You agree on payment and delivery", 4]],
+  tg: [["Shopper taps Order on Telegram", 1], ["The order lands in your chat, written for you", 2], ["You agree on payment and delivery", 4]],
+  upi: [["Order confirmed", 0], ["Shopper scans your own UPI QR", 1], ["Money goes straight to your bank", 2]],
+  card: [["Shopper fills in the address", 1], ["Pays with card or UPI on your provider", 4], ["Paid to you, never through looq", 6]],
+};
+const STORY_MS = 7200;
+
+function usePhase(mode, run) {
+  const reduced = useReducedMotion();
+  const times = PHASES[mode];
+  const [p, setP] = useState(reduced ? times.length - 1 : 0);
+  useEffect(() => {
+    if (reduced) { setP(times.length - 1); return undefined; }
+    setP(0);
+    if (!run) return undefined;
+    const ts = times.slice(1).map((t, i) => setTimeout(() => setP(i + 1), t));
+    return () => ts.forEach(clearTimeout);
+  }, [mode, run, reduced, times]);
+  return p;
+}
+
+const Dots = ({ dark }) => (
+  <span className="inline-flex gap-1" aria-hidden="true">
+    {[0, 1, 2].map((i) => <motion.span key={i} className={`h-1.5 w-1.5 rounded-full ${dark ? "bg-white/80" : "bg-ink-muted"}`} animate={{ y: [0, -3, 0], opacity: [0.5, 1, 0.5] }} transition={{ duration: 0.7, repeat: Infinity, delay: i * 0.14 }} />)}
+  </span>
+);
+const pop = { initial: { opacity: 0, y: 14, scale: 0.92 }, animate: { opacity: 1, y: 0, scale: 1 }, transition: { type: "spring", stiffness: 420, damping: 30 } };
+
+function ChatStory({ wa, p }) {
+  const brand = wa ? "#075e54" : "#2aabee";
+  const mine = wa ? "#d9fdd3" : "#e1f3ff";
+  return (
+    <div className="relative h-full overflow-hidden">
+      {/* 1. the product page with the order button */}
+      <motion.div className="absolute inset-0 flex flex-col bg-white px-4 pt-10" animate={{ x: p >= 2 ? "-30%" : "0%", opacity: p >= 2 ? 0 : 1 }} transition={{ duration: 0.45, ease }}>
+        <img src={IMG.shirt} alt="" className="h-[210px] w-full rounded-[14px] object-cover" />
+        <p className="mt-3 text-[15px] font-bold">Linen shirt</p>
+        <p className="text-[13px] text-ink-muted">₹1,799 · in stock</p>
+        <div className="mt-3 flex gap-1.5">{["S", "M", "L", "XL"].map((z) => <span key={z} className={`grid h-8 w-9 place-items-center rounded-[8px] border text-[12px] font-semibold ${z === "M" ? "border-ink bg-ink text-white" : "border-border"}`}>{z}</span>)}</div>
+        <div className="relative mt-auto mb-5">
+          <motion.div animate={{ scale: p === 1 ? 0.95 : 1 }} transition={{ duration: 0.15 }} className="flex items-center justify-center gap-2 rounded-pill py-3 text-[13px] font-semibold text-white" style={{ background: wa ? "#25d366" : "#2aabee" }}>
+            {wa ? <WhatsappLogo size={17} weight="fill" /> : <TelegramLogo size={17} weight="fill" />} Order on {wa ? "WhatsApp" : "Telegram"}
+          </motion.div>
+          {p === 1 && <motion.span className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/60" initial={{ scale: 0.2, opacity: 0.9 }} animate={{ scale: 3, opacity: 0 }} transition={{ duration: 0.6 }} />}
         </div>
-        <div className="flex-1 space-y-2 p-3 text-[12px]">
-          <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} className="ml-auto max-w-[88%] rounded-[12px] rounded-tr-[4px] p-2.5 shadow-sm" style={{ background: wa ? "#d9fdd3" : "#e1f3ff" }}>
-            <img src={IMG.shirt} alt="" className="mb-2 h-24 w-full rounded-[8px] object-cover" />
-            <p className="font-semibold">New order #1042</p>
-            <p>Linen shirt · M × 1 · ₹1,799</p>
-            <p className="text-[#027eb5] underline">mirastudio.looqstore.com/p/linen-shirt</p>
-            <p className="mt-1">Priya Sharma · +91 98xxx xx210</p>
-            <p>12 MG Road, Pune 411001</p>
-            <p className="mt-1 flex items-center justify-end gap-1 text-[10px] text-ink-muted">10:42 <Check size={11} weight="bold" className="text-[#53bdeb]" /></p>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.1 }} className="max-w-[80%] rounded-[12px] rounded-tl-[4px] bg-white p-2.5 shadow-sm">
-            Thanks Priya! Pay by UPI or choose cash on delivery. Ships tomorrow.
-          </motion.div>
+      </motion.div>
+      {/* 2. the chat */}
+      <motion.div className="absolute inset-0 flex flex-col" style={{ background: wa ? "#efeae2" : "#dfe9f3" }} initial={false} animate={{ x: p >= 2 ? "0%" : "100%" }} transition={{ duration: 0.45, ease }}>
+        <div className="flex items-center gap-2 px-4 pb-3 pt-10 text-white" style={{ background: brand }}>
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 text-[13px] font-bold">M</span>
+          <div><p className="text-[13px] font-semibold">Mira Studio</p><p className="text-[10px] opacity-80">{p === 4 ? "typing…" : "online"}</p></div>
+        </div>
+        <div className="flex-1 space-y-2 overflow-hidden p-3 text-[12px]">
+          {p >= 2 && (
+            <motion.div {...pop} className="ml-auto max-w-[88%] rounded-[12px] rounded-tr-[4px] p-2.5 shadow-sm" style={{ background: mine }}>
+              <img src={IMG.shirt} alt="" className="mb-2 h-20 w-full rounded-[8px] object-cover" />
+              <p className="font-semibold">New order #1042</p>
+              <p>Linen shirt · M × 1 · ₹1,799</p>
+              <p className="text-[#027eb5] underline">mirastudio.looqstore.com/p/linen-shirt</p>
+              <p className="mt-1">Priya Sharma · 12 MG Road, Pune</p>
+              <p className="mt-1 flex items-center justify-end gap-0.5 text-[10px] text-ink-muted">10:42
+                <motion.span animate={{ color: p >= 3 ? "#53bdeb" : "#8696a0" }} className="inline-flex"><Check size={11} weight="bold" />{p >= 3 && <Check size={11} weight="bold" className="-ml-1.5" />}</motion.span>
+              </p>
+            </motion.div>
+          )}
+          {p === 4 && <motion.div {...pop} className="w-fit rounded-[12px] rounded-tl-[4px] bg-white px-3 py-2.5 shadow-sm"><Dots /></motion.div>}
+          {p >= 5 && <motion.div {...pop} className="max-w-[80%] rounded-[12px] rounded-tl-[4px] bg-white p-2.5 shadow-sm">Thanks Priya! Pay by UPI or cash on delivery. Ships tomorrow 📦</motion.div>}
+          {p >= 6 && (
+            <motion.div {...pop} className="ml-auto flex max-w-[80%] items-center gap-2 rounded-[12px] rounded-tr-[4px] p-2.5 shadow-sm" style={{ background: mine }}>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-success text-white"><Check size={14} weight="bold" /></span>
+              <span><span className="block font-semibold">Paid ₹1,799 by UPI</span><span className="text-[10px] text-ink-muted">to mirastudio@upi</span></span>
+            </motion.div>
+          )}
         </div>
         <div className="m-2 flex items-center gap-2 rounded-pill bg-white px-3 py-2 text-[12px] text-ink-muted">Message<span className="ml-auto grid h-7 w-7 place-items-center rounded-full text-white" style={{ background: wa ? "#25d366" : "#2aabee" }}><PaperPlaneRight size={13} weight="fill" /></span></div>
-      </div>
-    );
-  }
+      </motion.div>
+    </div>
+  );
+}
+
+function OrderScreen({ mode, p }) {
+  if (mode === "wa" || mode === "tg") return <ChatStory wa={mode === "wa"} p={p} />;
   if (mode === "upi") {
     return (
-      <div className="flex h-full flex-col items-center px-5 pt-12 text-center">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-success text-white"><Check size={24} weight="bold" /></span>
+      <div className="relative flex h-full flex-col items-center px-5 pt-12 text-center">
+        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 360, damping: 16 }} className="grid h-12 w-12 place-items-center rounded-full bg-success text-white"><Check size={24} weight="bold" /></motion.span>
         <p className="mt-3 text-[16px] font-bold">Order sent to Mira Studio</p>
         <p className="mt-1 text-[12px] text-ink-muted">Want to pay now? Scan with any UPI app.</p>
-        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.3, type: "spring", stiffness: 220, damping: 18 }} className="mt-5 rounded-card border border-border p-3">
+        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: p >= 1 ? 1 : 0.8, opacity: p >= 1 ? 1 : 0 }} transition={{ type: "spring", stiffness: 220, damping: 18 }} className="relative mt-5 overflow-hidden rounded-card border border-border p-3">
           <FakeQr />
+          {p === 1 && <motion.span className="absolute inset-x-2 h-0.5 rounded-full bg-success shadow-[0_0_12px_2px_rgba(34,197,94,.6)]" initial={{ top: "8%" }} animate={{ top: ["8%", "92%", "8%"] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} />}
         </motion.div>
         <p className="mt-3 text-[13px] font-semibold">₹1,799 · mirastudio@upi</p>
         <p className="mt-4 text-[11px] text-ink-muted">Or pay on delivery. The seller confirms on WhatsApp.</p>
+        <AnimatePresence>
+          {p >= 2 && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 backdrop-blur-sm">
+              <span className="relative grid h-20 w-20 place-items-center">
+                <motion.span className="absolute inset-0 rounded-full bg-success/25" initial={{ scale: 0.6, opacity: 1 }} animate={{ scale: 1.8, opacity: 0 }} transition={{ duration: 1.2, repeat: Infinity }} />
+                <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 14 }} className="grid h-16 w-16 place-items-center rounded-full bg-success text-white"><Check size={32} weight="bold" /></motion.span>
+              </span>
+              <p className="mt-4 text-[18px] font-extrabold">Paid ₹1,799</p>
+              <p className="mt-1 text-[12px] text-ink-muted">Straight to Mira Studio's bank</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   }
+  const fields = [["Name", "Priya Sharma", 1], ["Phone", "+91 98xxx xx210", 2], ["Address", "12 MG Road, Pune 411001", 3]];
   return (
-    <div className="flex h-full flex-col px-4 pt-11">
+    <div className="relative flex h-full flex-col px-4 pt-11">
       <p className="text-[15px] font-bold">Checkout</p>
       <div className="mt-3 flex items-center gap-3 rounded-tile bg-tile p-2"><img src={IMG.shirt} alt="" className="h-12 w-12 rounded-[8px] object-cover" /><div className="text-[12px]"><p className="font-semibold">Linen shirt · M</p><p className="text-ink-muted">₹1,799</p></div></div>
-      {["Name", "Phone", "Address"].map((f, i) => <motion.div key={f} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 * i }} className="mt-2.5 rounded-tile border border-border px-3 py-2.5 text-[12px] text-ink-muted">{f}</motion.div>)}
-      <div className="mt-3 rounded-tile border border-ink px-3 py-2.5 text-[12px]"><span className="font-semibold">Card</span> · •••• 4242</div>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="mt-auto mb-4 rounded-pill bg-ink py-3 text-center text-[13px] font-semibold text-white">Pay ₹1,799</motion.div>
+      {fields.map(([f, v, at]) => (
+        <div key={f} className={`mt-2.5 rounded-tile border px-3 py-1.5 text-[12px] transition-colors ${p === at ? "border-ink" : "border-border"}`}>
+          <span className="block text-[10px] text-ink-muted">{f}</span>
+          <span className="block h-4">{p >= at ? <motion.span initial={{ clipPath: "inset(0 100% 0 0)" }} animate={{ clipPath: "inset(0 0% 0 0)" }} transition={{ duration: 0.5, ease: "linear" }} className="inline-block">{v}</motion.span> : null}</span>
+        </div>
+      ))}
+      <div className={`mt-3 rounded-tile border px-3 py-2.5 text-[12px] transition-colors ${p >= 4 ? "border-ink" : "border-border text-ink-muted"}`}><span className="font-semibold">UPI / Card</span> · your Razorpay</div>
+      <motion.div animate={{ scale: p === 5 ? 0.96 : 1 }} className="mt-auto mb-4 flex h-11 items-center justify-center gap-2 rounded-pill bg-ink text-[13px] font-semibold text-white">
+        {p === 5 ? <motion.span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white" animate={{ rotate: 360 }} transition={{ duration: 0.7, repeat: Infinity, ease: "linear" }} /> : "Pay ₹1,799"}
+      </motion.div>
       <p className="-mt-2 mb-4 text-center text-[10px] text-ink-muted">Paid to Mira Studio through their own provider</p>
+      <AnimatePresence>
+        {p >= 6 && (
+          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="absolute inset-x-3 bottom-3 rounded-[18px] bg-white p-4 text-center shadow-[0_-10px_40px_-10px_rgba(0,0,0,.25)]">
+            <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 14, delay: 0.1 }} className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-success text-white"><Check size={24} weight="bold" /></motion.span>
+            <p className="mt-2 text-[15px] font-extrabold">Payment successful</p>
+            <p className="text-[11px] text-ink-muted">Order #1042 · Mira Studio will ship it tomorrow</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -265,15 +354,18 @@ export function OrderModes() {
   const on = useOnScreen(ref);
   const [hover, setHover] = useState(false);
   const [pick, setPick] = useState(null);
-  const n = useTick(4800, on && !hover && pick === null);
+  const n = useTick(STORY_MS, on && !hover && pick === null);
   const idx = pick ?? n % MODES.length;
   const m = MODES[idx];
+  const [replay, setReplay] = useState(0);
+  const p = usePhase(m.id, on ? `${idx}-${n}-${replay}` : false);
+  const choose = (i) => { setPick(i); setReplay((r) => r + 1); };
   return (
     <div ref={ref} className="grid items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-16" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <div>
         <div role="tablist" aria-label="Ways shoppers can order" className="flex flex-wrap gap-2">
           {MODES.map((x, i) => (
-            <button key={x.id} role="tab" aria-selected={i === idx} onClick={() => setPick(i)}
+            <button key={x.id} role="tab" aria-selected={i === idx} onClick={() => choose(i)}
               className={`relative inline-flex h-11 items-center gap-2 rounded-pill px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${i === idx ? "text-white" : "bg-tile text-ink hover:bg-border"}`}>
               {i === idx && <motion.span layoutId="mode-pill" className="absolute inset-0 rounded-pill bg-ink" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
               <x.icon size={18} weight={i === idx ? "fill" : "regular"} className="relative" /><span className="relative">{x.label}</span>
@@ -284,16 +376,29 @@ export function OrderModes() {
           <motion.div key={m.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease }} className="mt-8 max-w-[520px]">
             <h3 className="text-[28px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">{m.title}</h3>
             <p className="mt-3 text-[17px] leading-7 text-ink-muted">{m.text}</p>
+            <ol className="mt-6 space-y-2.5">
+              {STEPS[m.id].map(([t, at], i) => {
+                const done = p >= at;
+                return (
+                  <li key={t} className="flex items-center gap-3">
+                    <span className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[12px] font-bold transition-colors duration-300 ${done ? "border-success bg-success text-white" : "border-border bg-white text-ink-muted"}`}>
+                      {done ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 20 }}><Check size={14} weight="bold" /></motion.span> : i + 1}
+                    </span>
+                    <span className={`text-[15px] transition-colors duration-300 ${done ? "font-semibold text-ink" : "text-ink-muted"}`}>{t}</span>
+                  </li>
+                );
+              })}
+            </ol>
           </motion.div>
         </AnimatePresence>
         <div className="mt-8 flex gap-1.5" aria-hidden="true">
-          {MODES.map((x, i) => <span key={x.id} className="h-1 w-10 overflow-hidden rounded-full bg-border">{i === idx && <motion.span key={`${idx}${n}`} className="block h-full bg-ink" initial={{ width: pick === null && !hover ? "0%" : "100%" }} animate={{ width: "100%" }} transition={{ duration: pick === null && !hover ? 4.8 : 0, ease: "linear" }} />}</span>)}
+          {MODES.map((x, i) => <span key={x.id} className="h-1 w-10 overflow-hidden rounded-full bg-border">{i === idx && <motion.span key={`${idx}${n}`} className="block h-full bg-ink" initial={{ width: pick === null && !hover ? "0%" : "100%" }} animate={{ width: "100%" }} transition={{ duration: pick === null && !hover ? STORY_MS / 1000 : 0, ease: "linear" }} />}</span>)}
         </div>
       </div>
       <Phone label={`Phone showing: ${m.title}`}>
         <AnimatePresence mode="wait">
           <motion.div key={m.id} className="absolute inset-0" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-            <OrderScreen mode={m.id} />
+            <OrderScreen mode={m.id} p={p} />
           </motion.div>
         </AnimatePresence>
       </Phone>
