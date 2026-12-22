@@ -21,6 +21,7 @@ import FilterSheet from "../filters/FilterSheet";
 import ActiveFilters from "../filters/ActiveFilters";
 import SearchBox from "../components/SearchBox";
 import AdSlot from "../ads/AdSlot";
+import MoreProducts from "../components/MoreProducts";
 import { useAds } from "../ads/AdsProvider";
 
 /** Insert one in-feed ad after every `everyN` products (never as the last item). */
@@ -149,6 +150,8 @@ export default function Listing() {
   if (!info?.breadcrumb?.length) crumbs.push({ label: committed.category ? catName : isSearch ? "Search" : "Shop" });
   const children = info?.children?.length ? info.children : (facets?.categories || []).map((c) => ({ handle: c.handle, name: c.name, productCount: c.count }));
   const side = desktop && filterable;
+  // A category, search or filter narrows the shop; once its matches run out, the rest of the shop follows below.
+  const narrowed = !!(committed.category || committed.q || n > 0);
 
   const clearFilters = () => onChangeNow({ ...CLEAR_PATCH });
   const removeChip = (c) => onChangeNow(c.patch);
@@ -162,11 +165,20 @@ export default function Listing() {
     );
   }
 
+  const sortSelect = (
+    <div className="ml-auto w-44 shrink-0 sm:w-60">
+      <Select label="Sort by" value={committed.sort} onChange={(v) => onChangeNow({ sort: v })} options={sorts.map((s) => ({ value: s.value, label: `Sort: ${s.label}` }))} />
+    </div>
+  );
+
   const grid = (
     loading && items.length === 0 ? <ProductGridSkeleton count={desktop ? 10 : 6} side={side} />
       : error && items.length === 0 ? <ErrorState error={error} onRetry={reload} />
       : items.length === 0 ? (
-        <EmptyState icon={isSearch ? MagnifyingGlass : SquaresFour} title={isSearch && committed.q ? `No results for “${committed.q}”` : "No products found"} description={n > 0 ? "Try removing a few filters." : isSearch ? "Check the spelling or try a more general search." : "Nothing here yet. Browse all products instead."} actionLabel={n > 0 ? "Clear filters" : "Browse all products"} onAction={n > 0 ? clearFilters : () => navigate("/shop")} />
+        <>
+          <EmptyState icon={isSearch ? MagnifyingGlass : SquaresFour} title={isSearch && committed.q ? `No results for “${committed.q}”` : "No products found"} description={n > 0 ? "Try removing a few filters." : isSearch ? "Check the spelling or try a more general search." : "Nothing here yet. Browse all products instead."} actionLabel={n > 0 ? "Clear filters" : "Browse all products"} onAction={n > 0 ? clearFilters : () => navigate("/shop")} />
+          {narrowed && <MoreProducts title="You might like these" side={side} />}
+        </>
       ) : (
         <>
           <VirtualGrid entries={entries} side={side} adContext={adContext} onAdCollapse={onAdCollapse} reveal={!saved} />
@@ -178,17 +190,22 @@ export default function Listing() {
               <Button variant="secondary" onClick={loadMore}>Try again</Button>
             </div>
           )}
-          {!hasMore && !loadingMore && !moreError && <p className="mt-10 text-center text-label text-ink-muted" role="status">You've reached the end · {total.toLocaleString("en-IN")} {total === 1 ? "product" : "products"}</p>}
+          {!hasMore && !loadingMore && !moreError && (narrowed
+            ? <MoreProducts exclude={items} side={side} />
+            : <p className="mt-10 text-center text-label text-ink-muted" role="status">That's everything in the shop for now.</p>)}
         </>
       )
   );
 
   return (
     <Container className="py-5 sm:py-6 lg:py-8">
-      <Breadcrumb items={crumbs} className="mb-3" />
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-        <h1 className="min-w-0 text-[26px] font-extrabold leading-9 tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-10">{title}</h1>
-        <p className="text-body text-ink-muted" aria-live="polite">{totalLabel}</p>
+      {crumbs.length > 2 && <Breadcrumb items={crumbs} className="mb-3" />}
+      <header className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <h1 className="text-[26px] font-extrabold leading-9 tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-10">{title}</h1>
+          <p className="mt-0.5 text-body text-ink-muted" aria-live="polite">{totalLabel}</p>
+        </div>
+        {desktop && sortSelect}
       </header>
 
       <Subcategories items={children} buildHref={categoryLink} />
@@ -198,7 +215,7 @@ export default function Listing() {
         Tablet / phone: a sticky bar right under the navbar (Filter left, Sort right; tablets also get search in the middle)
         that follows the navbar as it hides and shows, so filter + sort never scroll out of reach.
       */}
-      <div className="mb-4">
+      <div className={desktop && !chips.length ? "hidden" : "mb-4"}>
         <div className="sticky z-30 -mx-4 flex items-center gap-x-3 border-y border-border bg-bg/95 px-4 py-2.5 backdrop-blur transition-[top] duration-300 ease-ls-out md:-mx-6 md:px-6 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-3 lg:backdrop-blur-none" style={{ top: "var(--ls-sticky-top, 0px)" }}>
           {filterable && !desktop && (
             <Button variant="secondary" size="md" icon={FunnelSimple} onClick={() => setSheet(true)} aria-haspopup="dialog" className="shrink-0">
@@ -207,16 +224,14 @@ export default function Listing() {
           )}
           {tablet && <SearchBox className="min-w-0 flex-1" />}
           {desktop && <div className="min-w-0 flex-1 empty:hidden"><ActiveFilters chips={chips} onRemove={removeChip} onClear={clearFilters} /></div>}
-          <div className="ml-auto w-44 shrink-0 sm:w-60">
-            <Select label="Sort by" value={committed.sort} onChange={(v) => onChangeNow({ sort: v })} options={sorts.map((s) => ({ value: s.value, label: `Sort: ${s.label}` }))} />
-          </div>
+          {!desktop && sortSelect}
         </div>
         {!desktop && chips.length > 0 && <div className="pt-3"><ActiveFilters chips={chips} onRemove={removeChip} onClear={clearFilters} /></div>}
       </div>
 
       <div className={filterable ? "lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[270px_minmax(0,1fr)] xl:gap-12" : ""}>
         {desktop && filterable && (
-          <aside ref={aside} aria-label="Filters" style={{ top: "calc(var(--ls-sticky-top, 0px) + 1rem)", maxHeight: "calc(100dvh - var(--ls-sticky-top, 0px) - 2rem)" }} className={`sticky self-start overflow-y-auto pr-3 transition-[top] duration-300 ease-ls-out ${tall ? "overscroll-contain" : ""}`}>
+          <aside ref={aside} aria-label="Filters" style={{ top: "calc(var(--ls-sticky-top, 0px) + 1rem)", maxHeight: "calc(100dvh - var(--ls-sticky-top, 0px) - 2rem)" }} className={`no-scrollbar sticky self-start overflow-y-auto pr-3 transition-[top] duration-300 ease-ls-out ${tall ? "overscroll-contain" : ""}`}>
             <FilterPanel layout="sidebar" filters={committed} facets={facets} total={total} onApply={applyAll} money={money} categoryInfo={info} categoryHref={categoryLink} loading={loading} />
           </aside>
         )}

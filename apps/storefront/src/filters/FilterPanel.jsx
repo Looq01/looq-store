@@ -34,7 +34,8 @@ function Groups({ filters: f, facets, onChange, money, categoryInfo, categoryHre
   }
 
   const cats = facets.categories || [];
-  const showCats = cats.length > 0 || !!f.category;
+  // Sub-categories only: the parent path is already in the menu and the breadcrumb.
+  const showCats = cats.length > 0;
   const price = facets.price;
   const rating = (facets.rating || []).filter((r) => r.min > 0);
   const discount = (facets.discount || []).filter((d) => d.min > 0);
