@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  ChatCircleDots, Check, CreditCard, Globe, Lock, PaperPlaneRight, QrCode, ShoppingBag, Sparkle, Storefront, Table, TelegramLogo, WhatsappLogo,
+  ChatCircleDots, Check, CreditCard, Desktop, DeviceMobile, Globe, Heart, Lock, PaperPlaneRight, QrCode, ShoppingBag, Sparkle, Storefront, Table, TelegramLogo, WhatsappLogo,
 } from "@phosphor-icons/react";
-import { IMG } from "./lib";
+import { IMG, useMedia } from "./lib";
 import { ease, useOnScreen, useTick, useTyped } from "./ui";
 
 /* ---------- shared bits ---------- */
@@ -346,81 +346,205 @@ export function AiChat() {
 
 /* ---------- branding playground (interactive) ---------- */
 
-const SWATCHES = ["#111111", "#d6001c", "#e2553f", "#2563eb", "#7c3aed", "#15803d", "#b45309"];
+/* The same eight looks, backgrounds, fonts and corners the admin offers (apps/admin/src/lib/storefront.js). */
+const BGS = {
+  white: { bg: "#ffffff", surface: "#ffffff", tile: "#f4f4f5", ink: "#111111", muted: "#6b7280", border: "#ececec" },
+  warm: { bg: "#faf6f0", surface: "#fffdf9", tile: "#f1ebe1", ink: "#1c1917", muted: "#78716c", border: "#ebe3d6" },
+  cool: { bg: "#f2f6fa", surface: "#ffffff", tile: "#e4ebf3", ink: "#0f172a", muted: "#64748b", border: "#dde5ee" },
+  blush: { bg: "#fdf5f4", surface: "#fffafa", tile: "#f7e6e3", ink: "#1f1315", muted: "#7c6468", border: "#f0dedb" },
+  sage: { bg: "#f5f7f2", surface: "#fbfcf9", tile: "#e5eadc", ink: "#14190f", muted: "#66705c", border: "#e1e6d8" },
+  night: { bg: "#111113", surface: "#18181b", tile: "#232327", ink: "#f5f5f5", muted: "#a1a1aa", border: "#2a2a2e" },
+};
+const FONTS = {
+  inter: { family: "Inter, system-ui, sans-serif", weight: 800, track: "-0.02em" },
+  "serif-sans": { family: "Georgia, 'Times New Roman', serif", weight: 600, track: "-0.01em" },
+  rounded: { family: "ui-rounded, 'Nunito', 'Trebuchet MS', system-ui, sans-serif", weight: 800, track: "-0.01em" },
+  elegant: { family: "Didot, 'Bodoni MT', 'Bodoni 72', 'Playfair Display', Georgia, serif", weight: 500, track: "0" },
+  bold: { family: "'Arial Black', Impact, system-ui, sans-serif", weight: 900, track: "-0.02em" },
+};
+const CORNERS = { sharp: { card: 2, btn: 2 }, soft: { card: 12, btn: 10 }, round: { card: 20, btn: 999 } };
+const LOOKS = [
+  { id: "clean", label: "Clean", note: "Simple and bright", accent: "#111111", bg: "white", font: "inter", corners: "soft" },
+  { id: "boutique", label: "Boutique", note: "Warm and classic", accent: "#b45309", bg: "warm", font: "serif-sans", corners: "soft" },
+  { id: "festive", label: "Festive", note: "Ethnic and wedding wear", accent: "#be185d", bg: "blush", font: "elegant", corners: "round" },
+  { id: "fresh", label: "Fresh", note: "Natural and friendly", accent: "#15803d", bg: "sage", font: "rounded", corners: "round" },
+  { id: "bold", label: "Bold", note: "Loud sale energy", accent: "#d6001c", bg: "white", font: "bold", corners: "sharp" },
+  { id: "editorial", label: "Editorial", note: "Like a magazine", accent: "#111111", bg: "white", font: "elegant", corners: "sharp" },
+  { id: "coastal", label: "Coastal", note: "Calm and cool", accent: "#1d4ed8", bg: "cool", font: "inter", corners: "round" },
+  { id: "night", label: "Night", note: "Dark and premium", accent: "#7c3aed", bg: "night", font: "inter", corners: "soft" },
+];
+const SWATCHES = ["#111111", "#d6001c", "#be185d", "#e2553f", "#b45309", "#15803d", "#1d4ed8", "#7c3aed"];
 const slug = (s) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "").slice(0, 24) || "yourstore";
+const CATS = [["Dresses", IMG.dress], ["Shirts", IMG.shirt], ["Jackets", IMG.jacket], ["Shoes", IMG.sneakers]];
+
+function LookCard({ look, on, onPick }) {
+  const c = BGS[look.bg]; const f = FONTS[look.font]; const r = CORNERS[look.corners];
+  return (
+    <button type="button" onClick={onPick} aria-pressed={on} title={look.note}
+      className={`group rounded-[14px] border p-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${on ? "border-ink ring-1 ring-ink" : "border-border hover:border-ink/40"}`}>
+      <span className="block overflow-hidden rounded-[9px] border" style={{ background: c.bg, borderColor: c.border }} aria-hidden="true">
+        <span className="block h-1.5" style={{ background: look.accent }} />
+        <span className="flex items-end justify-between px-2 pb-2 pt-1.5">
+          <span className="text-[17px] leading-none" style={{ fontFamily: f.family, fontWeight: f.weight, color: c.ink }}>Aa</span>
+          <span className="h-3.5 w-7" style={{ background: look.accent, borderRadius: Math.min(r.btn, 7) }} />
+        </span>
+      </span>
+      <span className="mt-1.5 block px-0.5 pb-0.5 text-[12px] font-semibold leading-4 text-ink">{look.label}</span>
+    </button>
+  );
+}
+
+/** A small but faithful storefront: announcement, nav, hero, categories, products. `phone` stacks it narrow. */
+function MiniStore({ name, look, accent, layout, phone }) {
+  const c = BGS[look.bg]; const f = FONTS[look.font]; const r = CORNERS[look.corners];
+  const H = { fontFamily: f.family, fontWeight: f.weight, letterSpacing: f.track };
+  const store = name.trim() || "Your store";
+  const tr = { transition: "background-color .45s ease, color .45s ease, border-color .45s ease, border-radius .35s ease" };
+  const items = PRODUCTS.slice(0, phone ? 4 : 6);
+  return (
+    <div style={{ background: c.bg, color: c.ink, ...tr }} className="text-left">
+      <p className="px-3 py-1.5 text-center text-[11px] font-semibold text-white" style={{ background: accent, ...tr }}>Free shipping on orders over ₹1,999</p>
+      <div className="flex items-center gap-3 border-b px-4 py-3" style={{ background: c.surface, borderColor: c.border, ...tr }}>
+        <span className="grid h-7 w-7 shrink-0 place-items-center text-[13px] font-bold text-white" style={{ background: accent, borderRadius: r.btn === 999 ? 999 : r.card / 1.5 + 2, ...tr }}>{store[0].toUpperCase()}</span>
+        <span className="min-w-0 truncate text-[16px]" style={H}>{store}</span>
+        {!phone && <span className="ml-4 hidden gap-4 text-[12px] md:flex" style={{ color: c.muted }}><span>New in</span><span>Women</span><span>Men</span><span style={{ color: accent }}>Sale</span></span>}
+        <span className="ml-auto flex gap-3" style={{ color: c.ink }}><Heart size={17} /><ShoppingBag size={17} /></span>
+      </div>
+      <div className={phone ? "p-3" : "p-4 sm:p-5"}>
+        <AnimatePresence mode="wait" initial={false}>
+          {layout === "grid" ? (
+            <motion.div key="grid" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}
+              className="relative overflow-hidden" style={{ borderRadius: r.card, ...tr }}>
+              <img src={IMG.hero} alt="" className={`w-full object-cover ${phone ? "h-[200px]" : "h-[230px]"}`} style={{ objectPosition: "center 30%" }} />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent" />
+              <div className="absolute inset-0 flex flex-col justify-center p-5 text-white">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] opacity-85">New season</p>
+                <p className={`mt-1 max-w-[16ch] leading-[1.05] ${phone ? "text-[22px]" : "text-[28px]"}`} style={H}>Summer edit by {store}</p>
+                <span className="mt-3 w-fit px-4 py-2 text-[12px] font-semibold text-white" style={{ background: accent, borderRadius: r.btn, ...tr }}>Shop now</span>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div key="ed" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}
+              className={`grid items-center gap-4 ${phone ? "" : "grid-cols-2"}`}>
+              <img src={IMG.hero} alt="" className={`w-full object-cover ${phone ? "h-[180px]" : "h-[240px]"}`} style={{ borderRadius: r.card, objectPosition: "center 30%", ...tr }} />
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>The linen issue</p>
+                <p className={`mt-1.5 leading-[1.08] ${phone ? "text-[22px]" : "text-[28px]"}`} style={H}>Made slowly, worn often.</p>
+                <p className="mt-2 text-[12px] leading-5" style={{ color: c.muted }}>Hand-finished pieces from {store}, made in small batches.</p>
+                <span className="mt-3 inline-block px-4 py-2 text-[12px] font-semibold text-white" style={{ background: accent, borderRadius: r.btn, ...tr }}>Explore the edit</span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <p className="mt-5 text-[15px]" style={H}>Shop by category</p>
+        <div className="mt-2.5 flex gap-3">
+          {CATS.map(([l, src]) => (
+            <span key={l} className="flex flex-col items-center gap-1">
+              <img src={src} alt="" className={`${phone ? "h-12 w-12" : "h-14 w-14"} rounded-full border object-cover`} style={{ borderColor: c.border, ...tr }} />
+              <span className="text-[10px]" style={{ color: c.muted }}>{l}</span>
+            </span>
+          ))}
+        </div>
+        <div className="mt-4 flex items-baseline justify-between"><p className="text-[15px]" style={H}>New arrivals</p><span className="text-[11px] font-semibold" style={{ color: accent }}>View all →</span></div>
+        <div className={`mt-2.5 grid gap-3 ${phone ? "grid-cols-2" : "grid-cols-3"}`}>
+          {items.map((p, i) => (
+            <div key={p.name}>
+              <div className="relative overflow-hidden" style={{ borderRadius: r.card, background: c.tile, ...tr }}>
+                <img src={p.img} alt="" className="aspect-[4/5] w-full object-cover" />
+                {i === 0 && <span className="absolute left-2 top-2 px-2 py-0.5 text-[9px] font-bold uppercase text-white" style={{ background: accent, borderRadius: r.btn, ...tr }}>New</span>}
+                {i === 2 && <span className="absolute left-2 top-2 px-2 py-0.5 text-[9px] font-bold uppercase text-white" style={{ background: accent, borderRadius: r.btn, ...tr }}>20% off</span>}
+                <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-white/90 text-[#111]"><Heart size={12} /></span>
+              </div>
+              <p className="mt-1.5 truncate text-[12px] font-semibold">{p.name}</p>
+              <p className="text-[12px]" style={{ color: c.muted }}>{p.price}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="border-t py-2.5 text-center text-[10px]" style={{ borderColor: c.border, color: c.muted, ...tr }}>Powered by looq</p>
+    </div>
+  );
+}
+
+function Seg({ value, onChange, options, id }) {
+  return (
+    <div className="inline-flex rounded-pill bg-tile p-1">
+      {options.map(([v, l, Icon]) => (
+        <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={value === v}
+          className={`relative inline-flex h-8 items-center gap-1.5 rounded-pill px-3.5 text-[13px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${value === v ? "text-white" : "text-ink"}`}>
+          {value === v && <motion.span layoutId={id} className="absolute inset-0 rounded-pill bg-ink" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+          {Icon && <Icon size={14} className="relative" />}<span className="relative">{l}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function BrandPlayground() {
   const [name, setName] = useState("Mira Studio");
-  const [colour, setColour] = useState("#e2553f");
+  const [lookId, setLookId] = useState("festive");
+  const look = LOOKS.find((l) => l.id === lookId);
+  const [accent, setAccent] = useState(look.accent);
   const [layout, setLayout] = useState("grid");
+  const [device, setDevice] = useState("desktop");
+  const wide = useMedia("(min-width: 1024px)");
+  const phone = !wide || device === "phone";
   const sub = slug(name);
+  const pick = (l) => { setLookId(l.id); setAccent(l.accent); };
+  const custom = !SWATCHES.includes(accent.toLowerCase());
   return (
-    <div className="grid gap-8 lg:grid-cols-[360px_1fr] lg:gap-12">
-      <div className="space-y-6 rounded-[24px] border border-border bg-white p-6">
+    <div className="grid items-start gap-8 lg:grid-cols-[380px_1fr] lg:gap-12">
+      <div className="space-y-6 rounded-[24px] border border-border bg-white p-5 sm:p-6 lg:sticky lg:top-24">
         <div>
           <label htmlFor="pg-name" className="text-label font-semibold">Store name</label>
-          <input id="pg-name" value={name} maxLength={32} onChange={(e) => setName(e.target.value)}
+          <input id="pg-name" value={name} maxLength={32} onChange={(e) => setName(e.target.value)} placeholder="Your store"
             className="mt-2 h-12 w-full rounded-tile border border-border bg-white px-4 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink" />
-          <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-muted"><Globe size={14} /> Your address: <span className="font-semibold text-ink">{sub}.looqstore.com</span></p>
+          <p className="mt-2 flex min-w-0 items-center gap-1.5 text-[13px] text-ink-muted"><Globe size={14} className="shrink-0" /> <span className="truncate">Your address: <span className="font-semibold text-ink">{sub}.looqstore.com</span></span></p>
         </div>
+        <fieldset>
+          <legend className="text-label font-semibold">Pick a look</legend>
+          <div className="mt-3 grid grid-cols-4 gap-2">{LOOKS.map((l) => <LookCard key={l.id} look={l} on={l.id === lookId} onPick={() => pick(l)} />)}</div>
+          <p className="mt-2.5 text-[13px] text-ink-muted" aria-live="polite"><span className="font-semibold text-ink">{look.label}:</span> {look.note.toLowerCase()}.</p>
+        </fieldset>
         <fieldset>
           <legend className="text-label font-semibold">Brand colour</legend>
-          <div className="mt-3 flex flex-wrap gap-2.5">
+          <div className="mt-3 flex flex-wrap items-center gap-[7px]">
             {SWATCHES.map((c) => (
-              <button key={c} type="button" onClick={() => setColour(c)} aria-label={`Colour ${c}`} aria-pressed={c === colour}
-                className={`h-9 w-9 rounded-full transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${c === colour ? "ring-2 ring-ink ring-offset-2" : ""}`} style={{ background: c }} />
-            ))}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend className="text-label font-semibold">Home layout</legend>
-          <div className="mt-3 inline-flex rounded-pill bg-tile p-1">
-            {[["grid", "Grid"], ["editorial", "Editorial"]].map(([v, l]) => (
-              <button key={v} type="button" onClick={() => setLayout(v)} aria-pressed={layout === v}
-                className={`relative h-9 rounded-pill px-4 text-[13px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${layout === v ? "text-white" : "text-ink"}`}>
-                {layout === v && <motion.span layoutId="pg-layout" className="absolute inset-0 rounded-pill bg-ink" />}<span className="relative">{l}</span>
+              <button key={c} type="button" onClick={() => setAccent(c)} aria-label={`Colour ${c}`} aria-pressed={c === accent.toLowerCase()}
+                className={`grid h-7 w-7 place-items-center rounded-full transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${c === accent.toLowerCase() ? "ring-2 ring-ink ring-offset-2" : ""}`} style={{ background: c }}>
+                {c === accent.toLowerCase() && <Check size={14} weight="bold" className="text-white" />}
               </button>
             ))}
+            <label className={`relative grid h-7 w-7 cursor-pointer place-items-center rounded-full transition-transform hover:scale-110 ${custom ? "ring-2 ring-ink ring-offset-2" : ""}`}
+              style={{ background: custom ? accent : "conic-gradient(#f43f5e,#f59e0b,#22c55e,#06b6d4,#6366f1,#d946ef,#f43f5e)" }} title="Any colour">
+              <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Pick any colour" />
+              {custom && <Check size={14} weight="bold" className="text-white" />}
+            </label>
           </div>
         </fieldset>
-        <p className="text-caption text-ink-muted">This is a preview. In the admin you also set your logo, footer, pages and social links.</p>
-      </div>
-      <Browser url={`${sub}.looqstore.com`}>
-        <motion.div layout className="flex items-center justify-between px-5 py-3.5 text-white" animate={{ backgroundColor: colour }} transition={{ duration: 0.4 }}>
-          <span className="truncate text-[16px] font-bold">{name || "Your store"}</span>
-          <span className="flex gap-3"><Storefront size={18} /><ShoppingBag size={18} /></span>
-        </motion.div>
-        <div className="p-4 sm:p-5">
-          <AnimatePresence mode="wait">
-            {layout === "grid" ? (
-              <motion.div key="grid" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <div className="rounded-card p-5 text-white transition-colors" style={{ background: `linear-gradient(120deg, ${colour}, ${colour}cc)` }}>
-                  <p className="text-caption font-bold uppercase tracking-[0.12em] opacity-80">New season</p>
-                  <p className="mt-1 text-[22px] font-extrabold leading-tight">Summer edit by {name || "your store"}</p>
-                  <span className="mt-3 inline-block rounded-pill bg-white px-3 py-1.5 text-[12px] font-semibold" style={{ color: colour }}>Shop now</span>
-                </div>
-                <div className="mt-4 grid grid-cols-3 gap-3">
-                  {PRODUCTS.slice(0, 6).map((p) => (
-                    <div key={p.name}><img src={p.img} alt="" className="aspect-[4/5] w-full rounded-[10px] object-cover" /><p className="mt-1.5 truncate text-[12px] font-semibold">{p.name}</p><p className="text-[12px]" style={{ color: colour }}>{p.price}</p></div>
-                  ))}
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div key="ed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-4 sm:grid-cols-2">
-                <img src={IMG.hero} alt="" className="aspect-[4/5] w-full rounded-card object-cover" />
-                <div className="flex flex-col justify-center">
-                  <p className="text-caption font-bold uppercase tracking-[0.12em]" style={{ color: colour }}>The linen issue</p>
-                  <p className="mt-2 text-[26px] font-extrabold leading-tight tracking-[-0.02em]">Made slowly, worn often.</p>
-                  <p className="mt-2 text-[13px] text-ink-muted">Hand-finished pieces from {name || "your store"}, made in small batches.</p>
-                  <div className="mt-4 grid grid-cols-3 gap-2">{PRODUCTS.slice(0, 3).map((p) => <img key={p.name} src={p.img} alt="" className="aspect-square w-full rounded-[8px] object-cover" />)}</div>
-                  <span className="mt-4 w-fit rounded-pill px-4 py-2 text-[12px] font-semibold text-white" style={{ background: colour }}>Explore the edit</span>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        <div className="flex flex-wrap gap-x-6 gap-y-4">
+          <fieldset><legend className="text-label font-semibold">Home page</legend><div className="mt-2"><Seg id="pg-layout" value={layout} onChange={setLayout} options={[["grid", "Banner"], ["editorial", "Editorial"]]} /></div></fieldset>
+          {wide && <fieldset><legend className="text-label font-semibold">Preview on</legend><div className="mt-2"><Seg id="pg-device" value={device} onChange={setDevice} options={[["desktop", "Desktop", Desktop], ["phone", "Phone", DeviceMobile]]} /></div></fieldset>}
         </div>
-        <p className="border-t border-border py-3 text-center text-[11px] text-ink-muted">Powered by looq</p>
-      </Browser>
+        <p className="border-t border-border pt-4 text-caption text-ink-muted">The same controls are in your admin, plus your logo, pages, footer and social links. Changes go live the moment you save.</p>
+      </div>
+      <div className="min-w-0">
+        <AnimatePresence mode="wait" initial={false}>
+          {phone ? (
+            <motion.div key="phone" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.25 }}
+              className="mx-auto w-full max-w-[340px] rounded-[44px] bg-[#111] p-[10px] shadow-[0_30px_80px_-30px_rgba(0,0,0,.45)]">
+              <div className="relative overflow-hidden rounded-[34px] bg-white">
+                <div className="flex items-center justify-between bg-white px-6 pb-1 pt-2.5 text-[11px] font-semibold text-[#111]" aria-hidden="true"><span>9:41</span><span className="h-[18px] w-[86px] rounded-full bg-[#111]" /><span>5G</span></div>
+                <div className="h-[600px] overflow-y-auto overscroll-contain [scrollbar-width:none]"><MiniStore name={name} look={look} accent={accent} layout={layout} phone /></div>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div key="desk" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.25 }}>
+              <Browser url={`${sub}.looqstore.com`}><MiniStore name={name} look={look} accent={accent} layout={layout} /></Browser>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

@@ -228,7 +228,7 @@ export function Branding() {
   return (
     <section id="brand" className="scroll-mt-24 py-20 sm:py-28">
       <Container>
-        <SectionHead eyebrow="Your brand" title="Try it: make the store yours" sub="Type a name and pick a colour. This is the same preview you get in the admin." className="mb-12" />
+        <SectionHead eyebrow="Your brand" title="Try it: make the store yours" sub="Type a name, pick a look, tap a colour. It's the same preview you get in the admin." className="mb-12" />
         <Parallax amount={24} tilt={3}><BrandPlayground /></Parallax>
       </Container>
     </section>
