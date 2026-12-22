@@ -8,7 +8,7 @@ import { useAuth } from "../../auth/AuthProvider";
 import PasswordField from "../../auth/PasswordField";
 import useCountdown, { mmss } from "../../hooks/useCountdown";
 import usePageTitle from "../../hooks/usePageTitle";
-import AuthShell, { FormError, FormNotice } from "./AuthShell";
+import AuthShell, { ACCOUNT_PERKS, FormError, FormNotice } from "./AuthShell";
 import GoogleButton from "./GoogleButton";
 
 export default function Login() {
@@ -27,7 +27,8 @@ export default function Login() {
   const lock = useCountdown();
   const cool = useCountdown();
 
-  useEffect(() => { document.getElementById("login-email")?.focus(); }, []);
+  // Only jump into the field with a mouse and keyboard; on phones a focused field just looks pressed.
+  useEffect(() => { if (window.matchMedia?.("(pointer: fine)").matches) document.getElementById("login-email")?.focus(); }, []);
 
   if (!loading && user) return <Navigate to={next} replace />;
 
@@ -64,6 +65,7 @@ export default function Login() {
 
   return (
     <AuthShell
+      perks={ACCOUNT_PERKS}
       title="Log in"
       subtitle="Welcome back. Log in to see your orders and check out faster."
       footer={<>New here? <Link to={`/signup${next !== "/account" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-ink underline underline-offset-2">Create an account</Link></>}

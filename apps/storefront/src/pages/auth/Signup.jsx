@@ -9,7 +9,7 @@ import { useAuth } from "../../auth/AuthProvider";
 import PasswordField from "../../auth/PasswordField";
 import useCountdown from "../../hooks/useCountdown";
 import usePageTitle from "../../hooks/usePageTitle";
-import AuthShell, { FormError, FormNotice } from "./AuthShell";
+import AuthShell, { ACCOUNT_PERKS, FormError, FormNotice } from "./AuthShell";
 import GoogleButton from "./GoogleButton";
 
 export default function Signup() {
@@ -82,6 +82,7 @@ export default function Signup() {
 
   return (
     <AuthShell
+      perks={ACCOUNT_PERKS}
       title="Create your account"
       subtitle="Save your details for faster checkout and keep track of your orders."
       footer={<>Already have an account? <Link to={`/login${next !== "/account" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-ink underline underline-offset-2">Log in</Link></>}
