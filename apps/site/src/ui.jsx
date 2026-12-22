@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 
 export const VIEWPORT = { once: true, margin: "-80px" };
 export const ease = [0.22, 1, 0.36, 1];
@@ -46,14 +46,51 @@ export function Eyebrow({ children, className = "" }) {
   return <p className={`text-label font-bold uppercase tracking-[0.14em] text-accent ${className}`}>{children}</p>;
 }
 
+/** A heading whose words rise out of a soft blur one after another as it scrolls into view. */
+export function WordsIn({ text, className = "", as = "h2", delay = 0 }) {
+  const reduced = useReducedMotion();
+  const M = motion[as];
+  if (typeof text !== "string" || reduced) return <M className={className}>{text}</M>;
+  const words = text.split(" ");
+  return (
+    <M className={className} initial="hidden" whileInView="show" viewport={VIEWPORT} aria-label={text}
+      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.055, delayChildren: delay } } }}>
+      {words.map((w, i) => (
+        <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+          <motion.span className="inline-block" variants={{ hidden: { y: "105%", opacity: 0, filter: "blur(6px)" }, show: { y: "0%", opacity: 1, filter: "blur(0px)", transition: { duration: 0.65, ease } } }}>
+            {w}
+          </motion.span>
+          {i < words.length - 1 ? "\u00a0" : ""}
+        </span>
+      ))}
+    </M>
+  );
+}
+
 export function SectionHead({ eyebrow, title, sub, align = "left", className = "" }) {
   const c = align === "center" ? "mx-auto text-center" : "";
   return (
-    <Reveal className={`max-w-[720px] ${c} ${className}`}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink sm:text-[48px]">{title}</h2>
-      {sub && <p className="mt-4 text-[17px] leading-7 text-ink-muted sm:text-[19px] sm:leading-8">{sub}</p>}
-    </Reveal>
+    <div className={`max-w-[720px] ${c} ${className}`}>
+      {eyebrow && <Reveal y={12}><Eyebrow>{eyebrow}</Eyebrow></Reveal>}
+      <WordsIn text={title} className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink sm:text-[48px]" />
+      {sub && <Reveal delay={0.25} y={16}><p className="mt-4 text-[17px] leading-7 text-ink-muted sm:text-[19px] sm:leading-8">{sub}</p></Reveal>}
+    </div>
+  );
+}
+
+/** Moves and tilts its child gently against the scroll, so demo panels feel like they float. */
+export function Parallax({ children, className = "", amount = 50, tilt = 4, scaleFrom = 0.94 }) {
+  const ref = useRef(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
+  const y = useTransform(p, [0, 1], [amount, -amount]);
+  const rotateX = useTransform(p, [0, 0.45, 1], [tilt, 0, -tilt / 2]);
+  const scale = useTransform(p, [0, 0.4, 1], [scaleFrom, 1, 1]);
+  return (
+    <div ref={ref} className={className} style={{ perspective: 1200 }}>
+      <motion.div style={reduced ? undefined : { y, rotateX, scale, transformOrigin: "50% 100%" }}>{children}</motion.div>
+    </div>
   );
 }
 

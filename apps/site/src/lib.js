@@ -27,6 +27,10 @@ export function useMedia(query, initial = false) {
   return match;
 }
 
+/** The open-source repositories. */
+export const GITHUB_URL = "https://github.com/Mayank06711/looq-store";
+export const GITHUB_SERVER_URL = "https://github.com/Mayank06711/looq-store-server";
+
 /** Where the "Start free" buttons go: the store admin's sign-up. */
 export const ADMIN_URL = (import.meta.env.VITE_ADMIN_URL || "http://localhost:5174").replace(/\/$/, "");
 export const SIGNUP_URL = `${ADMIN_URL}/signup`;

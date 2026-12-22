@@ -6,8 +6,8 @@ import {
 } from "@phosphor-icons/react";
 import StoreFilm from "./StoreFilm";
 import { AiChat, BrandPlayground, BrandVisual, ConnectVisual, DmFlood, MessySheet, OrderModes, SellVisual, Terminal } from "./demos";
-import { SIGNUP_URL } from "./lib";
-import { Container, CtaButton, Eyebrow, Item, Reveal, SectionHead, Stagger, ease, useOnScreen } from "./ui";
+import { GITHUB_SERVER_URL, GITHUB_URL, SIGNUP_URL } from "./lib";
+import { Container, CtaButton, Eyebrow, Item, Parallax, Reveal, SectionHead, Stagger, WordsIn, ease, useOnScreen } from "./ui";
 
 /* ---------- hero ---------- */
 
@@ -47,7 +47,7 @@ export function Hero() {
           </Reveal>
           <Reveal delay={0.12}>
             <p className="mt-6 max-w-[520px] text-[18px] leading-8 text-ink-muted sm:text-[20px]">
-              A fast shop on <span className="font-semibold text-ink">yourname.looq.app</span> in minutes. Shoppers tap Buy now and the order lands in your WhatsApp. No code, no payment gateway needed.
+              A fast shop on <span className="font-semibold text-ink">yourname.looq.ai</span> in minutes. Shoppers tap Buy now and the order lands in your WhatsApp. No code, no payment gateway needed.
             </p>
           </Reveal>
           <Reveal delay={0.18} className="mt-8 flex flex-wrap items-center gap-3">
@@ -92,6 +92,33 @@ export function WorksWith() {
 
 /* ---------- problem ---------- */
 
+/** "Weeks" gets struck out and replaced by "An afternoon" once the card is on screen. */
+function WeeksCard() {
+  const ref = useRef(null);
+  const on = useOnScreen(ref, "-25%");
+  const reduced = useReducedMotion();
+  const [done, setDone] = useState(false);
+  useEffect(() => { if (!on || done) return undefined; const id = setTimeout(() => setDone(true), reduced ? 0 : 900); return () => clearTimeout(id); }, [on, done, reduced]);
+  return (
+    <div ref={ref} className="grid h-[300px] place-content-center gap-3 overflow-hidden rounded-card border border-border bg-white p-6 text-center">
+      <div className="relative mx-auto h-[64px]">
+        <p className={`relative text-[56px] font-extrabold leading-none tracking-[-0.04em] transition-colors duration-500 ${done ? "text-ink-muted/50" : "text-ink"}`}>
+          Weeks
+          <motion.span aria-hidden="true" className="absolute left-[-4%] top-1/2 h-[5px] w-[108%] origin-left rounded-full bg-accent" initial={{ scaleX: 0 }} animate={{ scaleX: on ? 1 : 0 }} transition={{ duration: 0.5, ease, delay: on ? 0.35 : 0 }} />
+        </p>
+      </div>
+      <AnimatePresence>
+        {done && (
+          <motion.p initial={{ opacity: 0, y: 14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} className="text-[26px] font-extrabold tracking-[-0.03em] text-accent">
+            With looq: an afternoon
+          </motion.p>
+        )}
+      </AnimatePresence>
+      <p className="text-body text-ink-muted">to build a custom site, then monthly bills for plugins, hosting and a payment gateway you may not need.</p>
+    </div>
+  );
+}
+
 export function Problem() {
   return (
     <section className="py-20 sm:py-28">
@@ -101,10 +128,7 @@ export function Problem() {
           <Item><DmFlood /><h3 className="mt-5 text-title">Orders lost in chats</h3><p className="mt-1 text-body text-ink-muted">Every “price pls” is a sale you answer by hand, and some never get answered.</p></Item>
           <Item><MessySheet /><h3 className="mt-5 text-title">Stock in a sheet nobody trusts</h3><p className="mt-1 text-body text-ink-muted">Three copies, missing prices, sizes in one cell. Shoppers can't see any of it.</p></Item>
           <Item>
-            <div className="grid h-[300px] place-content-center gap-3 rounded-card border border-border bg-white p-6 text-center">
-              <p className="text-[56px] font-extrabold leading-none tracking-[-0.04em] text-ink">Weeks</p>
-              <p className="text-body text-ink-muted">to build a custom site, then monthly bills for plugins, hosting and a payment gateway you may not need.</p>
-            </div>
+            <WeeksCard />
             <h3 className="mt-5 text-title">A website costs too much</h3><p className="mt-1 text-body text-ink-muted">Small brands need a real shop, not a three-month build.</p>
           </Item>
         </Stagger>
@@ -117,23 +141,44 @@ export function Problem() {
 
 const STEPS = [
   { n: "01", title: "Connect your sheet", text: "Sign in with Google and pick your product sheet, or upload Excel or CSV. looq maps your columns, cleans prices and sizes, and never edits your product tabs.", V: ConnectVisual },
-  { n: "02", title: "Make it yours", text: "Add your name, logo and colour, pick a home layout, and claim yourname.looq.app. HTTPS is on from the first minute.", V: BrandVisual },
+  { n: "02", title: "Make it yours", text: "Add your name, logo and colour, pick a home layout, and claim yourname.looq.ai. HTTPS is on from the first minute.", V: BrandVisual },
   { n: "03", title: "Start taking orders", text: "Shoppers browse, ask the AI, tap Buy now and send the order to your WhatsApp or Telegram. Each order is saved back to your sheet.", V: SellVisual },
 ];
+/** The dot on the progress rail: grey until the step's middle reaches the middle of the screen, then it fills and pops. */
+function RailDot({ n }) {
+  const ref = useRef(null);
+  const on = useOnScreen(ref, "-48% 0px -48% 0px");
+  const [seen, setSeen] = useState(false);
+  useEffect(() => { if (on) setSeen(true); }, [on]);
+  return (
+    <span ref={ref} aria-hidden="true" className="absolute left-[-32px] top-3 z-10 -translate-x-1/2 lg:left-1/2 lg:top-1/2 lg:-translate-y-1/2">
+      <motion.span animate={{ scale: seen ? 1 : 0.7, backgroundColor: seen ? "var(--ls-accent)" : "#ffffff" }} transition={{ type: "spring", stiffness: 380, damping: 18 }}
+        className={`grid h-9 w-9 place-items-center rounded-full border-2 text-[12px] font-bold ${seen ? "border-transparent text-white" : "border-border text-ink-muted"}`}>
+        {n}
+      </motion.span>
+    </span>
+  );
+}
+
 export function HowItWorks() {
+  const rail = useRef(null);
+  const { scrollYProgress } = useScroll({ target: rail, offset: ["start 60%", "end 50%"] });
   return (
     <section id="how" className="scroll-mt-24 bg-tile/50 py-20 sm:py-28">
       <Container>
         <SectionHead align="center" eyebrow="How it works" title="Live in three steps" sub="Most stores go from sheet to first order in an afternoon." />
-        <div className="mt-14 space-y-16 sm:space-y-24">
+        <div ref={rail} className="relative mt-14 space-y-16 pl-12 sm:space-y-24 lg:pl-0">
+          <span aria-hidden="true" className="absolute bottom-0 left-4 top-0 w-[2px] -translate-x-1/2 rounded-full bg-border lg:left-1/2" />
+          <motion.span aria-hidden="true" style={{ scaleY: scrollYProgress }} className="absolute bottom-0 left-4 top-0 w-[2px] origin-top -translate-x-1/2 rounded-full bg-accent lg:left-1/2" />
           {STEPS.map((s, i) => (
-            <div key={s.n} className={`grid items-center gap-8 lg:grid-cols-2 lg:gap-16 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
-              <Reveal>
-                <span className="text-[64px] font-extrabold leading-none tracking-[-0.05em] text-accent/20 sm:text-[88px]">{s.n}</span>
-                <h3 className="mt-2 text-[30px] font-extrabold tracking-[-0.03em] sm:text-[38px]">{s.title}</h3>
-                <p className="mt-3 max-w-[480px] text-[17px] leading-7 text-ink-muted">{s.text}</p>
-              </Reveal>
-              <Reveal delay={0.1} y={36}><s.V /></Reveal>
+            <div key={s.n} className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-24 [&>*]:min-w-0">
+              <RailDot n={i + 1} />
+              <div className={i % 2 ? "lg:order-2" : ""}>
+                <Reveal y={20}><span className="text-[64px] font-extrabold leading-none tracking-[-0.05em] text-accent/20 sm:text-[88px]">{s.n}</span></Reveal>
+                <WordsIn as="h3" text={s.title} className="mt-2 text-[30px] font-extrabold tracking-[-0.03em] sm:text-[38px]" />
+                <Reveal delay={0.2} y={14}><p className="mt-3 max-w-[480px] text-[17px] leading-7 text-ink-muted">{s.text}</p></Reveal>
+              </div>
+              <Parallax className={i % 2 ? "lg:order-1" : ""} amount={40}><s.V /></Parallax>
             </div>
           ))}
         </div>
@@ -149,7 +194,7 @@ export function Orders() {
     <section id="orders" className="scroll-mt-24 py-20 sm:py-28">
       <Container>
         <SectionHead eyebrow="Getting paid" title="No payment gateway needed" sub="By default, Buy now sends the product, its link and the shopper's address to you. How you take payment is up to you." className="mb-12" />
-        <OrderModes />
+        <Parallax amount={24} tilt={3}><OrderModes /></Parallax>
       </Container>
     </section>
   );
@@ -163,7 +208,7 @@ export function Assistant() {
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
           <Reveal><Eyebrow className="!text-[#ff8a7a]">AI shopping assistant</Eyebrow></Reveal>
-          <Reveal delay={0.05}><h2 className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[48px]">A shop assistant that knows your whole catalogue</h2></Reveal>
+          <WordsIn delay={0.05} text="A shop assistant that knows your whole catalogue" className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[48px]" />
           <Reveal delay={0.1}><p className="mt-4 text-[17px] leading-7 text-white/70 sm:text-[19px] sm:leading-8">Shoppers ask in plain words. The assistant answers with real products from your sheet, filters, compares and adds to the bag.</p></Reveal>
           <Stagger className="mt-8 space-y-3">
             {[[ShieldCheck, "Only real products", "Every product it shows is checked against your catalogue."], [Lock, "Never takes payment", "The final Pay is always a person's click."], [Lightning, "Works without an API key", "A built-in demo engine runs until you add your own model."]].map(([I, t, d]) => (
@@ -171,7 +216,7 @@ export function Assistant() {
             ))}
           </Stagger>
         </div>
-        <Reveal delay={0.1} y={40} className="text-ink"><AiChat /></Reveal>
+        <Parallax className="text-ink" amount={46} tilt={6}><AiChat /></Parallax>
       </Container>
     </section>
   );
@@ -184,7 +229,7 @@ export function Branding() {
     <section id="brand" className="scroll-mt-24 py-20 sm:py-28">
       <Container>
         <SectionHead eyebrow="Your brand" title="Try it: make the store yours" sub="Type a name and pick a colour. This is the same preview you get in the admin." className="mb-12" />
-        <Reveal y={36}><BrandPlayground /></Reveal>
+        <Parallax amount={24} tilt={3}><BrandPlayground /></Parallax>
       </Container>
     </section>
   );
@@ -241,15 +286,19 @@ export function OpenSource() {
       <Container className="grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <div>
           <Reveal><Eyebrow className="!text-[#ff8a7a]">Open source · AGPL-3.0</Eyebrow></Reveal>
-          <Reveal delay={0.05}><h2 className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[48px]">Run it on our subdomain, or own every line</h2></Reveal>
-          <Reveal delay={0.1}><p className="mt-4 text-[17px] leading-7 text-white/70 sm:text-[19px] sm:leading-8">The storefront, the admin and the platform server are open source. Use the hosted version on yourname.looq.app, or self-host the whole thing and put it on your own domain.</p></Reveal>
+          <WordsIn delay={0.05} text="Run it on our subdomain, or own every line" className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[48px]" />
+          <Reveal delay={0.1}><p className="mt-4 text-[17px] leading-7 text-white/70 sm:text-[19px] sm:leading-8">The storefront, the admin and the platform server are open source. Use the hosted version on yourname.looq.ai, or self-host the whole thing and put it on your own domain.</p></Reveal>
           <Stagger className="mt-8 grid gap-3 sm:grid-cols-2">
             {[[Globe, "Your own domain", "When you self-host, point any domain at it."], [Cloud, "Runs anywhere", "Cloudflare Workers, or plain Node on any server."], [Table, "Your data, your sheet", "Products stay in your Google Sheet, Excel or Medusa."], [Code, "Fork it", "Change anything. Keep changes open under the AGPL."]].map(([I, t, d]) => (
               <Item key={t} className="rounded-card border border-white/10 bg-white/[0.03] p-4"><I size={22} className="text-[#ff8a7a]" /><p className="mt-3 font-semibold">{t}</p><p className="mt-1 text-[14px] text-white/60">{d}</p></Item>
             ))}
           </Stagger>
+          <Reveal delay={0.15} className="mt-8 flex flex-wrap gap-3">
+            <CtaButton href={GITHUB_URL} target="_blank" rel="noopener noreferrer" variant="light" icon={GithubLogo}>Storefront and admin</CtaButton>
+            <CtaButton href={GITHUB_SERVER_URL} target="_blank" rel="noopener noreferrer" variant="ghost" icon={GithubLogo} className="!border-white/30 !bg-transparent !text-white hover:!border-white">Server</CtaButton>
+          </Reveal>
         </div>
-        <Reveal delay={0.1} y={40}><Terminal /></Reveal>
+        <Parallax amount={40} tilt={5}><Terminal /></Parallax>
       </Container>
     </section>
   );
@@ -260,7 +309,7 @@ export function OpenSource() {
 export function Pricing() {
   const plans = [
     { name: "Self-hosted", price: "Free", per: "forever", note: "Open source, AGPL-3.0", cta: "Read the setup guide", href: "#open-source", items: ["Your own domain", "All order modes and the AI assistant", "Google Sheet, Excel, CSV or Medusa", "You run the server"] },
-    { name: "Hosted", price: "₹299", per: "a month + GST", note: "Or ₹2,999 a year. Early access: join the list.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looq.app with HTTPS", "Nothing to run or update", "All order modes and the AI assistant", "1,000 AI replies a month included", "No fee per order, ever"] },
+    { name: "Hosted", price: "₹299", per: "a month + GST", note: "Or ₹2,999 a year. Early access: join the list.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looq.ai with HTTPS", "Nothing to run or update", "All order modes and the AI assistant", "1,000 AI replies a month included", "No fee per order, ever"] },
   ];
   return (
     <section id="pricing" className="scroll-mt-24 py-20 sm:py-28">
@@ -288,7 +337,7 @@ export function Pricing() {
 /* ---------- FAQ ---------- */
 
 const FAQ = [
-  ["Can I use my own domain?", "On the hosted version every store gets a looq subdomain, like yourname.looq.app. To use your own domain, self-host looq store (it's open source) and point your domain at it."],
+  ["Can I use my own domain?", "On the hosted version every store gets a looq subdomain, like yourname.looq.ai. To use your own domain, self-host looq store (it's open source) and point your domain at it."],
   ["Do I need a payment gateway?", "No. By default Buy now sends the order with the product, its link and the address to your WhatsApp or Telegram, and you agree on payment there. You can add your own UPI QR, or connect your own Stripe or Razorpay keys for full checkout."],
   ["Does looq change my sheet?", "Your product tabs are only read, never edited. Orders can be saved to a separate Orders tab so you see everything in one place."],
   ["What if my columns are messy?", "looq maps your columns for you and asks you to confirm anything it isn't sure about. If you rename or remove a column later, it flags it instead of breaking your shop."],
@@ -343,7 +392,7 @@ export function FinalCta() {
           <p className="mx-auto mt-4 max-w-[520px] text-[17px] text-white/80">Connect a sheet, pick a colour, share your link. Orders arrive on WhatsApp.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <CtaButton href={SIGNUP_URL} variant="light" icon={ArrowRight}>Start free</CtaButton>
-            <CtaButton href="#open-source" variant="ghost" icon={GithubLogo} className="!border-white/40 !bg-transparent !text-white hover:!border-white">Self-host it</CtaButton>
+            <CtaButton href={GITHUB_URL} target="_blank" rel="noopener noreferrer" variant="ghost" icon={GithubLogo} className="!border-white/40 !bg-transparent !text-white hover:!border-white">Self-host it</CtaButton>
           </div>
         </Reveal>
       </Container>
@@ -357,7 +406,7 @@ export function Footer() {
       <Container className="grid gap-8 sm:grid-cols-[1.5fr_1fr_1fr]">
         <div><p className="text-[20px] font-extrabold tracking-[-0.03em]">looq store</p><p className="mt-2 max-w-[320px] text-[14px] text-ink-muted">Turn a Google Sheet into a store. Open source under AGPL-3.0.</p></div>
         <nav aria-label="Product"><p className="text-label font-semibold">Product</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["How it works", "#how"], ["Getting paid", "#orders"], ["AI assistant", "#ai"], ["Pricing", "#pricing"]].map(([l, h]) => <li key={h}><a href={h} className="hover:text-ink">{l}</a></li>)}</ul></nav>
-        <nav aria-label="Open source"><p className="text-label font-semibold">Open source</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["Self-host", "#open-source"], ["Licence (AGPL-3.0)", "#open-source"], ["FAQ", "#faq"]].map(([l, h]) => <li key={l}><a href={h} className="hover:text-ink">{l}</a></li>)}</ul></nav>
+        <nav aria-label="Open source"><p className="text-label font-semibold">Open source</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["Frontend on GitHub", GITHUB_URL], ["Server on GitHub", GITHUB_SERVER_URL], ["Licence (AGPL-3.0)", `${GITHUB_URL}/blob/master/LICENSE`], ["Self-host guide", `${GITHUB_SERVER_URL}/blob/master/docs/deploy-cloudflare.md`]].map(([l, h]) => <li key={l}><a href={h} target="_blank" rel="noopener noreferrer" className="hover:text-ink">{l}</a></li>)}</ul></nav>
       </Container>
       <Container className="mt-10 flex flex-wrap justify-between gap-2 text-caption text-ink-muted"><span>© {new Date().getFullYear()} looq</span><span>Made for small brands</span></Container>
       <Reveal y={60}>
