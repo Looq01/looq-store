@@ -15,20 +15,14 @@ export default function Navbar() {
   const { pathname } = useLocation();
   const reduced = useReducedMotion();
   const onProduct = !!useMatch("/product/:handle"); // phones get the compact product header instead (see MobileProductBar)
-  const { hidden, scrolled } = useScrollDirection();
+  const { scrolled } = useScrollDirection();
   const [menu, setMenu] = useState(false);
   const [searching, setSearching] = useState(false);
-  const [peek, setPeek] = useState(false);
 
   useEffect(() => { setMenu(false); setSearching(false); }, [pathname]);
-  useEffect(() => {
-    let t;
-    const show = () => { setPeek(true); clearTimeout(t); t = setTimeout(() => setPeek(false), 1600); };
-    window.addEventListener("looq:show-nav", show);
-    return () => { window.removeEventListener("looq:show-nav", show); clearTimeout(t); };
-  }, []);
 
-  const offscreen = hidden && !peek && !searching && !menu;
+  // The header never hides: it stays pinned while the page scrolls under it, like most shops.
+  const offscreen = false;
 
   // sticky bars below the header (listing toolbar, filter rail) read this: header height while it is shown, 0 while it slides away
   const bar = useRef(null);
