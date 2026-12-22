@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { GithubLogo, List, X } from "@phosphor-icons/react";
 import { GITHUB_URL, SIGNUP_URL } from "./lib";
+import Legal, { LEGAL_PATHS } from "./Legal";
 import { Assistant, Branding, Faq, FinalCta, Footer, HowItWorks, Hero, OpenSource, Orders, Pricing, Problem, Tour, WorksWith } from "./sections";
 
 const NAV = [["How it works", "#how"], ["Getting paid", "#orders"], ["AI", "#ai"], ["Open source", "#open-source"], ["Pricing", "#pricing"], ["FAQ", "#faq"]];
@@ -49,6 +50,8 @@ function Header() {
 }
 
 export default function App() {
+  const legal = LEGAL_PATHS[window.location.pathname.replace(/\/+$/, "")];
+  if (legal) return <MotionConfig reducedMotion="user"><Legal page={legal} /><Footer /></MotionConfig>;
   return (
     <MotionConfig reducedMotion="user">
       <div id="top" className="min-h-screen bg-bg font-inter text-ink">
