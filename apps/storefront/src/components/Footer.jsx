@@ -177,7 +177,8 @@ export default function Footer() {
         <div className="mt-10 flex flex-col gap-5 border-t border-border pt-6 text-caption text-ink-muted md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-1.5">
             <p>{footer.copyright || `© ${year} ${config.storeName}. All rights reserved.`}</p>
-            {source.label && (
+            {/* Where the products come from is for the owner, not shoppers: shown only while developing. */}
+            {import.meta.env.DEV && source.label && (
               <p className="inline-flex items-center gap-1.5">
                 <span className={`h-1.5 w-1.5 rounded-full ${source.catalogLive ? "bg-success" : "bg-warning"}`} aria-hidden="true" />
                 Catalogue: {source.label}
