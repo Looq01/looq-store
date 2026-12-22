@@ -1,13 +1,13 @@
 // Cloudflare Workers (static assets) config for the marketing site. Deploy from the repo root: npm run deploy:cf:site
-// Guide: docs/deploy-cloudflare.md. Replace looq.ai with your own domain (a site on your Cloudflare account).
+// Guide: docs/deploy-cloudflare.md. Replace looqstore.com with your own domain (a site on your Cloudflare account).
 {
   "name": "looq-site",
   "compatibility_date": "2025-01-01",
   "workers_dev": false,
   // Custom domains create the DNS records for you (the apex cannot be a CNAME otherwise).
   "routes": [
-    { "pattern": "looq.ai", "custom_domain": true },
-    { "pattern": "www.looq.ai", "custom_domain": true }
+    { "pattern": "looqstore.com", "custom_domain": true },
+    { "pattern": "www.looqstore.com", "custom_domain": true }
   ],
   "assets": {
     "directory": "./dist",

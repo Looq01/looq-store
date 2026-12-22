@@ -1,12 +1,12 @@
 // Cloudflare Workers (static assets) config for the storefront. Deploy from the repo root: npm run deploy:cf:storefront
-// Guide: docs/deploy-cloudflare.md. Replace looq.ai with your own domain (a site on your Cloudflare account).
+// Guide: docs/deploy-cloudflare.md. Replace looqstore.com with your own domain (a site on your Cloudflare account).
 {
   "name": "looq-storefront",
   "compatibility_date": "2025-01-01",
   "workers_dev": false,
-  // Every shop: acme.looq.ai, shoes.looq.ai ... (needs the proxied wildcard DNS record `*`).
-  // More specific routes win: api.looq.ai and <shop>.looq.ai/api/* go to looq-store-api, <shop>-admin.looq.ai to looq-admin.
-  "routes": [{ "pattern": "*.looq.ai/*", "zone_name": "looq.ai" }],
+  // Every shop: acme.looqstore.com, shoes.looqstore.com ... (needs the proxied wildcard DNS record `*`).
+  // More specific routes win: api.looqstore.com and <shop>.looqstore.com/api/* go to looq-store-api, <shop>-admin.looqstore.com to looq-admin.
+  "routes": [{ "pattern": "*.looqstore.com/*", "zone_name": "looqstore.com" }],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"

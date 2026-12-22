@@ -1,12 +1,12 @@
 // Cloudflare Workers (static assets) config for the shop admin. Deploy from the repo root: npm run deploy:cf:admin
-// Guide: docs/deploy-cloudflare.md. Replace looq.ai with your own domain (a site on your Cloudflare account).
+// Guide: docs/deploy-cloudflare.md. Replace looqstore.com with your own domain (a site on your Cloudflare account).
 {
   "name": "looq-admin",
   "compatibility_date": "2025-01-01",
   "workers_dev": false,
-  // Each shop's admin lives next to its storefront under its own name: acme-admin.looq.ai.
+  // Each shop's admin lives next to its storefront under its own name: acme-admin.looqstore.com.
   // The API is reached on the same address (/api/*), which is how the server knows which shop it is.
-  "routes": [{ "pattern": "*-admin.looq.ai/*", "zone_name": "looq.ai" }],
+  "routes": [{ "pattern": "*-admin.looqstore.com/*", "zone_name": "looqstore.com" }],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"

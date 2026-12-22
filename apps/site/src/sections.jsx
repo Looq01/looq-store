@@ -47,7 +47,7 @@ export function Hero() {
           </Reveal>
           <Reveal delay={0.12}>
             <p className="mt-6 max-w-[520px] text-[18px] leading-8 text-ink-muted sm:text-[20px]">
-              A fast shop on <span className="font-semibold text-ink">yourname.looq.ai</span> in minutes. Shoppers tap Buy now and the order lands in your WhatsApp. No code, no payment gateway needed.
+              A fast shop on <span className="font-semibold text-ink">yourname.looqstore.com</span> in minutes. Shoppers tap Buy now and the order lands in your WhatsApp. No code, no payment gateway needed.
             </p>
           </Reveal>
           <Reveal delay={0.18} className="mt-8 flex flex-wrap items-center gap-3">
@@ -141,7 +141,7 @@ export function Problem() {
 
 const STEPS = [
   { n: "01", title: "Connect your sheet", text: "Sign in with Google and pick your product sheet, or upload Excel or CSV. looq maps your columns, cleans prices and sizes, and never edits your product tabs.", V: ConnectVisual },
-  { n: "02", title: "Make it yours", text: "Add your name, logo and colour, pick a home layout, and claim yourname.looq.ai. HTTPS is on from the first minute.", V: BrandVisual },
+  { n: "02", title: "Make it yours", text: "Add your name, logo and colour, pick a home layout, and claim yourname.looqstore.com. HTTPS is on from the first minute.", V: BrandVisual },
   { n: "03", title: "Start taking orders", text: "Shoppers browse, ask the AI, tap Buy now and send the order to your WhatsApp or Telegram. Each order is saved back to your sheet.", V: SellVisual },
 ];
 /** The dot on the progress rail: grey until the step's middle reaches the middle of the screen, then it fills and pops. */
@@ -287,7 +287,7 @@ export function OpenSource() {
         <div>
           <Reveal><Eyebrow className="!text-[#ff8a7a]">Open source · AGPL-3.0</Eyebrow></Reveal>
           <WordsIn delay={0.05} text="Run it on our subdomain, or own every line" className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[48px]" />
-          <Reveal delay={0.1}><p className="mt-4 text-[17px] leading-7 text-white/70 sm:text-[19px] sm:leading-8">The storefront, the admin and the platform server are open source. Use the hosted version on yourname.looq.ai, or self-host the whole thing and put it on your own domain.</p></Reveal>
+          <Reveal delay={0.1}><p className="mt-4 text-[17px] leading-7 text-white/70 sm:text-[19px] sm:leading-8">The storefront, the admin and the platform server are open source. Use the hosted version on yourname.looqstore.com, or self-host the whole thing and put it on your own domain.</p></Reveal>
           <Stagger className="mt-8 grid gap-3 sm:grid-cols-2">
             {[[Globe, "Your own domain", "When you self-host, point any domain at it."], [Cloud, "Runs anywhere", "Cloudflare Workers, or plain Node on any server."], [Table, "Your data, your sheet", "Products stay in your Google Sheet, Excel or Medusa."], [Code, "Fork it", "Change anything. Keep changes open under the AGPL."]].map(([I, t, d]) => (
               <Item key={t} className="rounded-card border border-white/10 bg-white/[0.03] p-4"><I size={22} className="text-[#ff8a7a]" /><p className="mt-3 font-semibold">{t}</p><p className="mt-1 text-[14px] text-white/60">{d}</p></Item>
@@ -309,7 +309,7 @@ export function OpenSource() {
 export function Pricing() {
   const plans = [
     { name: "Self-hosted", price: "Free", per: "forever", note: "Open source, AGPL-3.0", cta: "Read the setup guide", href: "#open-source", items: ["Your own domain", "All order modes and the AI assistant", "Google Sheet, Excel, CSV or Medusa", "You run the server"] },
-    { name: "Hosted", price: "₹299", per: "a month + GST", note: "Or ₹2,999 a year. Early access: join the list.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looq.ai with HTTPS", "Nothing to run or update", "All order modes and the AI assistant", "1,000 AI replies a month included", "No fee per order, ever"] },
+    { name: "Hosted", price: "₹299", per: "a month + GST", note: "Or ₹2,999 a year. Early access: join the list.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looqstore.com with HTTPS", "Nothing to run or update", "All order modes and the AI assistant", "1,000 AI replies a month included", "No fee per order, ever"] },
   ];
   return (
     <section id="pricing" className="scroll-mt-24 py-20 sm:py-28">
@@ -337,7 +337,7 @@ export function Pricing() {
 /* ---------- FAQ ---------- */
 
 const FAQ = [
-  ["Can I use my own domain?", "On the hosted version every store gets a looq subdomain, like yourname.looq.ai. To use your own domain, self-host looq store (it's open source) and point your domain at it."],
+  ["Can I use my own domain?", "On the hosted version every store gets a looq subdomain, like yourname.looqstore.com. To use your own domain, self-host looq store (it's open source) and point your domain at it."],
   ["Do I need a payment gateway?", "No. By default Buy now sends the order with the product, its link and the address to your WhatsApp or Telegram, and you agree on payment there. You can add your own UPI QR, or connect your own Stripe or Razorpay keys for full checkout."],
   ["Does looq change my sheet?", "Your product tabs are only read, never edited. Orders can be saved to a separate Orders tab so you see everything in one place."],
   ["What if my columns are messy?", "looq maps your columns for you and asks you to confirm anything it isn't sure about. If you rename or remove a column later, it flags it instead of breaking your shop."],

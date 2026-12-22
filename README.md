@@ -157,7 +157,7 @@ Each shop picks one or more ways in Admin > Settings > Orders:
 
 Everything runs on Cloudflare, with no server to rent: the apps as static Workers, the API on Workers with D1 and KV. Step by step, for non-experts: [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md). Each app also ships config for Vercel and Netlify (`apps/*/DEPLOY.md`).
 
-The hosted service gives every shop its own address, like `yourshop.looq.ai`, for ₹299 a month ([docs/pricing.md](docs/pricing.md)). Self-hosting is free and is also how you use your own domain.
+The hosted service gives every shop its own address, like `yourshop.looqstore.com`, for ₹299 a month ([docs/pricing.md](docs/pricing.md)). Self-hosting is free and is also how you use your own domain.
 
 ## Status
 

@@ -11,7 +11,7 @@ The price is set from the most a store could cost us in a busy month, worked out
 | App server | 1 small VM (2 vCPU, 4 GB) or Workers paid plan; it serves every tenant from one build | 10 |
 | Database + backups | Managed Postgres/D1 starter tier, daily backups | 10 |
 | Images | Product photos stay in the owner's sheet/Drive; we cache thumbnails only (~20 GB) | 3 |
-| Wildcard domain + HTTPS | `*.looq.ai` domain; free TLS | 2 |
+| Wildcard domain + HTTPS | `*.looqstore.com` domain; free TLS | 2 |
 | Transactional email | Order and login mails, ~30k a month | 15 |
 | AI assistant | Every store uses its full 1,000 replies: 6k input + 400 output tokens per reply on Claude Haiku 5.5 ($0.10 / $0.50 per MTok) ≈ $0.80 per store | 80 |
 | Monitoring, logs, spare | | 10 |

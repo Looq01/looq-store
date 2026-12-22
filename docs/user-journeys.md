@@ -9,7 +9,7 @@
 | 3. Connect | Connects the Google Sheet (or uploads Excel, or links Medusa) | One click |
 | 4. Map | Columns map themselves; fixes only what's flagged "Needs you"; saves the mapping | It understood my mess |
 | 5. Brand | Store name, logo, colours, own legal pages | It looks like mine |
-| 6. Subdomain | Picks `name.looq.ai`. Own domains are for self-hosting (the project is open source, AGPL-3.0) | Live in minutes |
+| 6. Subdomain | Picks `name.looqstore.com`. Own domains are for self-hosting (the project is open source, AGPL-3.0) | Live in minutes |
 | 7. Order mode | WhatsApp or Telegram orders (default, no payment gateway). Optionally shows their UPI QR, or plugs in their own Razorpay/Stripe | Money stays with me |
 | 8. Share | Puts the link in bio and status | Proud |
 | 9. Orders | Each order arrives in WhatsApp/Telegram with product, link and address; it also lands in the admin and back in the sheet | Nothing is lost |
@@ -17,7 +17,7 @@
 
 ## Journey D: a shopper on a seller's store
 
-1. Opens `name.looq.ai` from a bio link.
+1. Opens `name.looqstore.com` from a bio link.
 2. Browses, searches and filters; can ask the shopping assistant ("a gift under ₹2,000").
 3. Opens a product, picks a size, taps Buy now.
 4. Adds an address.

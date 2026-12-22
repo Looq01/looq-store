@@ -1,7 +1,7 @@
 // Runs after `vite build`, before `wrangler deploy`. No dependencies.
 //   node scripts/cloudflare-prepare.mjs <storefront|admin|site>
 // 1. drops dist/_redirects (Pages-style SPA rule; the Workers config already does the SPA fallback)
-// 2. points the security headers in dist/_headers at your domain (LOOQ_DOMAIN, default looq.ai)
+// 2. points the security headers in dist/_headers at your domain (LOOQ_DOMAIN, default looqstore.com)
 // 3. lists files over Cloudflare's 25 MiB per-file limit in dist/.assetsignore so the deploy does not fail
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -16,7 +16,7 @@ if (!existsSync(dist)) {
   console.error(`${dist} does not exist: run the build first`);
   process.exit(1);
 }
-const domain = (process.env.LOOQ_DOMAIN || "looq.ai").trim();
+const domain = (process.env.LOOQ_DOMAIN || "looqstore.com").trim();
 
 rmSync(join(dist, "_redirects"), { force: true });
 

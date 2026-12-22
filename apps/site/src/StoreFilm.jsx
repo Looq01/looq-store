@@ -38,7 +38,7 @@ const typed = (str, lt, a, b) => str.slice(0, Math.round(str.length * seg(lt, a,
 const fmt = (s) => `0:${String(Math.floor(s)).padStart(2, "0")}`;
 
 const BRAND = "#e2553f"; // the colour the seller picks in the setup scene
-const DOMAIN = "mirastudio.looq.ai"; // every store gets a looq subdomain; own domains only when self-hosting
+const DOMAIN = "mirastudio.looqstore.com"; // every store gets a looq subdomain; own domains only when self-hosting
 
 /* ---------- clock ---------- */
 function useFilmClock(playing) {
@@ -370,9 +370,9 @@ function Setup({ lt, W, portrait }) {
             <div className="mt-1 flex gap-1.5">{SWATCHES.map((c) => <span key={c} className="h-7 w-7 rounded-full" style={{ background: c, boxShadow: picked && c === BRAND ? `0 0 0 2px #fff, 0 0 0 4px ${c}` : "none" }} />)}</div>
           </div>
         </div>
-        <Field label="Your subdomain" on={lt > 1.9 && lt < 2.75}><Globe size={15} className="text-ink-muted" /><span>{sub}<span className="h-4 w-px bg-ink" style={{ opacity: lt > 1.9 && lt < 2.75 ? 1 : 0 }} /></span><span className="ml-auto text-ink-muted">.looq.ai</span></Field>
+        <Field label="Your subdomain" on={lt > 1.9 && lt < 2.75}><Globe size={15} className="text-ink-muted" /><span>{sub}<span className="h-4 w-px bg-ink" style={{ opacity: lt > 1.9 && lt < 2.75 ? 1 : 0 }} /></span><span className="ml-auto text-ink-muted">.looqstore.com</span></Field>
         <div className="mt-3 space-y-1.5">
-          {[["mirastudio.looq.ai is yours", dns], ["Secure (HTTPS) and live", ssl]].map(([l, p]) => (
+          {[["mirastudio.looqstore.com is yours", dns], ["Secure (HTTPS) and live", ssl]].map(([l, p]) => (
             <div key={l} className="flex items-center gap-1.5 text-[13px] text-ink" style={{ opacity: p }}><span className="grid h-4 w-4 place-items-center rounded-full bg-[#34c759] text-white" style={{ transform: `scale(${back(p)})` }}><Check size={10} weight="bold" /></span>{l}</div>
           ))}
         </div>
