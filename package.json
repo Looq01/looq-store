@@ -16,7 +16,11 @@
     "build:admin": "npm run build -w @looq-store/admin",
     "build": "npm run build:storefront && npm run build:admin && npm run build:site",
     "dev:site": "npm run dev -w @looq-store/site",
-    "build:site": "npm run build -w @looq-store/site"
+    "build:site": "npm run build -w @looq-store/site",
+    "deploy:cf:storefront": "npm run build -w @looq-store/storefront -- --mode cloudflare && node scripts/cloudflare-prepare.mjs storefront && npx --yes wrangler@4 deploy --config apps/storefront/wrangler.jsonc",
+    "deploy:cf:admin": "npm run build -w @looq-store/admin -- --mode cloudflare && node scripts/cloudflare-prepare.mjs admin && npx --yes wrangler@4 deploy --config apps/admin/wrangler.jsonc",
+    "deploy:cf:site": "npm run build -w @looq-store/site -- --mode cloudflare && node scripts/cloudflare-prepare.mjs site && npx --yes wrangler@4 deploy --config apps/site/wrangler.jsonc",
+    "deploy:cf": "npm run deploy:cf:storefront && npm run deploy:cf:admin && npm run deploy:cf:site"
   },
   "engines": {
     "node": ">=20"

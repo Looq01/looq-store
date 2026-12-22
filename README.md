@@ -45,6 +45,8 @@ Admin > Branding: name, logo, favicon, curated accent colours (contrast checked)
 
 Static builds, no secrets in the client. Each app ships `_headers`, `_redirects`, `vercel.json`, `netlify.toml` (SPA fallback, CSP, cache rules). Set `VITE_STORE_API_URL` at build time and replace the `example.com` placeholders in the headers. See `apps/*/DEPLOY.md` and `docs/SECURITY.md`.
 
+**Cloudflare (recommended, no server to rent):** ready-made Worker configs and one-command deploys, `npm run deploy:cf`. Step-by-step: [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md).
+
 ## Marketing site
 
 The landing/marketing site is not in this repo yet. It should live in `apps/site` and reuse `@looq-store/shared/tailwind-preset`, `@looq-store/shared/styles.css` and the UI kit in `packages/shared/src/ui` (`@looq-store/shared/ui`).
