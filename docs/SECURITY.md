@@ -1,5 +1,11 @@
 # Frontend security (storefront + admin)
 
+## Reporting a vulnerability
+
+Please don't open a public issue. Use GitHub's private report instead: open the **Security** tab of
+[looq-store](https://github.com/Mayank06711/looq-store/security), then **Report a vulnerability**. You'll get a reply within a few days,
+and we'll credit you in the fix unless you'd rather stay anonymous.
+
 Scope: `apps/storefront`, `apps/admin`, `packages/shared`. Both apps are static SPAs: there is no server code here, so the
 browser, the hosting headers and the API are the whole attack surface. The API's own controls (auth, CORS, rate limits,
 price recomputation, role checks) live in `looq-store-server` and are out of scope; this page lists what the frontends
