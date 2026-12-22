@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import {
-  ArrowRight, Check, Cloud, Code, CreditCard, Cube, FileCsv, GithubLogo, Globe, HardDrives, Lightning, Lock, MicrosoftExcelLogo, Minus,
-  Pause, Play, Plus, QrCode, ShieldCheck, Sparkle, SpeakerHigh, SpeakerSlash, Storefront, Table, TelegramLogo, WhatsappLogo,
+  ArrowRight, Check, Cloud, Code, CreditCard, Cube, FileCsv, GithubLogo, Globe, HardDrives, Lightning, Lock, MicrosoftExcelLogo,
+  Pause, Play, QrCode, ShieldCheck, Sparkle, SpeakerHigh, SpeakerSlash, Storefront, Table, TelegramLogo, WhatsappLogo,
 } from "@phosphor-icons/react";
 import StoreFilm from "./StoreFilm";
 import { AiChat, BrandPlayground, BrandVisual, ConnectVisual, DmFlood, MessySheet, OrderModes, SellVisual, Terminal } from "./demos";
-import { GITHUB_SERVER_URL, GITHUB_URL, SIGNUP_URL } from "./lib";
+import { GITHUB_SERVER_URL, GITHUB_URL, SIGNUP_URL, SUPPORT_EMAIL } from "./lib";
 import { Container, CtaButton, Eyebrow, Item, Parallax, Reveal, SectionHead, Stagger, WordsIn, ease, useOnScreen } from "./ui";
 
 /* ---------- hero ---------- */
@@ -27,7 +27,7 @@ export function Hero() {
       <Container className="relative grid items-center gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-14">
         <div className="min-w-0">
           <Reveal>
-            <a href="#open-source" className="inline-flex items-center gap-2 rounded-pill border border-border bg-white px-3 py-1.5 text-label font-semibold text-ink hover:border-ink">
+            <a href="/#open-source" className="inline-flex items-center gap-2 rounded-pill border border-border bg-white px-3 py-1.5 text-label font-semibold text-ink hover:border-ink">
               <span className="rounded-pill bg-ink px-2 py-0.5 text-[11px] font-bold text-white">New</span> Open source under AGPL-3.0 <ArrowRight size={13} weight="bold" />
             </a>
           </Reveal>
@@ -52,7 +52,7 @@ export function Hero() {
           </Reveal>
           <Reveal delay={0.18} className="mt-8 flex flex-wrap items-center gap-3">
             <CtaButton href={SIGNUP_URL} icon={ArrowRight}>Start free</CtaButton>
-            <CtaButton href="#tour" variant="ghost" icon={Play}>Watch the tour</CtaButton>
+            <CtaButton href="/#tour" variant="ghost" icon={Play}>Watch the tour</CtaButton>
           </Reveal>
           <Reveal delay={0.24}>
             <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-ink-muted">
@@ -306,74 +306,33 @@ export function OpenSource() {
 
 /* ---------- pricing ---------- */
 
+const PLANS = [
+  { name: "Hosted", price: "₹219", per: "a month", note: "+ GST. Cancel any time.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looqstore.com with HTTPS", "Unlimited products", "1,000 AI replies a month", "All order modes (WhatsApp, Telegram, UPI QR, your own gateway)", "Nothing to run or update", "No fee per order ever"] },
+  { name: "Self-host", price: "Free", per: "open source", note: "AGPL-3.0. You deploy it yourself, on your own domain.", cta: "Read the setup guide", href: GITHUB_URL, external: true, items: ["Your own domain", "Every feature, no limits", "Google Sheet, Excel, CSV or Medusa", "You run the server"] },
+];
+
 export function Pricing() {
-  const plans = [
-    { name: "Self-hosted", price: "Free", per: "forever", note: "Open source, AGPL-3.0", cta: "Read the setup guide", href: "#open-source", items: ["Your own domain", "All order modes and the AI assistant", "Google Sheet, Excel, CSV or Medusa", "You run the server"] },
-    { name: "Hosted", price: "₹299", per: "a month + GST", note: "Or ₹2,999 a year. Early access: join the list.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looqstore.com with HTTPS", "Nothing to run or update", "All order modes and the AI assistant", "1,000 AI replies a month included", "No fee per order, ever"] },
-  ];
   return (
     <section id="pricing" className="scroll-mt-24 py-20 sm:py-28">
       <Container>
         <SectionHead align="center" eyebrow="Pricing" title="Simple, and fair to small brands" sub="No commission on your sales. Payments go straight to you." />
         <Stagger className="mx-auto mt-12 grid max-w-[880px] gap-5 md:grid-cols-2">
-          {plans.map((p) => (
+          {PLANS.map((p) => (
             <Item key={p.name} className={`relative flex flex-col rounded-[24px] border p-7 ${p.featured ? "border-ink bg-ink text-white" : "border-border bg-white"}`}>
               {p.featured && <span className="absolute -top-3 left-7 rounded-pill bg-accent px-3 py-1 text-caption font-bold text-white">Most stores pick this</span>}
               <p className="text-title">{p.name}</p>
               <p className="mt-4 flex flex-wrap items-baseline gap-x-2"><span className="whitespace-nowrap text-[44px] font-extrabold tracking-[-0.04em]">{p.price}</span><span className={p.featured ? "text-white/60" : "text-ink-muted"}>{p.per}</span></p>
               <p className={`text-[14px] ${p.featured ? "text-white/60" : "text-ink-muted"}`}>{p.note}</p>
               <ul className="mt-6 flex-1 space-y-2.5">
-                {p.items.map((x) => <li key={x} className="flex gap-2 text-[15px]"><Check size={18} weight="bold" className={p.featured ? "text-[#4ade80]" : "text-success"} />{x}</li>)}
+                {p.items.map((x) => <li key={x} className="flex gap-2 text-[15px]"><Check size={18} weight="bold" className={`mt-0.5 shrink-0 ${p.featured ? "text-[#4ade80]" : "text-success"}`} />{x}</li>)}
               </ul>
-              <CtaButton href={p.href} variant={p.featured ? "light" : "ghost"} className="mt-7 w-full">{p.cta}</CtaButton>
+              <CtaButton href={p.href} variant={p.featured ? "light" : "ghost"} className="mt-7 w-full" {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{p.cta}</CtaButton>
             </Item>
           ))}
         </Stagger>
-      </Container>
-    </section>
-  );
-}
-
-/* ---------- FAQ ---------- */
-
-const FAQ = [
-  ["Can I use my own domain?", "On the hosted version every store gets a looq subdomain, like yourname.looqstore.com. To use your own domain, self-host looq store (it's open source) and point your domain at it."],
-  ["Do I need a payment gateway?", "No. By default Buy now sends the order with the product, its link and the address to your WhatsApp or Telegram, and you agree on payment there. You can add your own UPI QR, or connect your own Stripe or Razorpay keys for full checkout."],
-  ["Does looq change my sheet?", "Your product tabs are only read, never edited. Orders can be saved to a separate Orders tab so you see everything in one place."],
-  ["What if my columns are messy?", "looq maps your columns for you and asks you to confirm anything it isn't sure about. If you rename or remove a column later, it flags it instead of breaking your shop."],
-  ["Does the AI need an API key?", "No. A built-in demo engine works out of the box. Add your own model key when you want full answers. It only shows real products from your catalogue and can never complete a payment."],
-  ["I already run Medusa. Can I use it?", "Yes. Point looq store at your Medusa backend and you get the storefront, the AI assistant and the order modes on top of it."],
-  ["Why ₹299, and what if I sell a lot?", "The price covers hosting, HTTPS and the AI assistant with room to spare, so it stays flat. We never take a cut of your orders. If your shop needs more than 1,000 AI replies a month, add your own model key and it keeps working with no extra charge from us."],
-  ["What does AGPL-3.0 mean for me?", "You can use, change and self-host it for free. If you offer a modified version to others over a network, you share those changes under the same licence."],
-];
-export function Faq() {
-  const [open, setOpen] = useState(0);
-  return (
-    <section id="faq" className="scroll-mt-24 bg-tile/50 py-20 sm:py-28">
-      <Container className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-        <SectionHead eyebrow="FAQ" title="Questions sellers ask us" sub="Something else? Self-hosters can read the docs in the repo." />
-        <div className="divide-y divide-border rounded-[24px] border border-border bg-white">
-          {FAQ.map(([q, a], i) => {
-            const on = open === i;
-            return (
-              <div key={q}>
-                <h3>
-                  <button type="button" onClick={() => setOpen(on ? -1 : i)} aria-expanded={on} className="flex w-full items-center gap-4 px-6 py-5 text-left text-[16px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink">
-                    <span className="flex-1">{q}</span>
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-tile">{on ? <Minus size={16} weight="bold" /> : <Plus size={16} weight="bold" />}</span>
-                  </button>
-                </h3>
-                <AnimatePresence initial={false}>
-                  {on && (
-                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease }} className="overflow-hidden">
-                      <p className="px-6 pb-5 text-[15px] leading-7 text-ink-muted">{a}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </div>
+        <Reveal delay={0.1}>
+          <p className="mt-8 text-center text-[14px] text-ink-muted">Need more AI replies, several shops or help setting up? <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Contact us</a></p>
+        </Reveal>
       </Container>
     </section>
   );
