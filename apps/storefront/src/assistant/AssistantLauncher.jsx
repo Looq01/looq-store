@@ -13,7 +13,8 @@ export default function AssistantLauncher() {
   const ever = useAssistant((s) => s.everOpened);
   const reduced = useReducedMotion();
   const { pathname } = useLocation();
-  const hidden = pathname.startsWith("/checkout");
+  // Out of the way where people are typing or paying: checkout, cart and the sign-in pages.
+  const hidden = /^\/(checkout|cart|login|signup|forgot|reset|verify|auth)(\/|$)/.test(pathname);
   const onProduct = pathname.startsWith("/product/");
   return (
     <>
