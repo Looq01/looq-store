@@ -8,3 +8,7 @@ dist
 data/
 *.tmp
 !.env.cloudflare
+
+# Demo videos stay on disk (deployed with the site), never in git
+apps/site/public/media/*.mp4
+apps/site/public/media/*.webm
