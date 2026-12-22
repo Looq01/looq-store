@@ -136,7 +136,7 @@ export function BrandVisual() {
   const c = colours[Math.min(3, Math.floor(sub.length / 3))];
   return (
     <div ref={ref} className="relative h-[340px] overflow-hidden rounded-[24px] bg-tile p-5 sm:p-6" role="img" aria-label="Choosing a store name, colour and a looq subdomain">
-      <Browser url={`${sub || "yourname"}.looq.app`} className="mx-auto max-w-[440px]">
+      <Browser url={`${sub || "yourname"}.looq.ai`} className="mx-auto max-w-[440px]">
         <div className="flex items-center justify-between px-4 py-3 text-white transition-colors duration-500" style={{ background: c }}>
           <span className="text-[14px] font-bold">Mira Studio</span><ShoppingBag size={16} />
         </div>
@@ -210,7 +210,7 @@ function OrderScreen({ mode }) {
             <img src={IMG.shirt} alt="" className="mb-2 h-24 w-full rounded-[8px] object-cover" />
             <p className="font-semibold">New order #1042</p>
             <p>Linen shirt · M × 1 · ₹1,799</p>
-            <p className="text-[#027eb5] underline">mirastudio.looq.app/p/linen-shirt</p>
+            <p className="text-[#027eb5] underline">mirastudio.looq.ai/p/linen-shirt</p>
             <p className="mt-1">Priya Sharma · +91 98xxx xx210</p>
             <p>12 MG Road, Pune 411001</p>
             <p className="mt-1 flex items-center justify-end gap-1 text-[10px] text-ink-muted">10:42 <Check size={11} weight="bold" className="text-[#53bdeb]" /></p>
@@ -361,7 +361,7 @@ export function BrandPlayground() {
           <label htmlFor="pg-name" className="text-label font-semibold">Store name</label>
           <input id="pg-name" value={name} maxLength={32} onChange={(e) => setName(e.target.value)}
             className="mt-2 h-12 w-full rounded-tile border border-border bg-white px-4 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink" />
-          <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-muted"><Globe size={14} /> Your address: <span className="font-semibold text-ink">{sub}.looq.app</span></p>
+          <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-muted"><Globe size={14} /> Your address: <span className="font-semibold text-ink">{sub}.looq.ai</span></p>
         </div>
         <fieldset>
           <legend className="text-label font-semibold">Brand colour</legend>
@@ -385,7 +385,7 @@ export function BrandPlayground() {
         </fieldset>
         <p className="text-caption text-ink-muted">This is a preview. In the admin you also set your logo, footer, pages and social links.</p>
       </div>
-      <Browser url={`${sub}.looq.app`}>
+      <Browser url={`${sub}.looq.ai`}>
         <motion.div layout className="flex items-center justify-between px-5 py-3.5 text-white" animate={{ backgroundColor: colour }} transition={{ duration: 0.4 }}>
           <span className="truncate text-[16px] font-bold">{name || "Your store"}</span>
           <span className="flex gap-3"><Storefront size={18} /><ShoppingBag size={18} /></span>
