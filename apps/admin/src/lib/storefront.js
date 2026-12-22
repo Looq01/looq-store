@@ -70,11 +70,32 @@ export const THEME_BACKGROUNDS = [
   { value: "white", label: "White", swatch: "#ffffff" },
   { value: "warm", label: "Warm", swatch: "#faf6f0" },
   { value: "cool", label: "Cool", swatch: "#f2f6fa" },
+  { value: "blush", label: "Blush", swatch: "#fdf5f4" },
+  { value: "sage", label: "Sage", swatch: "#f5f7f2" },
+  { value: "night", label: "Night", swatch: "#111113" },
+];
+export const THEME_CORNERS = [
+  { value: "sharp", label: "Sharp", radius: "2px" },
+  { value: "soft", label: "Soft", radius: "12px" },
+  { value: "round", label: "Round", radius: "22px" },
+];
+/** Ready-made looks: one tap sets colour, background, fonts and corners together. Owners can still change any part. */
+export const THEME_PRESETS = [
+  { id: "clean", label: "Clean", note: "Simple and bright", accent: "#111111", theme: { background: "white", fontPair: "inter", corners: "soft" } },
+  { id: "boutique", label: "Boutique", note: "Warm and classic", accent: "#b45309", theme: { background: "warm", fontPair: "serif-sans", corners: "soft" } },
+  { id: "festive", label: "Festive", note: "For ethnic and wedding wear", accent: "#be185d", theme: { background: "blush", fontPair: "elegant", corners: "round" } },
+  { id: "fresh", label: "Fresh", note: "Natural and friendly", accent: "#15803d", theme: { background: "sage", fontPair: "rounded", corners: "round" } },
+  { id: "bold", label: "Bold", note: "Loud sale energy", accent: "#d6001c", theme: { background: "white", fontPair: "bold", corners: "sharp" } },
+  { id: "editorial", label: "Editorial", note: "Like a fashion magazine", accent: "#111111", theme: { background: "white", fontPair: "elegant", corners: "sharp" } },
+  { id: "coastal", label: "Coastal", note: "Calm and cool", accent: "#1d4ed8", theme: { background: "cool", fontPair: "inter", corners: "round" } },
+  { id: "night", label: "Night", note: "Dark and premium", accent: "#7c3aed", theme: { background: "night", fontPair: "inter", corners: "soft" } },
 ];
 export const FONT_PAIRS = [
   { value: "inter", label: "Inter", sample: "Clean and modern", family: "Inter, system-ui, sans-serif" },
   { value: "serif-sans", label: "Serif + sans", sample: "Classic and editorial", family: "Georgia, 'Times New Roman', serif" },
   { value: "rounded", label: "Rounded", sample: "Friendly and soft", family: "'Nunito', 'Trebuchet MS', system-ui, sans-serif" },
+  { value: "elegant", label: "Elegant", sample: "Fine and luxurious", family: "Didot, 'Bodoni MT', 'Bodoni 72', Georgia, serif" },
+  { value: "bold", label: "Bold", sample: "BIG AND LOUD", family: "'Arial Black', Impact, system-ui, sans-serif" },
 ];
 
 export const SOCIALS = [

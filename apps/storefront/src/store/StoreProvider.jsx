@@ -160,7 +160,9 @@ export default function StoreProvider({ children }) {
     const el = document.documentElement;
     el.dataset.bg = config.theme.background;
     el.dataset.font = config.theme.fontPair;
-  }, [config.theme.background, config.theme.fontPair]);
+    el.dataset.corners = config.theme.corners || "soft";
+    el.style.colorScheme = config.theme.background === "night" ? "dark" : "light";
+  }, [config.theme.background, config.theme.fontPair, config.theme.corners]);
 
   /* ---------- live updates (SSE) ---------- */
   const live = backendInfo.caps?.live !== false;

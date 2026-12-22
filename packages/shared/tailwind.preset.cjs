@@ -6,7 +6,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: { inter: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"] },
-      borderRadius: { tile: "10px", card: "14px", sheet: "28px", pill: "999px" },
+      borderRadius: { tile: "var(--ls-r-tile, 10px)", card: "var(--ls-r-card, 14px)", sheet: "28px", pill: "999px" },
       fontSize: {
         display: ["2rem", { lineHeight: "2.25rem", letterSpacing: "-0.02em", fontWeight: "800" }],
         "display-lg": ["3rem", { lineHeight: "3.25rem", letterSpacing: "-0.02em", fontWeight: "800" }],

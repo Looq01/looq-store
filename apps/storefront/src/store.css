@@ -82,9 +82,18 @@
 /* ---- Owner theme (config.theme), set on <html data-bg data-font> by StoreProvider. System / locally installed fonts only. ---- */
 html[data-bg="warm"] { --ls-bg: #fbf7f1; --ls-tile: #f3ece1; --ls-border: #e8dfd0; }
 html[data-bg="cool"] { --ls-bg: #f5f8fc; --ls-tile: #e9eff7; --ls-border: #dbe3ee; }
+html[data-bg="blush"] { --ls-bg: #fdf5f4; --ls-tile: #f8e8e6; --ls-border: #efd9d6; }
+html[data-bg="sage"] { --ls-bg: #f5f7f2; --ls-tile: #e8ede2; --ls-border: #d9e0d0; }
+html[data-bg="night"] { --ls-bg: #111113; --ls-surface: #1b1b1f; --ls-tile: #26262b; --ls-ink: #f4f4f5; --ls-ink-muted: #a1a1aa; --ls-border: #34343a; }
+html[data-corners="sharp"] { --ls-r-tile: 2px; --ls-r-card: 3px; }
+html[data-corners="round"] { --ls-r-tile: 16px; --ls-r-card: 24px; }
 
 html[data-font="inter"] { --ls-font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --ls-font-heading: var(--ls-font-body); }
 html[data-font="serif-sans"] { --ls-font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; --ls-font-heading: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; }
+html[data-font="elegant"] { --ls-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --ls-font-heading: Didot, "Bodoni MT", "Bodoni 72", "Playfair Display", Georgia, serif; }
+html[data-font="bold"] { --ls-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --ls-font-heading: "Arial Black", "Helvetica Neue", Impact, system-ui, sans-serif; }
+html[data-font="elegant"] h1, html[data-font="elegant"] h2, html[data-font="elegant"] h3 { font-weight: 500; letter-spacing: 0; }
+html[data-font="bold"] h1, html[data-font="bold"] h2 { text-transform: uppercase; letter-spacing: -0.01em; }
 html[data-font="rounded"] { --ls-font-body: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand, Nunito, "Segoe UI", system-ui, sans-serif; --ls-font-heading: var(--ls-font-body); }
 /* html[data-font] raises specificity above the `.font-inter` utility the UI kit puts on its components */
 html[data-font] body, html[data-font] .font-inter, html[data-font] input, html[data-font] textarea, html[data-font] button, html[data-font] select { font-family: var(--ls-font-body); }

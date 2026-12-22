@@ -79,11 +79,13 @@ export function mergeOrderModes(remote, d) {
   };
 }
 
-export const THEME_BACKGROUNDS = ["white", "warm", "cool"];
-export const THEME_FONTS = ["inter", "serif-sans", "rounded"];
+export const THEME_BACKGROUNDS = ["white", "warm", "cool", "blush", "sage", "night"];
+export const THEME_FONTS = ["inter", "serif-sans", "rounded", "elegant", "bold"];
+export const THEME_CORNERS = ["sharp", "soft", "round"];
 export const mergeTheme = (r, d) => ({
   background: ONE_OF(r?.background, THEME_BACKGROUNDS, d.background),
   fontPair: ONE_OF(r?.fontPair, THEME_FONTS, d.fontPair),
+  corners: ONE_OF(r?.corners, THEME_CORNERS, d.corners || "soft"),
 });
 /** Owner pages: only known keys with non-empty string bodies survive. */
 export function mergePages(r, keys) {

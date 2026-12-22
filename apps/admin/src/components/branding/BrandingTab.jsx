@@ -1,10 +1,10 @@
 import { motion, AnimatePresence } from "motion/react";
 import { CheckCircle, WarningCircle } from "@phosphor-icons/react";
 import { Input } from "@looq-store/shared/ui";
-import { ACCENT_PALETTE, FONT_PAIRS, MIN_ACCENT_CONTRAST, THEME_BACKGROUNDS } from "../../lib/storefront";
+import { ACCENT_PALETTE, FONT_PAIRS, MIN_ACCENT_CONTRAST, THEME_BACKGROUNDS, THEME_CORNERS, THEME_PRESETS } from "../../lib/storefront";
 import { contrastWithWhite, isHex, isHttpUrl } from "../../lib/util";
 import { Card } from "../common";
-import { ContactFields, LogoField, SocialFields } from "../StorefrontFields";
+import { ContactFields, LogoField, SocialFields, TabIconField } from "../StorefrontFields";
 import { PreviewLayout } from "../LivePreview";
 
 /** Live WCAG badge: white text on the accent colour must reach 4.5:1 (the server enforces the same rule). */
@@ -27,11 +27,28 @@ export function brandingErrors(d) {
   if (!d.storeName.trim()) e.storeName = "Give your store a name.";
   if (!isHex(d.accent)) e.accent = "Use a six digit hex like #d6001c.";
   else if (contrastWithWhite(d.accent) < MIN_ACCENT_CONTRAST) e.accent = "White text on this colour is hard to read. Pick a darker colour (contrast must be at least 4.5:1).";
-  if (d.faviconUrl && !isHttpUrl(d.faviconUrl)) e.faviconUrl = "Enter a full http(s) address.";
+  if (d.faviconUrl && !d.faviconUrl.startsWith("data:image/") && !isHttpUrl(d.faviconUrl)) e.faviconUrl = "Paste a full link starting with https://, or upload an image.";
   if (d.logoUrl && !(isHttpUrl(d.logoUrl) || d.logoUrl.startsWith("data:image/"))) e.logoUrl = "Enter a full http(s) address.";
   if (d.contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.contact.email.trim())) e.email = "That email doesn't look right.";
   Object.entries(d.social).forEach(([k, v]) => { if (v && !isHttpUrl(v)) e[`social.${k}`] = "Enter a full http(s) address."; });
   return e;
+}
+
+const BG = Object.fromEntries(THEME_BACKGROUNDS.map((b) => [b.value, b.swatch]));
+const FONT = Object.fromEntries(FONT_PAIRS.map((f) => [f.value, f.family]));
+const RADIUS = Object.fromEntries(THEME_CORNERS.map((c) => [c.value, c.radius]));
+
+/** A tiny shop card drawn in the preset's own colours, fonts and corners. */
+function PresetSwatch({ p }) {
+  const dark = p.theme.background === "night";
+  const r = RADIUS[p.theme.corners];
+  return (
+    <span aria-hidden="true" className="flex w-full flex-col gap-1.5 overflow-hidden border border-border p-2" style={{ background: BG[p.theme.background], borderRadius: r }}>
+      <span className="h-10 w-full" style={{ borderRadius: r, background: dark ? "#2a2a30" : "#e9e4dc" }} />
+      <span className="truncate text-[13px] font-bold leading-4" style={{ fontFamily: FONT[p.theme.fontPair], color: dark ? "#f4f4f5" : "#111", textTransform: p.theme.fontPair === "bold" ? "uppercase" : "none" }}>New in</span>
+      <span className="self-start whitespace-nowrap px-2 py-0.5 text-[10px] font-semibold text-white" style={{ background: p.accent, borderRadius: p.theme.corners === "sharp" ? r : 999 }}>Shop now</span>
+    </span>
+  );
 }
 
 function OptionCard({ selected, onClick, children, label }) {
@@ -57,11 +74,27 @@ export default function BrandingTab({ draft, set, setIn }) {
             </div>
             <LogoField value={draft.logoUrl} onChange={(v) => set({ logoUrl: v })} />
             {errors.logoUrl && <p role="alert" className="text-caption text-danger">{errors.logoUrl}</p>}
-            <Input label="Favicon URL" type="url" inputMode="url" placeholder="https://…/favicon.png" value={draft.faviconUrl} onChange={(e) => set({ faviconUrl: e.target.value.trim() })} error={errors.faviconUrl} hint="The small icon in the browser tab. A square PNG, at least 64 px, works best." />
+            <TabIconField value={draft.faviconUrl} onChange={(v) => set({ faviconUrl: v })} storeName={draft.storeName} logoUrl={draft.logoUrl} accent={draft.accent} />
+            {errors.faviconUrl && <p role="alert" className="text-caption text-danger">{errors.faviconUrl}</p>}
           </div>
         </Card>
 
-        <Card title="Accent colour" description="Used for buttons, badges and highlights. Pick from the palette or enter your own hex. Text on it must stay readable.">
+        <Card title="Ready-made looks" description="Pick a look for your whole shop in one tap. You can still change the colour, background, fonts and corners below.">
+          <div role="radiogroup" aria-label="Ready-made looks" className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
+            {THEME_PRESETS.map((p) => {
+              const on = accent === p.accent && draft.theme.background === p.theme.background && draft.theme.fontPair === p.theme.fontPair && (draft.theme.corners || "soft") === p.theme.corners;
+              return (
+                <OptionCard key={p.id} label={`${p.label}: ${p.note}`} selected={on} onClick={() => set({ accent: p.accent, theme: { ...draft.theme, ...p.theme } })}>
+                  <PresetSwatch p={p} />
+                  <span className="text-label font-medium text-ink">{p.label}</span>
+                  <span className="-mt-1.5 text-caption text-ink-muted">{p.note}</span>
+                </OptionCard>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card title="Accent colour" description="Used for buttons, badges and highlights. Pick one, or choose any colour. We check that text on it stays easy to read.">
           <div className="flex flex-col gap-4">
             <div role="radiogroup" aria-label="Accent palette" className="flex flex-wrap gap-2.5">
               {ACCENT_PALETTE.map((c) => (
@@ -75,7 +108,7 @@ export default function BrandingTab({ draft, set, setIn }) {
                 <span className="text-label text-ink">Custom</span>
                 <input type="color" aria-label="Custom accent colour" value={isHex(draft.accent) ? draft.accent : "#d6001c"} onChange={(e) => set({ accent: e.target.value })} className="h-12 w-16 cursor-pointer rounded-tile border border-border bg-surface p-1" />
               </label>
-              <Input label="Hex" value={draft.accent} onChange={(e) => set({ accent: e.target.value.trim() })} maxLength={7} className="max-w-[10rem]" error={!isHex(draft.accent) ? "Use a hex like #d6001c" : undefined} />
+              <Input label="Colour code" value={draft.accent} onChange={(e) => set({ accent: e.target.value.trim() })} maxLength={7} className="max-w-[10rem]" error={!isHex(draft.accent) ? "Use a colour code like #d6001c" : undefined} />
               <div className="flex flex-col gap-1.5 pb-0.5">
                 <ContrastBadge accent={draft.accent} />
               </div>
@@ -92,7 +125,7 @@ export default function BrandingTab({ draft, set, setIn }) {
           </div>
         </Card>
 
-        <Card title="Theme" description="A background tone and a font pairing for your whole storefront.">
+        <Card title="Background, fonts and corners" description="Fine-tune the look of your whole shop.">
           <div className="flex flex-col gap-5">
             <div>
               <h3 className="mb-2 text-label font-semibold text-ink">Background</h3>
@@ -113,6 +146,17 @@ export default function BrandingTab({ draft, set, setIn }) {
                     <span className="text-[1.5rem] font-bold leading-8 text-ink" style={{ fontFamily: f.family }} aria-hidden="true">Aa</span>
                     <span className="text-label font-medium text-ink">{f.label}</span>
                     <span className="text-caption text-ink-muted" style={{ fontFamily: f.family }}>{f.sample}</span>
+                  </OptionCard>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="mb-2 text-label font-semibold text-ink">Corners</h3>
+              <div role="radiogroup" aria-label="Corners" className="flex flex-wrap gap-3">
+                {THEME_CORNERS.map((c) => (
+                  <OptionCard key={c.value} label={c.label} selected={(draft.theme.corners || "soft") === c.value} onClick={() => setIn("theme", { corners: c.value })}>
+                    <span className="h-10 w-full min-w-[6rem] border-2 border-ink/70 bg-tile" style={{ borderRadius: c.radius }} aria-hidden="true" />
+                    <span className="text-label font-medium text-ink">{c.label}</span>
                   </OptionCard>
                 ))}
               </div>
