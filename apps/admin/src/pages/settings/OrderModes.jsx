@@ -119,7 +119,7 @@ function ChatConfig({ chat, setChat, errors, storeName, siteUrl }) {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <MessageBuilder value={chat.template} onChange={(template) => setChat({ template })} storeName={storeName} collect={chat.collect} sample={data} error={errors.template} />
-        <div className="min-w-0">
+        <div className="min-w-0 lg:sticky lg:top-36 lg:self-start">
           <h3 className="mb-2 text-label font-semibold text-ink">What you'll receive (sample order)</h3>
           <div className="rounded-card bg-tile p-3">
             <p className="whitespace-pre-wrap break-words rounded-card rounded-tr-sm bg-surface px-3.5 py-2.5 text-body text-ink shadow-sm">{msg || "Nothing to show yet."}</p>

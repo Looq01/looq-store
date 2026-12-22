@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input, Switch } from "@looq-store/shared/ui";
 import { Segmented } from "../common";
 import {
@@ -16,11 +16,26 @@ const STARTER = buildTemplate({
 });
 
 export default function MessageBuilder({ value, onChange, storeName, collect, sample, error }) {
-  const parsed = useMemo(() => parseTemplate(value), [value]);
+  // The fields keep exactly what the owner typed (trailing spaces included); the stored message is rebuilt from them.
+  // Only a change that didn't come from these fields (load, discard, the free-text editor) re-reads the message.
+  const emitted = useRef(value);
+  const [local, setLocal] = useState(() => parseTemplate(value));
+  useEffect(() => {
+    if (value === emitted.current) return;
+    emitted.current = value;
+    setLocal(parseTemplate(value));
+  }, [value]);
+  const parsed = local;
   const [mode, setMode] = useState(parsed ? "simple" : "free");
   const simple = mode === "simple" && parsed;
 
-  const update = (patch) => onChange(buildTemplate({ ...parsed, ...patch }));
+  const update = (patch) => {
+    const next = { ...parsed, ...patch };
+    setLocal(next);
+    const t = buildTemplate(next);
+    emitted.current = t;
+    onChange(t);
+  };
   const setPart = (key, patch) => update({ parts: parsed.parts.map((p) => (p.key === key ? { ...p, ...patch } : p)) });
 
   return (
