@@ -31,6 +31,10 @@ export function useMedia(query, initial = false) {
 export const GITHUB_URL = "https://github.com/Mayank06711/looq-store";
 export const GITHUB_SERVER_URL = "https://github.com/Mayank06711/looq-store-server";
 
-/** Where the "Start free" buttons go: the store admin's sign-up. */
-export const ADMIN_URL = (import.meta.env.VITE_ADMIN_URL || "http://localhost:5174").replace(/\/$/, "");
-export const SIGNUP_URL = `${ADMIN_URL}/signup`;
+/** Where the "Start free" buttons go: the sign-up page on this site. */
+export const SIGNUP_URL = "/signup";
+
+/** The looq store platform API (self-serve sign-up and the sub-domain check). */
+export const API_URL = (import.meta.env.VITE_API_URL || "https://api.looqstore.com").replace(/\/$/, "");
+
+export const SUPPORT_EMAIL = "support@looqstore.com";

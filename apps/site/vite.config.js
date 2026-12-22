@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// The marketing site for looq store. Static: no API calls. VITE_ADMIN_URL points the sign-up buttons at the store admin.
+// The marketing site for looq store. Static, except the /signup page, which calls the platform API (VITE_API_URL).
 const vendor = (id) => {
   if (!id.includes("node_modules")) return undefined;
   if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "vendor-react";

@@ -1,0 +1,208 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, CheckCircle, Eye, EyeSlash, EnvelopeSimple, SpinnerGap } from "@phosphor-icons/react";
+import { API_URL } from "./lib";
+
+const MIN_PASSWORD = 10; // matches the server's rule
+const NETWORK_ERROR = "Couldn't reach looq store. Try again in a minute.";
+
+const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 40);
+const cleanSlug = (s) => slugify(s).replace(/-+$/, "");
+
+/** The API answers with the payload itself; tolerate a `{ data }` envelope too. */
+const unwrap = (j) => (j && typeof j === "object" && "data" in j && j.data && typeof j.data === "object" ? j.data : j);
+
+const field = "h-12 w-full rounded-tile border border-border bg-white px-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-muted/60 focus:border-ink";
+const label = "mb-1.5 block text-[14px] font-semibold text-ink";
+
+function Header() {
+  return (
+    <header className="border-b border-border bg-white">
+      <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
+        <a href="/" className="text-[20px] font-extrabold tracking-[-0.04em] text-ink">looq<span className="text-accent">.</span> <span className="font-semibold text-ink-muted">store</span></a>
+        <a href="/" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink"><ArrowLeft size={16} /> Back to home</a>
+      </div>
+    </header>
+  );
+}
+
+function Done({ result, email }) {
+  const { storefrontUrl, adminUrl, verificationRequired } = result;
+  return (
+    <div className="text-center">
+      <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/10 text-success"><CheckCircle size={32} weight="fill" aria-hidden="true" /></span>
+      <h1 className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Your shop is ready</h1>
+      {verificationRequired ? (
+        <p className="mt-3 flex items-start justify-center gap-2 text-[15px] leading-6 text-ink-muted"><EnvelopeSimple size={20} className="mt-0.5 shrink-0" aria-hidden="true" /><span>We sent a link to <span className="break-all font-semibold text-ink">{email}</span>. Open it to confirm, then sign in to your admin.</span></p>
+      ) : (
+        <p className="mt-3 text-[15px] leading-6 text-ink-muted">Sign in with the email and password you just chose. Then connect your Google Sheet from the admin.</p>
+      )}
+      <dl className="mt-6 space-y-3 text-left">
+        {[["Your shop", storefrontUrl], ["Your admin", adminUrl]].map(([t, u]) => (
+          <div key={t} className="rounded-tile border border-border bg-tile/60 px-4 py-3">
+            <dt className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-muted">{t}</dt>
+            <dd className="mt-0.5 break-all text-[15px] font-semibold"><a href={u} className="text-ink underline decoration-border underline-offset-2 hover:decoration-ink">{u}</a></dd>
+          </div>
+        ))}
+      </dl>
+      <a href={adminUrl} className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Open my admin <ArrowRight size={18} weight="bold" aria-hidden="true" /></a>
+    </div>
+  );
+}
+
+export default function Signup() {
+  const [storeName, setStoreName] = useState("");
+  const [subdomain, setSubdomain] = useState("");
+  const [subTouched, setSubTouched] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [check, setCheck] = useState({ state: "idle" }); // idle | checking | free | taken | error
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [result, setResult] = useState(null);
+  const seq = useRef(0);
+
+  useEffect(() => { document.title = "Create your shop · looq store"; window.scrollTo(0, 0); }, []);
+
+  // debounced availability check
+  useEffect(() => {
+    const slug = cleanSlug(subdomain);
+    seq.current += 1;
+    const mine = seq.current;
+    if (slug.length < 3) { setCheck({ state: "idle" }); return undefined; }
+    setCheck({ state: "checking" });
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/platform/subdomain-check?name=${encodeURIComponent(slug)}`, { signal: ctrl.signal });
+        const j = await res.json().catch(() => null);
+        if (mine !== seq.current) return;
+        const d = unwrap(j);
+        if (!res.ok || !d || typeof d.available !== "boolean") { setCheck({ state: "error" }); return; }
+        setCheck(d.available ? { state: "free", slug: d.slug || slug } : { state: "taken", slug: d.slug || slug, suggestion: d.suggestion });
+      } catch (e) {
+        if (e?.name !== "AbortError" && mine === seq.current) setCheck({ state: "error" });
+      }
+    }, 400);
+    return () => { clearTimeout(t); ctrl.abort(); };
+  }, [subdomain]);
+
+  const onStoreName = (v) => {
+    setStoreName(v);
+    if (!subTouched) setSubdomain(slugify(v));
+  };
+  const onSubdomain = (v) => { setSubTouched(true); setSubdomain(slugify(v)); };
+  const pickSuggestion = (s) => { setSubTouched(true); setSubdomain(slugify(s)); };
+
+  const slug = cleanSlug(subdomain);
+  const canSubmit = !pending && storeName.trim().length >= 2 && slug.length >= 3 && name.trim() && /\S+@\S+\.\S+/.test(email) && password.length >= MIN_PASSWORD && check.state !== "taken";
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setPending(true); setError(""); setFieldErrors({});
+    try {
+      const res = await fetch(`${API_URL}/api/platform/tenants`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ storeName: storeName.trim(), subdomain: slug, name: name.trim(), email: email.trim(), password }),
+      });
+      const j = await res.json().catch(() => null);
+      if (res.ok) {
+        const d = unwrap(j);
+        if (d?.storefrontUrl && d?.adminUrl) { setResult(d); window.scrollTo(0, 0); } else setError("Something went wrong. Try again in a minute.");
+      } else {
+        const err = j?.error || {};
+        if (err.code === "subdomain_taken") {
+          const s = err.details?.suggestion;
+          setCheck({ state: "taken", slug, suggestion: s });
+          setError(s ? `That address is taken. Try ${s}.looqstore.com.` : "That address is taken. Try another one.");
+        } else if (err.code === "validation_failed" && err.details?.fieldErrors) {
+          setFieldErrors(err.details.fieldErrors);
+          setError("Please check the highlighted fields.");
+        } else if (err.code === "rate_limited") {
+          setError("Too many tries. Please wait a few minutes and try again.");
+        } else if (res.status === 404) {
+          setError("Sign-up isn't open yet. Please check back soon.");
+        } else {
+          setError(err.message || "Something went wrong. Try again in a minute.");
+        }
+      }
+    } catch {
+      setError(NETWORK_ERROR);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const fe = (k) => (fieldErrors[k] && fieldErrors[k][0]) || "";
+  const errCls = (k) => (fe(k) ? "!border-danger" : "");
+
+  let status = null;
+  if (check.state === "checking") status = <span className="text-ink-muted">Checking…</span>;
+  else if (check.state === "free") status = <span className="font-semibold text-success">✓ {check.slug}.looqstore.com is free</span>;
+  else if (check.state === "taken") status = (
+    <span className="text-danger">Taken{check.suggestion ? <> — try <button type="button" onClick={() => pickSuggestion(check.suggestion)} className="font-semibold underline underline-offset-2 hover:text-ink">{check.suggestion}</button></> : "."}</span>
+  );
+  else if (check.state === "error") status = <span className="text-ink-muted">Couldn't check this address right now. You can still submit.</span>;
+  else if (subdomain && slug.length < 3) status = <span className="text-ink-muted">Use at least 3 letters or numbers.</span>;
+
+  return (
+    <div className="min-h-screen bg-bg font-inter text-ink">
+      <Header />
+      <main className="mx-auto max-w-[520px] px-4 py-8 sm:px-5 sm:py-14">
+        <div className="rounded-[24px] border border-border bg-white p-5 shadow-float sm:p-8">
+          {result ? <Done result={result} email={email.trim()} /> : (
+            <>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">Start free</p>
+              <h1 className="mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Create your shop</h1>
+              <p className="mt-2 text-[15px] leading-6 text-ink-muted">Pick a name and an address. Your shop is live in a minute.</p>
+              <form onSubmit={submit} noValidate className="mt-6 space-y-4">
+                <div>
+                  <label htmlFor="storeName" className={label}>Store name</label>
+                  <input id="storeName" className={`${field} ${errCls("storeName")}`} value={storeName} onChange={(e) => onStoreName(e.target.value)} placeholder="Mira Studio" autoComplete="organization" maxLength={80} required aria-invalid={!!fe("storeName")} />
+                  {fe("storeName") && <p className="mt-1 text-[13px] text-danger">{fe("storeName")}</p>}
+                </div>
+                <div>
+                  <label htmlFor="subdomain" className={label}>Shop address</label>
+                  <div className={`flex h-12 items-center rounded-tile border bg-white transition-colors focus-within:border-ink ${check.state === "taken" ? "border-danger" : "border-border"}`}>
+                    <input id="subdomain" value={subdomain} onChange={(e) => onSubdomain(e.target.value)} placeholder="mira-studio" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" aria-describedby="subdomain-status" className="h-full min-w-0 flex-1 rounded-l-tile bg-transparent pl-4 text-[16px] text-ink outline-none placeholder:text-ink-muted/60" />
+                    <span className="shrink-0 select-none pr-4 text-[15px] text-ink-muted">.looqstore.com</span>
+                  </div>
+                  <p id="subdomain-status" aria-live="polite" className="mt-1.5 min-h-[20px] text-[13px] leading-5">{status}</p>
+                </div>
+                <div>
+                  <label htmlFor="name" className={label}>Your name</label>
+                  <input id="name" className={`${field} ${errCls("name")}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Asha Rao" autoComplete="name" maxLength={100} required aria-invalid={!!fe("name")} />
+                  {fe("name") && <p className="mt-1 text-[13px] text-danger">{fe("name")}</p>}
+                </div>
+                <div>
+                  <label htmlFor="email" className={label}>Email</label>
+                  <input id="email" type="email" className={`${field} ${errCls("email")}`} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required aria-invalid={!!fe("email")} />
+                  {fe("email") && <p className="mt-1 text-[13px] text-danger">{fe("email")}</p>}
+                </div>
+                <div>
+                  <label htmlFor="password" className={label}>Password</label>
+                  <div className="relative">
+                    <input id="password" type={show ? "text" : "password"} className={`${field} pr-12 ${errCls("password")}`} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`At least ${MIN_PASSWORD} characters`} autoComplete="new-password" minLength={MIN_PASSWORD} required aria-invalid={!!fe("password")} aria-describedby="pw-hint" />
+                    <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-ink-muted hover:bg-tile hover:text-ink">{show ? <EyeSlash size={20} /> : <Eye size={20} />}</button>
+                  </div>
+                  <p id="pw-hint" className={`mt-1 text-[13px] ${fe("password") ? "text-danger" : "text-ink-muted"}`}>{fe("password") || `Use at least ${MIN_PASSWORD} characters.`}</p>
+                </div>
+                <div role="alert" aria-live="assertive">
+                  {error && <p className="rounded-tile border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-5 text-danger">{error}</p>}
+                </div>
+                <button type="submit" disabled={pending || !canSubmit} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                  {pending ? <><SpinnerGap size={18} className="animate-spin" aria-hidden="true" /> Creating your shop…</> : <>Create my shop <ArrowRight size={18} weight="bold" aria-hidden="true" /></>}
+                </button>
+                <p className="text-center text-[13px] leading-5 text-ink-muted">By creating a shop you agree to the <a href="/terms" className="font-semibold text-ink underline underline-offset-2">Terms</a> and <a href="/privacy" className="font-semibold text-ink underline underline-offset-2">Privacy policy</a>.</p>
+              </form>
+            </>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
