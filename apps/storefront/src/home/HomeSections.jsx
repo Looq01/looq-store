@@ -14,7 +14,7 @@ import Usp from "./Usp";
 import TextSection from "./TextSection";
 
 const PAD = { none: "", sm: "py-4 sm:py-6", md: "py-8 sm:py-12", lg: "py-12 sm:py-20" };
-const DEFAULT_PAD = { hero: "none", banner: "sm", categories: "md", products: "md", mosaic: "md", usp: "sm", text: "md", ad: "sm" };
+const DEFAULT_PAD = { hero: "none", banner: "sm", categories: "md", products: "md", mosaic: "md", usp: "sm", text: "md", ad: "none" };
 const RADIUS = { none: "", tile: "rounded-tile", card: "rounded-card" };
 /** Defence in depth: the server validates colours, we still only accept plain CSS colour syntax. */
 const COLOUR = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%/]+\)|hsla?\([\d\s.,%/a-z]+\)|var\(--[\w-]+\))$/i;
@@ -39,7 +39,8 @@ function Body({ section, index, radius }) {
     case "mosaic": return <Mosaic {...props} />;
     case "usp": return <Usp {...props} />;
     case "text": return <TextSection {...props} />;
-    case "ad": return section.props?.placement ? <AdSlot placement={section.props.placement} /> : null;
+    // The ad carries its own spacing, so a slot with nothing to show leaves no empty band.
+    case "ad": return section.props?.placement ? <AdSlot placement={section.props.placement} className="my-4 sm:my-6" /> : null;
     default: return null;
   }
 }
