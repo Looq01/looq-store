@@ -2,7 +2,7 @@
 
 export const CHAT_PLACEHOLDERS = [
   { key: "store_name", label: "Store name" },
-  { key: "order_ref", label: "Order ref" },
+  { key: "order_ref", label: "Order number" },
   { key: "items", label: "Items" },
   { key: "total", label: "Total" },
   { key: "customer_name", label: "Customer name" },
@@ -62,20 +62,122 @@ export function sampleChatData(storeName, siteUrl, collect) {
   };
 }
 
-/** Fill {{placeholders}}. Lines like "Note: {{note}}" whose value is empty are dropped, as the storefront does for fields that are switched off. */
+/** Fill {{placeholders}} exactly as the storefront does: a line whose placeholder value is empty is dropped whole,
+ * unknown placeholders are removed. */
 export function renderTemplate(template, data) {
-  return String(template || "")
-    .split("\n")
-    .map((line) => {
-      const had = /\{\{\s*[a-z_]+\s*\}\}/.test(line);
-      const out = line.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (m, k) => (k in data ? data[k] : m));
-      if (had && (!out.trim() || /:\s*$/.test(out))) return null;
-      return out;
-    })
-    .filter((l) => l !== null)
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  const out = [];
+  for (const line of String(template || "").replace(/\r\n?/g, "\n").split("\n")) {
+    let drop = false;
+    let had = false;
+    const text = line.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, k) => {
+      had = true;
+      const key = k.toLowerCase();
+      if (!(key in data)) return "";
+      const v = data[key];
+      if (v == null || String(v).trim() === "") { drop = true; return ""; }
+      return String(v);
+    });
+    if (drop || (had && !text.trim())) continue;
+    out.push(text.replace(/[ \t]+$/, ""));
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/* ---------- plain-words editing ----------
+ * Shop owners never see {{customer_name}}. In the editor a placeholder reads as [Customer name]; it is stored as
+ * {{customer_name}} so the storefront and server keep working unchanged. */
+const LABEL_BY_KEY = Object.fromEntries(CHAT_PLACEHOLDERS.map((p) => [p.key, p.label]));
+const KEY_BY_LABEL = Object.fromEntries(CHAT_PLACEHOLDERS.map((p) => [p.label.toLowerCase(), p.key]));
+export const friendlyToken = (key) => `[${LABEL_BY_KEY[key] || key}]`;
+export const toFriendly = (template) =>
+  String(template || "").replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (m, k) => (LABEL_BY_KEY[k.toLowerCase()] ? friendlyToken(k.toLowerCase()) : m));
+export const fromFriendly = (text) =>
+  String(text || "").replace(/\[([^\[\]\n]{2,30})\]/g, (m, label) => {
+    const key = KEY_BY_LABEL[label.trim().toLowerCase()];
+    return key ? `{{${key}}}` : m;
+  });
+
+/* ---------- the simple message builder ----------
+ * A message is: a first line, then the parts the owner ticks (each with the words shown before it), then an optional
+ * last line. Groups are separated by a blank line. Anything the builder can't read back is edited as free text. */
+export const MESSAGE_PARTS = [
+  { key: "order_ref", label: "Order number", group: 0, before: "Order no:" },
+  { key: "items", label: "What they're buying", group: 1, before: "" },
+  { key: "total", label: "Total price", group: 2, before: "Total:" },
+  { key: "customer_name", label: "Their name", group: 3, before: "Name:", field: "name" },
+  { key: "customer_phone", label: "Their phone", group: 3, before: "Phone:", field: "phone" },
+  { key: "customer_address", label: "Their address", group: 3, before: "Address:", field: "address" },
+  { key: "note", label: "Their note", group: 3, before: "Note:", field: "note" },
+  { key: "order_link", label: "Link to the order page", group: 4, before: "Order details:" },
+];
+const PART_KEYS = MESSAGE_PARTS.map((p) => p.key);
+
+export const defaultMessageParts = () => MESSAGE_PARTS.map((p) => ({ key: p.key, on: true, before: p.before }));
+
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Show the store's own name instead of {{store_name}} in a line, and the reverse. */
+export const lineToPlain = (line, storeName) => String(line || "").replace(/\{\{\s*store_name\s*\}\}/g, storeName || "Your store");
+export const lineFromPlain = (line, storeName) => {
+  const name = (storeName || "Your store").trim();
+  const clean = String(line || "").replace(/[\r\n]+/g, " ");
+  return name ? clean.replace(new RegExp(escRe(name), "gi"), "{{store_name}}") : clean;
+};
+
+export function buildTemplate({ opening, parts, closing }) {
+  const groups = [[], [], [], [], []];
+  const first = String(opening || "").trim();
+  for (const p of parts) {
+    if (!p.on) continue;
+    const def = MESSAGE_PARTS.find((d) => d.key === p.key);
+    const before = String(p.before || "").replace(/[\r\n]+/g, " ").trim();
+    if (p.key === "items") groups[def.group].push(before ? `${before}\n{{items}}` : "{{items}}");
+    else groups[def.group].push(before ? `${before} {{${p.key}}}` : `{{${p.key}}}`);
+  }
+  const head = [first, ...groups[0]].filter(Boolean).join("\n");
+  const blocks = [head, ...groups.slice(1).map((g) => g.join("\n")), String(closing || "").trim()];
+  return blocks.filter(Boolean).join("\n\n");
+}
+
+/** Read a stored template back into builder state, or null when it was written by hand in a way the builder can't show. */
+export function parseTemplate(template) {
+  const lines = String(template || "").replace(/\r\n?/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return { opening: "", parts: defaultMessageParts().map((p) => ({ ...p, on: false })), closing: "" };
+  const found = {};
+  let opening = "";
+  let closing = "";
+  let pendingItemsLabel = null;
+  const legacy = /\s*\(ref \{\{\s*order_ref\s*\}\}\)\s*:?\s*$/;
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i];
+    if (i === 0 && legacy.test(line)) {
+      opening = line.replace(legacy, ".").replace(/\s+\.$/, ".");
+      found.order_ref = { before: "Order no:" };
+      continue;
+    }
+    const keys = [...line.matchAll(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g)].map((m) => m[1].toLowerCase()).filter((k) => k !== "store_name");
+    if (!keys.length) {
+      if (i === 0) opening = line;
+      else if (i === lines.length - 1) closing = line;
+      else if (/\{\{\s*items\s*\}\}/.test(lines[i + 1] || "") && pendingItemsLabel === null) pendingItemsLabel = line;
+      else return null;
+      continue;
+    }
+    if (keys.length > 1 || !PART_KEYS.includes(keys[0]) || found[keys[0]]) return null;
+    const m = line.match(/^(.*?)\s*\{\{\s*[a-zA-Z0-9_]+\s*\}\}$/);
+    if (!m || /\{\{/.test(m[1])) return null;
+    if (keys[0] === "items") {
+      if (m[1]) return null;
+      found.items = { before: pendingItemsLabel || "" };
+      pendingItemsLabel = null;
+    } else found[keys[0]] = { before: m[1] };
+  }
+  if (pendingItemsLabel !== null) return null;
+  // Parts must appear in the builder's order, or rebuilding would reshuffle the owner's message.
+  const order = Object.keys(found);
+  const canonical = PART_KEYS.filter((k) => found[k]);
+  if (order.join() !== canonical.join()) return null;
+  const parts = MESSAGE_PARTS.map((d) => ({ key: d.key, on: !!found[d.key], before: found[d.key] ? found[d.key].before : d.before }));
+  return { opening, parts, closing };
 }
 
 /* ---------- Orders page helpers ---------- */

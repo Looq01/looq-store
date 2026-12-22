@@ -11,6 +11,7 @@ import {
 import { useStorefrontDraft } from "../../lib/useStorefrontDraft";
 import { Card, ErrorState, Labeled, MiniSelect, Notice, PageHeader, Pill, Segmented } from "../../components/common";
 import TemplateField from "../../components/orders/TemplateField";
+import MessageBuilder from "../../components/orders/MessageBuilder";
 
 const SHEET_SOURCES = ["gsheet", "excel", "csv"];
 const toPayload = (d) => ({ orderModes: d.orderModes });
@@ -117,13 +118,13 @@ function ChatConfig({ chat, setChat, errors, storeName, siteUrl }) {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <TemplateField label="Order message" value={chat.template} onChange={(template) => setChat({ template })} placeholders={CHAT_PLACEHOLDERS} rows={9} maxLength={1500} error={errors.template} />
+        <MessageBuilder value={chat.template} onChange={(template) => setChat({ template })} storeName={storeName} collect={chat.collect} sample={data} error={errors.template} />
         <div className="min-w-0">
-          <h3 className="mb-2 text-label font-semibold text-ink">Preview with sample data</h3>
+          <h3 className="mb-2 text-label font-semibold text-ink">What you'll receive (sample order)</h3>
           <div className="rounded-card bg-tile p-3">
             <p className="whitespace-pre-wrap break-words rounded-card rounded-tr-sm bg-surface px-3.5 py-2.5 text-body text-ink shadow-sm">{msg || "Nothing to show yet."}</p>
           </div>
-          <p className="mt-2 text-caption text-ink-muted">Lines for fields you switched off are left out. The real order link is added by the storefront.</p>
+          <p className="mt-2 text-caption text-ink-muted">Details the shopper leaves empty are left out. Each real order has its own link.</p>
         </div>
       </div>
 
@@ -159,7 +160,7 @@ function PaymentConfig({ pay, setPay, errors, secrets, setSecrets, configured })
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Secret key" type="password" autoComplete="new-password" spellCheck={false} value={secrets.secretKey} onChange={(e) => setSecrets((s) => ({ ...s, secretKey: e.target.value }))} placeholder={configured ? "Saved. Type to replace" : "Paste your secret key"} />
-              <Input label="Webhook secret" type="password" autoComplete="new-password" spellCheck={false} value={secrets.webhookSecret} onChange={(e) => setSecrets((s) => ({ ...s, webhookSecret: e.target.value }))} placeholder={configured ? "Saved. Type to replace" : "Paste your webhook secret"} />
+              <Input label="Webhook secret" type="password" autoComplete="new-password" spellCheck={false} value={secrets.webhookSecret} onChange={(e) => setSecrets((s) => ({ ...s, webhookSecret: e.target.value }))} placeholder={configured ? "Saved. Type to replace" : "Paste your webhook secret"} hint="From your payment provider's dashboard, under Webhooks. It lets us confirm that a payment really happened." />
             </div>
             <p className="mt-3 text-caption text-ink-muted">Secrets are stored encrypted on the looq server, are write-only and are never shown again. Leave blank to keep what is saved. They are sent only when you press Save.</p>
           </div>
