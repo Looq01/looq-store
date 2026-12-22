@@ -5,7 +5,7 @@ import { DENSITIES, SOCIALS } from "../lib/storefront";
 import { MAX_LOGO_BYTES, errMsg, readAsDataUrl } from "../lib/util";
 import { MiniInput, Segmented, Thumb } from "./common";
 
-export function LogoField({ value, onChange }) {
+export function LogoField({ value, onChange, label = "Logo", alt = "Logo preview", children }) {
   const ref = useRef(null);
   const [busy, setBusy] = useState(false);
   const isData = (value || "").startsWith("data:");
@@ -15,7 +15,7 @@ export function LogoField({ value, onChange }) {
     e.target.value = "";
     if (!f) return;
     if (!/^image\//.test(f.type)) { toast.error("Please choose an image file (PNG, JPG, SVG or WebP)."); return; }
-    if (f.size > MAX_LOGO_BYTES) { toast.error(`That image is ${Math.round(f.size / 1024)} KB — the limit is 200 KB. Try a smaller or compressed logo.`); return; }
+    if (f.size > MAX_LOGO_BYTES) { toast.error(`That image is ${Math.round(f.size / 1024)} KB — the limit is 200 KB. Try a smaller or compressed image.`); return; }
     setBusy(true);
     try { onChange(await readAsDataUrl(f)); }
     catch (err) { toast.error(errMsg(err)); }
@@ -25,7 +25,7 @@ export function LogoField({ value, onChange }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
-        <Thumb src={value} alt="Logo preview" size="h-16 w-16" className="bg-tile" />
+        {children || <Thumb src={value} alt={alt} size="h-16 w-16" className="bg-tile" />}
         <div className="min-w-0 flex-1">
           {isData ? (
             <div className="flex h-12 items-center justify-between gap-2 rounded-tile border border-border bg-tile px-4">
@@ -33,7 +33,7 @@ export function LogoField({ value, onChange }) {
               <Button size="sm" variant="ghost" icon={X} onClick={() => onChange("")}>Remove</Button>
             </div>
           ) : (
-            <Input label="Logo URL" type="url" inputMode="url" placeholder="https://…/logo.png" value={value || ""} onChange={(e) => onChange(e.target.value)} />
+            <Input label={label} hint="Upload a file below, or paste a link to an image." type="url" inputMode="url" placeholder="https://…/image.png" value={value || ""} onChange={(e) => onChange(e.target.value.trim())} />
           )}
         </div>
       </div>
@@ -42,6 +42,37 @@ export function LogoField({ value, onChange }) {
         <span className="text-caption text-ink-muted">PNG, JPG, SVG or WebP · max 200 KB</span>
         <input ref={ref} type="file" accept="image/*" className="hidden" onChange={onFile} />
       </div>
+    </div>
+  );
+}
+
+/** The tiny picture in the browser tab ("favicon"), shown on a mock tab so owners see exactly where it goes. */
+export function TabIconField({ value, onChange, storeName, logoUrl, accent }) {
+  const shown = value || logoUrl;
+  const initial = (storeName || "S").trim().charAt(0).toUpperCase();
+  const tab = (
+    <div aria-hidden="true" className="w-56 shrink-0 overflow-hidden rounded-tile border border-border bg-tile">
+      <div className="flex items-end gap-1 px-2 pt-2">
+        <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-t-[10px] bg-surface px-2.5 shadow-sm">
+          {shown
+            ? <img src={shown} alt="" className="h-4 w-4 shrink-0 rounded-[3px] object-cover" />
+            : <span className="grid h-4 w-4 shrink-0 place-items-center rounded-[3px] text-[10px] font-bold text-white" style={{ background: accent || "#111" }}>{initial}</span>}
+          <span className="truncate text-[12px] text-ink">{storeName || "Your store"}</span>
+          <X size={10} className="ml-auto shrink-0 text-ink-muted" />
+        </div>
+        <span className="pb-2 text-ink-muted"><Plus size={12} /></span>
+      </div>
+      <div className="h-6 bg-surface" />
+    </div>
+  );
+  return (
+    <div className="flex flex-col gap-2">
+      <div>
+        <p className="text-label text-ink">Browser tab icon</p>
+        <p className="text-caption text-ink-muted">The tiny picture next to your store name in a browser tab, and on a phone home screen if someone saves your store. Use a square image. Skip it and we use your logo{logoUrl ? "" : ", or the first letter of your store name"}.</p>
+      </div>
+      {tab}
+      <LogoField value={value} onChange={onChange} label="Tab icon" alt="Tab icon preview" />
     </div>
   );
 }
@@ -105,7 +136,7 @@ export function ColumnsEditor({ columns, onChange }) {
 }
 
 export function NewsletterSwitch({ checked, onChange }) {
-  return <Switch label="Newsletter sign-up in the footer" description="Shoppers can leave their email; you can see subscribers in the admin API." checked={checked} onChange={onChange} />;
+  return <Switch label="Newsletter sign-up in the footer" description="Shoppers can leave their email; their emails are saved with your store data." checked={checked} onChange={onChange} />;
 }
 
 const DENSITY_HINT = {

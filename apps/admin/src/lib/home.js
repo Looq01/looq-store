@@ -33,7 +33,7 @@ export const PRODUCT_SOURCES = [
   { value: "category", label: "A category" },
   { value: "collection", label: "A collection" },
   { value: "sponsored", label: "Sponsored products" },
-  { value: "ids", label: "Hand-picked (ids / handles)" },
+  { value: "ids", label: "Products I pick" },
 ];
 
 export const PLACEMENT_OPTIONS = Object.entries(AD_PLACEMENT_LABELS).map(([value, label]) => ({ value, label }));

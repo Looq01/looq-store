@@ -137,7 +137,7 @@ export default function StorefrontPage() {
                   <span className="text-label text-ink">Pick</span>
                   <input type="color" aria-label="Accent colour" value={isHex(draft.accent) ? draft.accent : "#d6001c"} onChange={(e) => set({ accent: e.target.value })} className="h-12 w-16 cursor-pointer rounded-tile border border-border bg-surface p-1" />
                 </label>
-                <Input label="Hex" value={draft.accent} onChange={(e) => set({ accent: e.target.value.trim() })} maxLength={7} className="max-w-[10rem]" error={accentBad ? "Use a hex like #d6001c" : undefined} />
+                <Input label="Colour code" value={draft.accent} onChange={(e) => set({ accent: e.target.value.trim() })} maxLength={7} className="max-w-[10rem]" error={accentBad ? "Use a colour code like #d6001c" : undefined} />
                 <div className="flex flex-wrap gap-2 pb-1.5" role="group" aria-label="Colour swatches">
                   {SWATCHES.map((c) => (
                     <button key={c} type="button" aria-label={`Use ${c}`} aria-pressed={draft.accent.toLowerCase() === c} onClick={() => set({ accent: c })}
@@ -164,7 +164,7 @@ export default function StorefrontPage() {
               <Input label="Button text" value={draft.hero.cta} onChange={(e) => setIn("hero", { cta: e.target.value })} maxLength={30} />
               <Input label="Headline" value={draft.hero.title} onChange={(e) => setIn("hero", { title: e.target.value })} maxLength={90} className="sm:col-span-2" />
               <Textarea label="Sub-headline" value={draft.hero.subtitle} onChange={(e) => setIn("hero", { subtitle: e.target.value })} rows={2} maxLength={200} className="sm:col-span-2" />
-              <Input label="Hero image URL" type="url" inputMode="url" value={draft.hero.imageUrl} onChange={(e) => setIn("hero", { imageUrl: e.target.value })} className="sm:col-span-2" placeholder="https://…" />
+              <Input label="Banner image (link)" hint="Paste a link to a wide photo, at least 1600 px across." type="url" inputMode="url" value={draft.hero.imageUrl} onChange={(e) => setIn("hero", { imageUrl: e.target.value })} className="sm:col-span-2" placeholder="https://…" />
             </div>
           </Card>
 
@@ -201,7 +201,7 @@ export default function StorefrontPage() {
 
           <Card title="Your storefront link" description="Where this admin finds your storefront — used by the live preview and the “Open storefront” shortcut. Saved in this browser.">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <Input label="Storefront URL" type="url" inputMode="url" value={storeUrl} onChange={(e) => setStoreUrl(e.target.value.trim())} error={storeUrl && !storeHref ? "Enter a full http(s) address" : undefined} className="flex-1" />
+              <Input label="Your shop's web address" type="url" inputMode="url" value={storeUrl} onChange={(e) => setStoreUrl(e.target.value.trim())} error={storeUrl && !storeHref ? "Enter the full address, starting with https://" : undefined} className="flex-1" />
               {storeHref && <a href={storeHref} target="_blank" rel="noopener noreferrer" className="mb-1.5 inline-flex h-9 items-center gap-1.5 rounded-pill px-3 text-label text-ink hover:bg-tile">Open <ArrowSquareOut size={15} aria-hidden="true" /></a>}
             </div>
           </Card>

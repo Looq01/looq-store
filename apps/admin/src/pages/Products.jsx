@@ -179,7 +179,7 @@ export default function Products() {
           <div className="max-w-md flex-1">
             <div className="flex h-11 items-center gap-2 rounded-pill border border-border bg-surface px-4 focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20">
               <MagnifyingGlass size={18} className="text-ink-muted" aria-hidden="true" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, handle, category…" aria-label="Search products" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink-muted" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or category…" aria-label="Search products" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink-muted" />
               {q && <button type="button" aria-label="Clear search" onClick={() => setQ("")} className="text-ink-muted hover:text-ink"><X size={16} /></button>}
             </div>
           </div>

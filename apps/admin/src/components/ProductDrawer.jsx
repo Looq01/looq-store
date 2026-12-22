@@ -295,7 +295,7 @@ export default function ProductDrawer({ open, product, isNew, onClose, onSaved, 
           <Section title="Basics">
             <Input label="Title" value={f.title} onChange={set("title")} readOnly={ro} error={errors.title} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Handle" hint="URL-safe unique key" value={f.handle} onChange={set("handle")} readOnly={ro} placeholder={slugify(f.title) || "auto"} />
+              <Input label="Web address name" hint="Used in the product's link, like yourstore/p/blue-kurta. Letters, numbers and dashes only; must be different for every product." value={f.handle} onChange={set("handle")} readOnly={ro} placeholder={slugify(f.title) || "auto"} />
               <div className="flex flex-col gap-1.5">
                 <span className="text-label text-ink">Status</span>
                 <Select value={f.status} onChange={set("status")} options={STATUS_OPTS} disabled={ro} label="Status" />
@@ -366,12 +366,12 @@ export default function ProductDrawer({ open, product, isNew, onClose, onSaved, 
                 <li key={v.id || i} className="grid grid-cols-2 gap-2 rounded-tile bg-tile/50 p-2.5 md:grid-cols-[1fr_1.6fr_84px_84px_104px_32px] md:items-start md:bg-transparent md:p-0">
                   <div className="flex flex-col gap-1">
                     <span className="text-caption text-ink-muted md:hidden">SKU</span>
-                    <MiniInput value={v.sku} readOnly={ro} onChange={(e) => setVariant(i, { sku: e.target.value })} placeholder="SKU" aria-label="SKU" />
+                    <MiniInput value={v.sku} readOnly={ro} onChange={(e) => setVariant(i, { sku: e.target.value })} placeholder="Stock code (SKU)" aria-label="Stock code (SKU)" />
                   </div>
                   <div className="order-last col-span-2 flex flex-col gap-1 md:order-none md:col-span-1">
                     <span className="text-caption text-ink-muted md:hidden">Options</span>
                     {optionNames.length === 0 ? (
-                      <MiniInput value={v.label} readOnly={ro} onChange={(e) => setVariant(i, { label: e.target.value })} placeholder="Label (e.g. One size)" aria-label="Variant label" />
+                      <MiniInput value={v.label} readOnly={ro} onChange={(e) => setVariant(i, { label: e.target.value })} placeholder="Option name (e.g. One size)" aria-label="Option name" />
                     ) : (
                       <div className="flex flex-wrap gap-1.5">
                         {optionNames.map((n) => (
@@ -428,12 +428,12 @@ export default function ProductDrawer({ open, product, isNew, onClose, onSaved, 
             {!ro && <Button size="sm" variant="secondary" icon={Plus} className="self-start" onClick={() => setF((s) => ({ ...s, attrs: [...s.attrs, { k: "", v: "" }] }))}>Add attribute</Button>}
           </Section>
 
-          <Section title="Details & SEO">
+          <Section title="Details & Google search">
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Material" value={f.material} onChange={set("material")} readOnly={ro} />
               <Input label="Care" value={f.care} onChange={set("care")} readOnly={ro} />
-              <Input label="SEO title" value={f.seoTitle} onChange={set("seoTitle")} readOnly={ro} />
-              <Input label="SEO description" value={f.seoDescription} onChange={set("seoDescription")} readOnly={ro} />
+              <Input label="Title on Google" hint="Leave empty to use the product name." value={f.seoTitle} onChange={set("seoTitle")} readOnly={ro} />
+              <Input label="Description on Google" hint="One or two sentences shown under the title in search results." value={f.seoDescription} onChange={set("seoDescription")} readOnly={ro} />
             </div>
           </Section>
         </div>

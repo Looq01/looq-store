@@ -104,7 +104,7 @@ function CategoriesForm({ p, set }) {
         <NumberField label="Show at most" value={p.limit ?? 12} onChange={(limit) => set({ limit })} min={1} max={48} className="max-w-[10rem]" />
       </div>
       {p.source === "manual" && (
-        <Group title="Category handles">
+        <Group title="Categories to show">
           <div className="flex flex-wrap gap-1.5">
             {handles.length === 0 && <p className="text-body text-ink-muted">No categories picked yet.</p>}
             {handles.map((h) => (
@@ -115,10 +115,10 @@ function CategoriesForm({ p, set }) {
             ))}
           </div>
           <div className="flex gap-2">
-            <div className="min-w-0 flex-1"><SuggestInput kind="category" aria-label="Category handle" placeholder="electronics/phones — start typing to search" value={draft} onChange={setDraft} onEnter={add} /></div>
+            <div className="min-w-0 flex-1"><SuggestInput kind="category" aria-label="Category" placeholder="Start typing a category name" value={draft} onChange={setDraft} onEnter={add} /></div>
             <Button size="sm" variant="secondary" icon={Plus} onClick={add} disabled={!draft.trim()}>Add</Button>
           </div>
-          <p className="text-caption text-ink-muted">A handle is the slash path of the category, e.g. <code>electronics/phones/android</code>. Suggestions come from your live catalogue.</p>
+          <p className="text-caption text-ink-muted">Pick from the suggestions: they come from the categories in your sheet.</p>
         </Group>
       )}
     </>
@@ -133,10 +133,10 @@ function ProductsForm({ p, set }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <Labeled label="What to show">{(id) => <MiniSelect id={id} value={p.source || "new"} onChange={(source) => set({ source, value: "" })} options={PRODUCT_SOURCES} />}</Labeled>
         {needs && (
-          <Labeled label={p.source === "category" ? "Category handle" : p.source === "collection" ? "Collection handle" : "Product ids or handles"} hint={p.source === "ids" ? "Comma separated, in the order you want them." : undefined}>
+          <Labeled label={p.source === "category" ? "Category" : p.source === "collection" ? "Collection" : "Products"} hint={p.source === "ids" ? "Type the products' web address names (or IDs from your sheet), separated by commas, in the order you want them." : undefined}>
             {(id) => p.source === "ids"
-              ? <MiniInput id={id} value={p.value || ""} placeholder="p1, p2, my-product-handle" onChange={(e) => set({ value: e.target.value })} />
-              : <SuggestInput id={id} kind={p.source} value={p.value || ""} onChange={(value) => set({ value })} placeholder={p.source === "category" ? "electronics/phones" : "summer-sale"} />}
+              ? <MiniInput id={id} value={p.value || ""} placeholder="blue-kurta, red-saree" onChange={(e) => set({ value: e.target.value })} />
+              : <SuggestInput id={id} kind={p.source} value={p.value || ""} onChange={(value) => set({ value })} placeholder={p.source === "category" ? "Start typing a category" : "Start typing a collection"} />}
           </Labeled>
         )}
         <SegField label="Layout" value={p.layout || "rail"} onChange={(layout) => set({ layout })} options={[{ value: "rail", label: "Scrolling rail" }, { value: "grid", label: "Grid" }]} />
