@@ -3,22 +3,18 @@ import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll }
 import { GithubLogo, List, X } from "@phosphor-icons/react";
 import { GITHUB_URL, SIGNUP_URL } from "./lib";
 import Legal, { LEGAL_PATHS } from "./Legal";
-import { Assistant, Branding, Faq, FinalCta, Footer, HowItWorks, Hero, OpenSource, Orders, Pricing, Problem, Tour, WorksWith } from "./sections";
+import Signup from "./Signup";
+import Faq from "./Faq";
+import { Assistant, Branding, FinalCta, Footer, HowItWorks, Hero, OpenSource, Orders, Pricing, Problem, Tour, WorksWith } from "./sections";
 
-const NAV = [["How it works", "#how"], ["Getting paid", "#orders"], ["AI", "#ai"], ["Open source", "#open-source"], ["Pricing", "#pricing"], ["FAQ", "#faq"]];
+const NAV = [["How it works", "/#how"], ["Getting paid", "/#orders"], ["AI", "/#ai"], ["Open source", "/#open-source"], ["Pricing", "/#pricing"], ["FAQ", "/#faq"]];
 
-/** Floating pill nav: slides away while scrolling down, comes back on scroll up. */
+/** Floating pill nav: always visible, gets a solid background once the page is scrolled. */
 function Header() {
   const { scrollY } = useScroll();
-  const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setSolid(y > 12);
-    if (open) return;
-    setHidden(y > 160 && y > prev + 2 ? true : y < prev - 2 ? false : hidden);
-  });
+  useMotionValueEvent(scrollY, "change", (y) => setSolid(y > 12));
   useEffect(() => {
     if (!open) return undefined;
     const esc = (e) => e.key === "Escape" && setOpen(false);
@@ -26,9 +22,10 @@ function Header() {
     return () => window.removeEventListener("keydown", esc);
   }, [open]);
   return (
-    <motion.header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4" animate={{ y: hidden ? -110 : 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+      {solid && <div className="absolute inset-x-0 top-0 h-3 bg-white/80 backdrop-blur-md sm:h-4" aria-hidden="true" />}
       <div className={`mx-auto flex h-[60px] max-w-[1240px] items-center gap-4 rounded-pill border px-4 transition-[background,box-shadow,border-color] duration-300 sm:px-5 ${solid || open ? "border-border bg-white/90 shadow-float backdrop-blur-xl" : "border-transparent bg-white/0"}`}>
-        <a href="#top" className="text-[20px] font-extrabold tracking-[-0.04em] text-ink">looq<span className="text-accent">.</span> <span className="font-semibold text-ink-muted">store</span></a>
+        <a href="/#top" className="text-[20px] font-extrabold tracking-[-0.04em] text-ink">looq<span className="text-accent">.</span> <span className="font-semibold text-ink-muted">store</span></a>
         <nav aria-label="Main" className="mx-auto hidden items-center gap-1 lg:flex">
           {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-pill px-3 py-2 text-[14px] font-medium text-ink-muted transition-colors hover:bg-tile hover:text-ink">{l}</a>)}
         </nav>
@@ -45,12 +42,14 @@ function Header() {
           </motion.nav>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }
 
 export default function App() {
-  const legal = LEGAL_PATHS[window.location.pathname.replace(/\/+$/, "")];
+  const path = window.location.pathname.replace(/\/+$/, "");
+  if (path === "/signup") return <MotionConfig reducedMotion="user"><Signup /></MotionConfig>;
+  const legal = LEGAL_PATHS[path];
   if (legal) return <MotionConfig reducedMotion="user"><Legal page={legal} /><Footer /></MotionConfig>;
   return (
     <MotionConfig reducedMotion="user">
