@@ -1,0 +1,44 @@
+// EXAMPLE ONLY: shows every block type. Not built: to preview it, copy it to posts/example-post-format.js and import it in ../index.js (remove again before shipping).
+export default {
+  slug: "example-post-format",
+  title: "Example post: every block the blog can show",
+  description: "A sample post that uses every block type in the looq store blog format, so the layout can be checked on desktop and mobile.",
+  date: "2026-12-20",
+  updated: "2026-12-22",
+  author: { name: "looq store", url: "https://looqstore.com" },
+  tags: ["example", "format", "guide"],
+  sources: [
+    { label: "looq store on GitHub", url: "https://github.com/Mayank06711/looq-store" },
+    { label: "GNU AGPL-3.0 licence text", url: "https://www.gnu.org/licenses/agpl-3.0.html" },
+  ],
+  body: [
+    ["p", "This is the opening paragraph, with **bold text**, an [external link](https://example.com) and an [internal link to the pricing section](/#pricing). A citation looks like this.[^1] Unsafe things such as [a script link](javascript:alert(1)) and <b>raw html</b> are shown as plain text."],
+    ["h2", "A heading becomes the table of contents"],
+    ["p", "Paragraphs are set at 18px with generous line height, in a column of about 68 characters, which is the width most readable for long text.[^2]"],
+    ["h3", "A smaller heading"],
+    ["ul", ["Bullets can hold **bold** and [links](/blog).", "Each item is escaped, so <script>alert(1)</script> is just text.", "A third item, to see the spacing."]],
+    ["ol", ["First do this.", "Then do that.", "Finally, check the result."]],
+    ["quote", "A pull quote sits on a red rule and reads a little larger than the body text."],
+    ["callout", "A callout is for the one thing the reader must not miss, like a price or a limit."],
+    ["h2", "Numbers and tables"],
+    ["stats", [
+      { value: "₹219", label: "per month, plus GST, for the hosted plan", source: "looq store pricing" },
+      { value: "0", label: "fee per order", source: "looq store FAQ" },
+      { value: "1,000", label: "AI replies a month included", source: "looq store pricing" },
+    ]],
+    ["table", {
+      caption: "A comparison table scrolls sideways on a phone",
+      head: ["Option", "Setup time", "Monthly cost", "Own your data", "Notes"],
+      rows: [
+        ["looq store (hosted)", "An afternoon", "₹219 + GST", "Yes, in your sheet", "AGPL-3.0, no fee per order"],
+        ["looq store (self-host)", "A few hours", "Your own server", "Yes", "You run it"],
+        ["A custom website", "Weeks", "Varies", "Depends", "Needs a developer"],
+      ],
+    }],
+    ["h2", "Questions people ask"],
+    ["faq", [
+      ["Is this a real post?", "No. It only exists to test the layout, and it is removed before the site ships."],
+      ["Does the FAQ block add structured data?", "Yes. Each FAQ block also becomes FAQPage JSON-LD on that post's page."],
+    ]],
+  ],
+};

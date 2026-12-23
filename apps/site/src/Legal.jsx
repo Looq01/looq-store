@@ -3,13 +3,11 @@ import { ArrowLeft } from "@phosphor-icons/react";
 
 import { PRIVACY, TERMS, UPDATED } from "./legalText";
 
-export const LEGAL_PATHS = { "/privacy": "privacy", "/terms": "terms" };
-
 export default function Legal({ page }) {
   const privacy = page === "privacy";
   const title = privacy ? "Privacy policy" : "Terms of service";
   const sections = privacy ? PRIVACY : TERMS;
-  useEffect(() => { document.title = `${title} · looq store`; window.scrollTo(0, 0); }, [title]);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   return (
     <div className="min-h-screen bg-bg font-inter text-ink">
       <header className="border-b border-border">

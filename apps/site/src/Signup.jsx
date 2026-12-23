@@ -64,7 +64,7 @@ export default function Signup() {
   const [result, setResult] = useState(null);
   const seq = useRef(0);
 
-  useEffect(() => { document.title = "Create your shop · looq store"; window.scrollTo(0, 0); }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   // debounced availability check
   useEffect(() => {

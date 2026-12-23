@@ -16,7 +16,8 @@ export const IMG = {
 
 /** Matches a media query and keeps in sync. */
 export function useMedia(query, initial = false) {
-  const [match, setMatch] = useState(() => (typeof window === "undefined" ? initial : window.matchMedia(query).matches));
+  // Starts at `initial` on the server and on the first client render (so hydration matches), then follows the real query.
+  const [match, setMatch] = useState(initial);
   useEffect(() => {
     const mq = window.matchMedia(query);
     const on = () => setMatch(mq.matches);

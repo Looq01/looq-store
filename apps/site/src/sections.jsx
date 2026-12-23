@@ -7,6 +7,7 @@ import {
 import StoreFilm from "./StoreFilm";
 import { AiChat, BrandPlayground, BrandVisual, ConnectVisual, DmFlood, MessySheet, OrderModes, SellVisual, Terminal } from "./demos";
 import { GITHUB_SERVER_URL, GITHUB_URL, SIGNUP_URL, SUPPORT_EMAIL } from "./lib";
+import { AI_POINTS, DEFINITION, HOW_STEPS, OSS_POINTS, PLANS, SELF_HOST_GUIDE_URL } from "./siteData";
 import { Container, CtaButton, Eyebrow, Item, Parallax, Reveal, SectionHead, Stagger, WordsIn, ease, useOnScreen } from "./ui";
 
 /* ---------- hero ---------- */
@@ -60,6 +61,12 @@ export function Hero() {
                 <li key={t} className="flex items-center gap-1.5"><Check size={15} weight="bold" className="text-success" />{t}</li>
               ))}
             </ul>
+          </Reveal>
+          <Reveal delay={0.3}>
+            <section aria-labelledby="what-is" className="mt-8 max-w-[520px] border-t border-border pt-5">
+              <h2 id="what-is" className="text-[13px] font-semibold text-ink">What is looq store?</h2>
+              <p className="mt-1.5 text-[14px] leading-6 text-ink-muted">{DEFINITION}</p>
+            </section>
           </Reveal>
         </div>
         <Reveal delay={0.1} y={40} className="min-w-0"><StoreFilm /></Reveal>
@@ -139,11 +146,8 @@ export function Problem() {
 
 /* ---------- how it works ---------- */
 
-const STEPS = [
-  { n: "01", title: "Connect your sheet", text: "Sign in with Google and pick your product sheet, or upload Excel or CSV. looq maps your columns, cleans prices and sizes, and never edits your product tabs.", V: ConnectVisual },
-  { n: "02", title: "Make it yours", text: "Add your name, logo and colour, pick a home layout, and claim yourname.looqstore.com. HTTPS is on from the first minute.", V: BrandVisual },
-  { n: "03", title: "Start taking orders", text: "Shoppers browse, ask the AI, tap Buy now and send the order to your WhatsApp or Telegram. Each order is saved back to your sheet.", V: SellVisual },
-];
+const VISUALS = [ConnectVisual, BrandVisual, SellVisual];
+const STEPS = HOW_STEPS.map((s, i) => ({ ...s, V: VISUALS[i] }));
 /** The dot on the progress rail: grey until the step's middle reaches the middle of the screen, then it fills and pops. */
 function RailDot({ n }) {
   const ref = useRef(null);
@@ -211,7 +215,7 @@ export function Assistant() {
           <WordsIn delay={0.05} text="A shop assistant that knows your whole catalogue" className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[48px]" />
           <Reveal delay={0.1}><p className="mt-4 text-[17px] leading-7 text-white/70 sm:text-[19px] sm:leading-8">Shoppers ask in plain words. The assistant answers with real products from your sheet, filters, compares and adds to the bag.</p></Reveal>
           <Stagger className="mt-8 space-y-3">
-            {[[ShieldCheck, "Only real products", "Every product it shows is checked against your catalogue."], [Lock, "Never takes payment", "The final Pay is always a person's click."], [Lightning, "Works without an API key", "A built-in demo engine runs until you add your own model."]].map(([I, t, d]) => (
+            {AI_POINTS.map(([t, d], i) => [[ShieldCheck, Lock, Lightning][i], t, d]).map(([I, t, d]) => (
               <Item key={t} className="flex gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-tile bg-white/10"><I size={20} /></span><div><p className="font-semibold">{t}</p><p className="text-[14px] text-white/60">{d}</p></div></Item>
             ))}
           </Stagger>
@@ -289,7 +293,7 @@ export function OpenSource() {
           <WordsIn delay={0.05} text="Run it on our subdomain, or own every line" className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[48px]" />
           <Reveal delay={0.1}><p className="mt-4 text-[17px] leading-7 text-white/70 sm:text-[19px] sm:leading-8">The storefront, the admin and the platform server are open source. Use the hosted version on yourname.looqstore.com, or self-host the whole thing and put it on your own domain.</p></Reveal>
           <Stagger className="mt-8 grid gap-3 sm:grid-cols-2">
-            {[[Globe, "Your own domain", "When you self-host, point any domain at it."], [Cloud, "Runs anywhere", "Cloudflare Workers, or plain Node on any server."], [Table, "Your data, your sheet", "Products stay in your Google Sheet, Excel or Medusa."], [Code, "Fork it", "Change anything. Keep changes open under the AGPL."]].map(([I, t, d]) => (
+            {OSS_POINTS.map(([t, d], i) => [[Globe, Cloud, Table, Code][i], t, d]).map(([I, t, d]) => (
               <Item key={t} className="rounded-card border border-white/10 bg-white/[0.03] p-4"><I size={22} className="text-[#ff8a7a]" /><p className="mt-3 font-semibold">{t}</p><p className="mt-1 text-[14px] text-white/60">{d}</p></Item>
             ))}
           </Stagger>
@@ -306,11 +310,6 @@ export function OpenSource() {
 
 /* ---------- pricing ---------- */
 
-const PLANS = [
-  { name: "Hosted", price: "₹219", per: "a month", note: "+ GST. Cancel any time.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looqstore.com with HTTPS", "Unlimited products", "1,000 AI replies a month", "All order modes (WhatsApp, Telegram, UPI QR, your own gateway)", "Nothing to run or update", "No fee per order ever"] },
-  { name: "Self-host", price: "Free", per: "open source", note: "AGPL-3.0. You deploy it yourself, on your own domain.", cta: "Read the setup guide", href: GITHUB_URL, external: true, items: ["Your own domain", "Every feature, no limits", "Google Sheet, Excel, CSV or Medusa", "You run the server"] },
-];
-
 export function Pricing() {
   return (
     <section id="pricing" className="scroll-mt-24 py-20 sm:py-28">
@@ -320,7 +319,7 @@ export function Pricing() {
           {PLANS.map((p) => (
             <Item key={p.name} className={`relative flex flex-col rounded-[24px] border p-7 ${p.featured ? "border-ink bg-ink text-white" : "border-border bg-white"}`}>
               {p.featured && <span className="absolute -top-3 left-7 rounded-pill bg-accent px-3 py-1 text-caption font-bold text-white">Most stores pick this</span>}
-              <p className="text-title">{p.name}</p>
+              <h3 className="text-title">{p.name}</h3>
               <p className="mt-4 flex flex-wrap items-baseline gap-x-2"><span className="whitespace-nowrap text-[44px] font-extrabold tracking-[-0.04em]">{p.price}</span><span className={p.featured ? "text-white/60" : "text-ink-muted"}>{p.per}</span></p>
               <p className={`text-[14px] ${p.featured ? "text-white/60" : "text-ink-muted"}`}>{p.note}</p>
               <ul className="mt-6 flex-1 space-y-2.5">
@@ -364,8 +363,8 @@ export function Footer() {
     <footer className="overflow-hidden border-t border-border pt-14">
       <Container className="grid gap-8 sm:grid-cols-[1.5fr_1fr_1fr]">
         <div><p className="text-[20px] font-extrabold tracking-[-0.03em]">looq store</p><p className="mt-2 max-w-[320px] text-[14px] text-ink-muted">Turn a Google Sheet into a store. Open source under AGPL-3.0.</p></div>
-        <nav aria-label="Product"><p className="text-label font-semibold">Product</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["How it works", "/#how"], ["Getting paid", "/#orders"], ["AI assistant", "/#ai"], ["Pricing", "/#pricing"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"]].map(([l, h]) => <li key={h}><a href={h} className="hover:text-ink">{l}</a></li>)}</ul></nav>
-        <nav aria-label="Open source"><p className="text-label font-semibold">Open source</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["Frontend on GitHub", GITHUB_URL], ["Server on GitHub", GITHUB_SERVER_URL], ["Licence (AGPL-3.0)", `${GITHUB_URL}/blob/main/LICENSE`], ["Self-host guide", `${GITHUB_SERVER_URL}/blob/main/docs/deploy-cloudflare.md`]].map(([l, h]) => <li key={l}><a href={h} target="_blank" rel="noopener noreferrer" className="hover:text-ink">{l}</a></li>)}</ul></nav>
+        <nav aria-label="Product"><p className="text-label font-semibold">Product</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["How it works", "/#how"], ["Getting paid", "/#orders"], ["AI assistant", "/#ai"], ["Pricing", "/#pricing"], ["Blog", "/blog"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"]].map(([l, h]) => <li key={h}><a href={h} className="hover:text-ink">{l}</a></li>)}</ul></nav>
+        <nav aria-label="Open source"><p className="text-label font-semibold">Open source</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["Frontend on GitHub", GITHUB_URL], ["Server on GitHub", GITHUB_SERVER_URL], ["Licence (AGPL-3.0)", `${GITHUB_URL}/blob/main/LICENSE`], ["Self-host guide", SELF_HOST_GUIDE_URL]].map(([l, h]) => <li key={l}><a href={h} target="_blank" rel="noopener noreferrer" className="hover:text-ink">{l}</a></li>)}</ul></nav>
       </Container>
       <Container className="mt-10 flex flex-wrap justify-between gap-2 text-caption text-ink-muted"><span>© {new Date().getFullYear()} looq</span><span>Made for small brands</span></Container>
       <Reveal y={60}>
