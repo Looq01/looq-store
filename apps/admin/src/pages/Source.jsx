@@ -19,6 +19,8 @@ export default function Source() {
   const [report, setReport] = useState(null);
   const [validating, setValidating] = useState(false);
   const [dl, setDl] = useState("");
+  // back from Google's consent screen (?google=connected|error): open the connect panel so the picker / message shows
+  const [returningFromGoogle] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("google"));
 
   const d = q.data;
   const shownReport = report || d?.report || null;
@@ -121,8 +123,8 @@ export default function Source() {
             </Card>
           )}
 
-          <Collapsible title="Connect or change your data source" icon={PlugsConnected}>
-            <SourceConnect currentKind={live?.source} connection={d?.connection} compact submitLabel="Save & re-check" onConnected={(r) => { if (r) setReport(r); refreshInfo().catch(() => {}); q.reload(); }} />
+          <Collapsible title="Connect or change your data source" icon={PlugsConnected} defaultOpen={returningFromGoogle}>
+            <SourceConnect currentKind={live?.source} connection={d?.connection} compact submitLabel="Save & re-check" onConnected={(r) => { if (r) setReport(r); refreshInfo().catch(() => {}); q.reload(); }} onChanged={() => { refreshInfo().catch(() => {}); q.reload(); }} />
           </Collapsible>
 
           <Collapsible title="Column guide" icon={Table}><ColumnGuide /></Collapsible>

@@ -135,6 +135,15 @@ export const api = {
   sourceConfig: () => request("/api/admin/source/config"),
   saveSourceConfig: (cfg) => request("/api/admin/source/config", { method: "PUT", json: cfg }),
 
+  /* ---- Connect Google Sheet (OAuth drive.file + Picker); the robot e-mail flow above stays as the fallback ---- */
+  googleSheetsStatus: () => request("/api/admin/google/sheets/status"),
+  /** Returns { url }: send the browser there (Google's consent screen); it comes back to `returnTo` with ?google=connected|error. */
+  googleSheetsConnect: (returnTo) => request("/api/admin/google/sheets/connect", { method: "POST", json: { returnTo } }),
+  /** { accessToken (short-lived), apiKey, appId, googleEmail } for the Google Picker. */
+  googleSheetsPicker: () => request("/api/admin/google/sheets/picker"),
+  googleSheetsSelect: (spreadsheetId, name) => request("/api/admin/google/sheets/select", { method: "POST", json: { spreadsheetId, name } }),
+  googleSheetsDisconnect: () => request("/api/admin/google/sheets/connection", { method: "DELETE" }),
+
   /* ---- column mapping ---- */
   mapping: (signal) => request("/api/admin/source/mapping", { signal }),
   checkMapping: () => request("/api/admin/source/mapping/check", { method: "POST" }),

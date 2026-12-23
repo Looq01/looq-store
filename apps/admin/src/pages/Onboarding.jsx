@@ -89,7 +89,8 @@ export default function Onboarding() {
   const { info, storefront, setStorefront, refreshInfo } = useAdmin();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
-  const [step, setStep] = useState(0);
+  // back from Google's consent screen (?google=connected|error): resume at the Connect step, where the picker opens
+  const [step, setStep] = useState(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("google") ? 2 : 0));
   const [dir, setDir] = useState(1);
   const [form, setForm] = useState(() => mergeConfig(storefront));
   const [seeded, setSeeded] = useState(!!storefront);
@@ -224,7 +225,7 @@ export default function Onboarding() {
                           <ConnectionDetails connection={src.data?.connection} />
                         </div>
                         <SourceConnect currentKind={live?.source} connection={src.data?.connection} submitLabel="Connect & check"
-                          onConnected={(r) => { if (r) setReport(r); refreshInfo().catch(() => {}); src.reload(); go(3); }} />
+                          onConnected={(r) => { if (r) setReport(r); refreshInfo().catch(() => {}); src.reload(); go(3); }} onChanged={() => { refreshInfo().catch(() => {}); src.reload(); }} />
                         {SOURCES[live?.source]?.explain?.[0] && (
                           <div className="flex items-start gap-2 rounded-card bg-tile px-4 py-3 text-body text-ink"><ShieldCheck size={20} className="mt-0.5 shrink-0" aria-hidden="true" /><p>{SOURCES[live.source].explain[0]}</p></div>
                         )}
