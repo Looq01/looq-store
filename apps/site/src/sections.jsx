@@ -2,26 +2,41 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import {
   ArrowRight, Check, Cloud, Code, CreditCard, Cube, FileCsv, GithubLogo, Globe, HardDrives, Lightning, Lock, MicrosoftExcelLogo,
-  Pause, Play, QrCode, ShieldCheck, Sparkle, SpeakerHigh, SpeakerSlash, Storefront, Table, TelegramLogo, WhatsappLogo,
+  Pause, PencilSimpleLine, Play, QrCode, ShieldCheck, Sparkle, SpeakerHigh, SpeakerSlash, Storefront, Table, TelegramLogo, WhatsappLogo,
 } from "@phosphor-icons/react";
 import StoreFilm from "./StoreFilm";
-import { AiChat, BrandPlayground, BrandVisual, ConnectVisual, DmFlood, MessySheet, OrderModes, SellVisual, Terminal } from "./demos";
+import { AiStore, BrandPlayground, BrandVisual, ConnectVisual, DmFlood, MessySheet, OrderModes, SellVisual, Terminal } from "./demos";
 import { GITHUB_SERVER_URL, GITHUB_URL, SIGNUP_URL, SUPPORT_EMAIL } from "./lib";
-import { AI_POINTS, DEFINITION, HOW_STEPS, OSS_POINTS, PLANS, SELF_HOST_GUIDE_URL } from "./siteData";
+import { AI_INTRO, AI_POINTS, DEFINITION, HOW_STEPS, INTEGRATIONS, OSS_POINTS, PLANS, SELF_HOST_GUIDE_URL, SOURCES, SOURCES_PHRASE } from "./siteData";
+import { openLogin } from "./signupStore";
 import { Container, CtaButton, Eyebrow, Item, Parallax, Reveal, SectionHead, Stagger, WordsIn, ease, useOnScreen } from "./ui";
 
 /* ---------- hero ---------- */
 
-const SOURCES = ["Google Sheet", "Excel file", "CSV", "Medusa store"];
-
-export function Hero() {
+/** The word in the headline that swaps every ~2s. Its box is as wide as the widest word (sized by hidden ::after text, so no extra words
+ *  land in the page text), so the line never jumps. Reduced motion keeps the first word. */
+function RotatingWord() {
   const reduced = useReducedMotion();
+  const words = SOURCES.map((x) => x.word);
   const [i, setI] = useState(0);
   useEffect(() => {
     if (reduced) return undefined;
-    const id = setInterval(() => setI((x) => (x + 1) % SOURCES.length), 2200);
+    const id = setInterval(() => setI((x) => (x + 1) % words.length), 2200);
     return () => clearInterval(id);
-  }, [reduced]);
+  }, [reduced]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <span className="relative -mb-[0.14em] inline-grid overflow-hidden pb-[0.14em] align-bottom">
+      {words.map((w) => <span key={w} aria-hidden="true" data-w={w} className="invisible col-start-1 row-start-1 whitespace-nowrap after:content-[attr(data-w)]" />)}
+      <AnimatePresence initial={false} mode="wait">
+        <motion.span key={words[i]} className="col-start-1 row-start-1 whitespace-nowrap text-accent" initial={{ y: "65%", opacity: 0, filter: "blur(8px)" }} animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }} exit={{ y: "-65%", opacity: 0, filter: "blur(8px)" }} transition={{ duration: 0.32, ease }}>
+          {words[i]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+export function Hero() {
   return (
     <section className="relative overflow-hidden pb-16 pt-[120px] sm:pb-24 sm:pt-[140px]">
       <div className="pointer-events-none absolute -right-40 -top-40 h-[640px] w-[640px] rounded-full bg-accent/10 blur-[120px]" aria-hidden="true" />
@@ -34,21 +49,18 @@ export function Hero() {
           </Reveal>
           <Reveal delay={0.05}>
             <h1 className="mt-6 text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] text-ink sm:text-[64px] lg:text-[54px] xl:text-[68px]">
-              Your
-              <br />
-              <span className="relative inline-grid align-bottom">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span key={SOURCES[i]} className="col-start-1 row-start-1 whitespace-nowrap text-accent" initial={{ y: "70%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "-70%", opacity: 0 }} transition={{ duration: 0.5, ease }}>
-                    {SOURCES[i]}
-                  </motion.span>
-                </AnimatePresence>
+              <span className="sr-only">Your {SOURCES_PHRASE} is now your store.</span>
+              <span aria-hidden="true">
+                Your
+                <br />
+                <RotatingWord />
+                <br />is now your store.
               </span>
-              <br />is now your store.
             </h1>
           </Reveal>
           <Reveal delay={0.12}>
             <p className="mt-6 max-w-[520px] text-[18px] leading-8 text-ink-muted sm:text-[20px]">
-              A fast shop on <span className="font-semibold text-ink">yourname.looqstore.com</span> in minutes. Shoppers tap Buy now and the order lands in your WhatsApp. No code, no payment gateway needed.
+              Start from a Google Sheet, an Excel or CSV file, your Medusa backend, or products you add by hand. Get a fast shop on <span className="font-semibold text-ink">yourname.looqstore.com</span> in minutes, and orders land in your WhatsApp. No code, no payment gateway needed.
             </p>
           </Reveal>
           <Reveal delay={0.18} className="mt-8 flex flex-wrap items-center gap-3">
@@ -57,7 +69,7 @@ export function Hero() {
           </Reveal>
           <Reveal delay={0.24}>
             <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-ink-muted">
-              {["Your data stays in your sheet", "Orders on WhatsApp or Telegram", "Self-host on your own domain"].map((t) => (
+              {["Your products stay where you keep them", "Orders on WhatsApp or Telegram", "Self-host on your own domain"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5"><Check size={15} weight="bold" className="text-success" />{t}</li>
               ))}
             </ul>
@@ -77,22 +89,49 @@ export function Hero() {
 
 /* ---------- works with ---------- */
 
-const WORKS = [
-  [Table, "Google Sheets"], [MicrosoftExcelLogo, "Excel"], [FileCsv, "CSV"], [Cube, "Medusa"], [WhatsappLogo, "WhatsApp"], [TelegramLogo, "Telegram"],
-  [QrCode, "UPI"], [CreditCard, "Stripe"], [CreditCard, "Razorpay"], [Cloud, "Cloudflare Workers"], [HardDrives, "Node.js"], [Sparkle, "Any LLM"],
-];
+const SRC_LOOK = {
+  sheet: [Table, "#188038", "#e6f4ea"],
+  excel: [MicrosoftExcelLogo, "#107c41", "#e1f2e8"],
+  csv: [FileCsv, "#0f766e", "#dff3f1"],
+  medusa: [Cube, "#7c3aed", "#efe8fd"],
+  admin: [PencilSimpleLine, "#111111", "#ececee"],
+};
+const INTEGRATION_ICONS = [WhatsappLogo, TelegramLogo, QrCode, CreditCard, CreditCard, Cloud, HardDrives, Sparkle];
 export function WorksWith() {
-  const row = [...WORKS, ...WORKS];
+  const tools = INTEGRATIONS.map((l, i) => [INTEGRATION_ICONS[i], l]);
+  const row = [...tools, ...tools];
   return (
-    <section aria-label="Works with" className="border-y border-border bg-tile/60 py-6">
-      <p className="sr-only">Works with {WORKS.map((w) => w[1]).join(", ")}</p>
-      <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]" aria-hidden="true">
-        <div className="flex w-max animate-marquee gap-3 motion-reduce:animate-none">
-          {row.map(([I, l], k) => (
-            <span key={k} className="flex items-center gap-2 whitespace-nowrap rounded-pill border border-border bg-white px-4 py-2 text-[14px] font-semibold text-ink"><I size={18} />{l}</span>
-          ))}
+    <section id="works-with" aria-labelledby="works-with-title" className="scroll-mt-24 border-y border-border bg-tile/60 py-14 sm:py-[72px]">
+      <Container>
+        <div className="mx-auto max-w-[720px] text-center">
+          <Reveal y={12}><Eyebrow>Works with</Eyebrow></Reveal>
+          <WordsIn id="works-with-title" text="Start from what you already have" className="mt-3 text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[42px]" />
+          <Reveal delay={0.2} y={14}><p className="mt-3 text-[16px] leading-7 text-ink-muted sm:text-[18px]">Five ways to bring in your products. A Google Sheet is the most popular, but you don't need one.</p></Reveal>
         </div>
-      </div>
+        <Stagger className="mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+          {SOURCES.map((s, i) => {
+            const [I, fg, bg] = SRC_LOOK[s.id];
+            return (
+              <Item key={s.id} className={i === SOURCES.length - 1 ? "col-span-2 lg:col-span-1" : ""}>
+                <div className="group h-full rounded-card border border-border bg-white p-4 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-ink/30 hover:shadow-float sm:p-5">
+                  <span className="grid h-12 w-12 place-items-center rounded-[14px] transition-transform duration-300 group-hover:scale-105" style={{ background: bg, color: fg }}><I size={26} weight="duotone" aria-hidden="true" /></span>
+                  <h3 className="mt-4 text-[16px] font-bold tracking-[-0.01em] text-ink">{s.name}</h3>
+                  <p className="mt-1 text-[13.5px] leading-[1.45] text-ink-muted">{s.text}</p>
+                </div>
+              </Item>
+            );
+          })}
+        </Stagger>
+        <p className="mt-9 text-center text-label font-semibold uppercase tracking-[0.14em] text-ink-muted">And plugs into</p>
+        <p className="sr-only">Also works with {INTEGRATIONS.join(", ")}.</p>
+        <div className="relative mt-4 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]" aria-hidden="true">
+          <div className="flex w-max animate-marquee gap-3 motion-reduce:animate-none">
+            {row.map(([I, l], k) => (
+              <span key={k} className="flex items-center gap-2 whitespace-nowrap rounded-pill border border-border bg-white px-4 py-2 text-[14px] font-semibold text-ink"><I size={18} />{l}</span>
+            ))}
+          </div>
+        </div>
+      </Container>
     </section>
   );
 }
@@ -207,20 +246,23 @@ export function Orders() {
 /* ---------- AI ---------- */
 
 export function Assistant() {
+  const icons = [ShieldCheck, Lock, Lightning];
   return (
-    <section id="ai" className="scroll-mt-24 overflow-hidden bg-ink py-20 text-white sm:py-28">
-      <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <Reveal><Eyebrow className="!text-[#ff8a7a]">AI shopping assistant</Eyebrow></Reveal>
-          <WordsIn delay={0.05} text="A shop assistant that knows your whole catalogue" className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[48px]" />
-          <Reveal delay={0.1}><p className="mt-4 text-[17px] leading-7 text-white/70 sm:text-[19px] sm:leading-8">Shoppers ask in plain words. The assistant answers with real products from your sheet, filters, compares and adds to the bag.</p></Reveal>
-          <Stagger className="mt-8 space-y-3">
-            {AI_POINTS.map(([t, d], i) => [[ShieldCheck, Lock, Lightning][i], t, d]).map(([I, t, d]) => (
-              <Item key={t} className="flex gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-tile bg-white/10"><I size={20} /></span><div><p className="font-semibold">{t}</p><p className="text-[14px] text-white/60">{d}</p></div></Item>
+    <section id="ai" className="relative scroll-mt-24 overflow-hidden py-20 sm:py-28">
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-accent-soft/50 to-transparent" aria-hidden="true" />
+      <div className="pointer-events-none absolute -left-40 top-1/3 h-[420px] w-[420px] rounded-full bg-accent/[0.07] blur-[110px]" aria-hidden="true" />
+      <Container className="relative grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+        <div className="min-w-0">
+          <Reveal><Eyebrow>AI shopping assistant</Eyebrow></Reveal>
+          <WordsIn delay={0.05} text="A shop assistant that knows your whole catalogue" className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink sm:text-[46px]" />
+          <Reveal delay={0.1}><p className="mt-4 text-[17px] leading-7 text-ink-muted sm:text-[18px] sm:leading-8">{AI_INTRO}</p></Reveal>
+          <Stagger className="mt-7 space-y-2.5">
+            {AI_POINTS.map(([t, d], i) => [icons[i], t, d]).map(([I, t, d]) => (
+              <Item key={t} className="flex items-start gap-3.5 rounded-card border border-border bg-white/80 p-3.5 backdrop-blur-sm"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-tile bg-accent-soft text-accent"><I size={20} weight="duotone" aria-hidden="true" /></span><div className="min-w-0"><p className="font-semibold text-ink">{t}</p><p className="mt-0.5 text-[14px] leading-[1.45] text-ink-muted">{d}</p></div></Item>
             ))}
           </Stagger>
         </div>
-        <Parallax className="text-ink" amount={46} tilt={6}><AiChat /></Parallax>
+        <Parallax className="min-w-0" amount={30} tilt={3}><AiStore /></Parallax>
       </Container>
     </section>
   );
@@ -330,7 +372,7 @@ export function Pricing() {
           ))}
         </Stagger>
         <Reveal delay={0.1}>
-          <p className="mt-8 text-center text-[14px] text-ink-muted">Need more AI replies, several shops or help setting up? <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Contact us</a></p>
+          <p className="mt-8 text-center text-[14px] text-ink-muted">Need more AI replies, several shops or help setting up? <a href={`mailto:${SUPPORT_EMAIL}`} data-contact="" className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Contact us</a></p>
         </Reveal>
       </Container>
     </section>
@@ -346,8 +388,8 @@ export function FinalCta() {
         <Reveal className="relative overflow-hidden rounded-[32px] bg-accent px-6 py-16 text-center text-white sm:px-12 sm:py-20">
           <motion.div className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-white/15 blur-3xl" animate={{ x: [0, 60, 0], y: [0, 30, 0] }} transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} aria-hidden="true" />
           <Storefront size={40} className="mx-auto" />
-          <h2 className="mx-auto mt-4 max-w-[760px] text-[36px] font-extrabold leading-[1.03] tracking-[-0.04em] sm:text-[56px]">Your sheet. Your store. Live in minutes.</h2>
-          <p className="mx-auto mt-4 max-w-[520px] text-[17px] text-white/80">Connect a sheet, pick a colour, share your link. Orders arrive on WhatsApp.</p>
+          <h2 className="mx-auto mt-4 max-w-[760px] text-[36px] font-extrabold leading-[1.03] tracking-[-0.04em] sm:text-[56px]">Your products. Your store. Live in minutes.</h2>
+          <p className="mx-auto mt-4 max-w-[520px] text-[17px] text-white/80">Bring a sheet, a file or your Medusa store, pick a colour, share your link. Orders arrive on WhatsApp.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <CtaButton href={SIGNUP_URL} variant="light" icon={ArrowRight}>Start free</CtaButton>
             <CtaButton href={GITHUB_URL} target="_blank" rel="noopener noreferrer" variant="ghost" icon={GithubLogo} className="!border-white/40 !bg-transparent !text-white hover:!border-white">Self-host it</CtaButton>
@@ -362,8 +404,8 @@ export function Footer() {
   return (
     <footer className="overflow-hidden border-t border-border pt-14">
       <Container className="grid gap-8 sm:grid-cols-[1.5fr_1fr_1fr]">
-        <div><p className="text-[20px] font-extrabold tracking-[-0.03em]">looq store</p><p className="mt-2 max-w-[320px] text-[14px] text-ink-muted">Turn a Google Sheet into a store. Open source under AGPL-3.0.</p></div>
-        <nav aria-label="Product"><p className="text-label font-semibold">Product</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["How it works", "/#how"], ["Getting paid", "/#orders"], ["AI assistant", "/#ai"], ["Pricing", "/#pricing"], ["Blog", "/blog"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"]].map(([l, h]) => <li key={h}><a href={h} className="hover:text-ink">{l}</a></li>)}</ul></nav>
+        <div><p className="text-[20px] font-extrabold tracking-[-0.03em]">looq store</p><p className="mt-2 max-w-[320px] text-[14px] text-ink-muted">Turn a Google Sheet, Excel file or CSV into a store. Open source under AGPL-3.0.</p></div>
+        <nav aria-label="Product"><p className="text-label font-semibold">Product</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["How it works", "/#how"], ["Getting paid", "/#orders"], ["AI assistant", "/#ai"], ["Pricing", "/#pricing"], ["Blog", "/blog"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"]].map(([l, h]) => <li key={h}><a href={h} className="hover:text-ink">{l}</a></li>)}<li><a href={`mailto:${SUPPORT_EMAIL}`} data-contact="" className="hover:text-ink">Contact</a></li><li><button type="button" onClick={(e) => openLogin(e.currentTarget)} className="hover:text-ink">Shop owner log in</button></li></ul></nav>
         <nav aria-label="Open source"><p className="text-label font-semibold">Open source</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["Frontend on GitHub", GITHUB_URL], ["Server on GitHub", GITHUB_SERVER_URL], ["Licence (AGPL-3.0)", `${GITHUB_URL}/blob/main/LICENSE`], ["Self-host guide", SELF_HOST_GUIDE_URL]].map(([l, h]) => <li key={l}><a href={h} target="_blank" rel="noopener noreferrer" className="hover:text-ink">{l}</a></li>)}</ul></nav>
       </Container>
       <Container className="mt-10 flex flex-wrap justify-between gap-2 text-caption text-ink-muted"><span>© {new Date().getFullYear()} looq</span><span>Made for small brands</span></Container>

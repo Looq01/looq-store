@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  ChatCircleDots, Check, CreditCard, Desktop, DeviceMobile, Globe, Heart, Lock, PaperPlaneRight, QrCode, ShoppingBag, Sparkle, Storefront, Table, TelegramLogo, WhatsappLogo,
+  Check, CreditCard, Desktop, DeviceMobile, Globe, Heart, Lock, MagnifyingGlass, PaperPlaneRight, QrCode, ShoppingBag, Sparkle, Storefront, Table, TelegramLogo, WhatsappLogo, X,
 } from "@phosphor-icons/react";
 import { IMG, useMedia } from "./lib";
 import { ease, useOnScreen, useTick, useTyped } from "./ui";
@@ -408,43 +408,221 @@ export function OrderModes() {
 
 /* ---------- AI shopping assistant ---------- */
 
-export function AiChat() {
-  const ref = useRef(null);
-  const on = useOnScreen(ref, "-120px");
-  const reduced = useReducedMotion();
-  const [step, setStep] = useState(0);
+/* A calm little film: a shopper opens "Ask AI" on the Mira Studio shop, asks for an outfit, gets three real products,
+ * adds one to the bag, and sees follow-up ideas. One clock (`step`) drives the page, the cursor and the panel.
+ *  0 idle · 1 cursor travels to the button · 2 tap, panel opens · 3 question typed · 4 sent, typing dots · 5 reply streams
+ *  6 products · 7 cursor travels to Add to bag · 8 tap, bag count bumps · 9 follow-up chips · 10 panel closes, then it loops */
+const AI_QUESTION = "A breezy outfit for a beach wedding under ₹4,000";
+const AI_REPLY = "Here are three breezy picks for a beach wedding, all in stock and under ₹4,000:";
+const AI_REPLY_SHORT = "Three breezy picks, all in stock and under ₹4,000:";
+const AI_PICKS = [PRODUCTS[1], PRODUCTS[0], PRODUCTS[4]];
+const AI_CHIPS = ["Show size M only", "Cheaper options", "Gift wrap?"];
+const AI_PAGE = [PRODUCTS[2], PRODUCTS[3], PRODUCTS[5], PRODUCTS[1], PRODUCTS[0], PRODUCTS[4]];
+const STORY = [[500, 1], [1300, 2], [1000, 3], [2300, 4], [1300, 5], [1250, 6], [1000, 7], [1200, 8], [1100, 9]];
+const STORY_HOLD = 4200;
+const STORY_GAP = 1100;
+const BAG_START = 2;
+
+/** Where `el` sits inside `frame`, from layout offsets (immune to the transforms that animate around it). */
+function offsetIn(el, frame) {
+  let x = 0; let y = 0; let n = el;
+  while (n && n !== frame) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+  return n === frame ? { x: x + el.offsetWidth / 2, y: y + el.offsetHeight / 2 } : null;
+}
+
+function StreamText({ text, done }) {
+  const words = text.split(" ");
+  const [n, setN] = useState(done ? words.length : 0);
   useEffect(() => {
-    if (!on) { setStep(0); return undefined; }
-    if (reduced) { setStep(4); return undefined; }
-    const ts = [setTimeout(() => setStep(1), 300), setTimeout(() => setStep(2), 2300), setTimeout(() => setStep(3), 3300), setTimeout(() => setStep(4), 4300)];
-    return () => ts.forEach(clearTimeout);
-  }, [on, reduced]);
-  const q = useTyped("A breezy outfit for a beach wedding, under ₹4,000", step >= 1, 32);
+    if (done) { setN(words.length); return undefined; }
+    const id = setInterval(() => setN((x) => Math.min(words.length, x + 1)), 75);
+    return () => clearInterval(id);
+  }, [done, words.length]);
+  // every word is laid out from the start (so the bubble never reflows); they only fade in
+  return words.map((w, i) => <span key={i} className="transition-opacity duration-300" style={{ opacity: i < n ? 1 : 0 }}>{w}{i < words.length - 1 ? " " : ""}</span>);
+}
+
+function AiPanel({ step, phone, addRef }) {
+  const typed = useTyped(AI_QUESTION, step === 3, 34);
+  const sent = step >= 4;
   return (
-    <div ref={ref} className="mx-auto w-full max-w-[460px] rounded-[24px] border border-border bg-white p-4 shadow-[0_30px_80px_-30px_rgba(0,0,0,.25)]" role="img" aria-label="A shopper asks the AI assistant for a beach wedding outfit and gets three products from the store">
-      <div className="flex items-center gap-2 border-b border-border pb-3">
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-white"><Sparkle size={16} weight="fill" /></span>
-        <p className="text-[14px] font-semibold">Ask Mira Studio</p>
-        <span className="ml-auto rounded-pill bg-tile px-2 py-0.5 text-caption text-ink-muted">AI</span>
+    <>
+      <div className="flex shrink-0 items-center gap-2.5 border-b border-border px-3.5 py-3">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-white"><Sparkle size={15} weight="fill" /></span>
+        {phone ? (
+          <div className="min-w-0"><p className="flex items-center gap-1.5 text-[13.5px] font-semibold leading-none">Ask AI <span className="rounded-pill bg-tile px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted">AI</span></p><p className="mt-1 text-[11px] leading-none text-ink-muted">Mira Studio</p></div>
+        ) : (
+          <>
+            <p className="min-w-0 truncate text-[13.5px] font-semibold leading-none">Ask AI <span className="text-ink-muted">·</span> Mira Studio</p>
+            <span className="rounded-pill bg-tile px-2 py-0.5 text-[10.5px] font-semibold text-ink-muted">AI</span>
+          </>
+        )}
+        <span className="ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-full text-ink-muted"><X size={15} weight="bold" /></span>
       </div>
-      <div className="min-h-[340px] space-y-3 py-4">
-        {step >= 1 && <div className="ml-auto w-fit max-w-[85%] rounded-[16px] rounded-br-[4px] bg-ink px-3.5 py-2.5 text-[14px] text-white">{q}<span className="ml-0.5 inline-block h-4 w-px translate-y-0.5 bg-white/70" style={{ opacity: step === 1 ? 1 : 0 }} /></div>}
-        {step === 2 && <div className="flex w-fit gap-1 rounded-[16px] bg-tile px-4 py-3" aria-hidden="true">{[0, 1, 2].map((i) => <motion.span key={i} className="h-2 w-2 rounded-full bg-ink-muted" animate={{ y: [0, -4, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.12 }} />)}</div>}
-        {step >= 3 && <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="w-fit max-w-[90%] rounded-[16px] rounded-bl-[4px] bg-tile px-3.5 py-2.5 text-[14px]">Here are three light picks, all in stock in your size:</motion.p>}
-        {step >= 4 && (
-          <div className="grid grid-cols-3 gap-2">
-            {[PRODUCTS[1], PRODUCTS[0], PRODUCTS[4]].map((p, i) => (
-              <motion.div key={p.name} initial={{ opacity: 0, y: 14, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: i * 0.12, ease }} className="rounded-tile border border-border p-1.5">
-                <img src={p.img} alt="" className="aspect-[4/5] w-full rounded-[7px] object-cover" />
-                <p className="mt-1 truncate text-[11px] font-semibold">{p.name}</p>
-                <p className="text-[11px] text-ink-muted">{p.price}</p>
-                <p className="mt-1 rounded-pill bg-ink py-1 text-center text-[10px] font-semibold text-white">Add</p>
-              </motion.div>
-            ))}
+      <div className="flex min-h-0 flex-1 flex-col justify-end gap-2.5 overflow-hidden px-3.5 pb-2 pt-3">
+        {sent && (
+          <motion.div initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.4, ease }} className={`ml-auto w-fit origin-bottom-right ${phone ? "max-w-[94%]" : "max-w-[86%]"} rounded-[16px] rounded-br-[5px] bg-ink px-3.5 py-2.5 text-[13px] leading-[1.35] text-white`}>{AI_QUESTION}</motion.div>
+        )}
+        {step === 4 && (
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex w-fit gap-1 rounded-[16px] rounded-bl-[5px] bg-tile px-3.5 py-3" aria-hidden="true">
+            {[0, 1, 2].map((i) => <motion.span key={i} className="h-1.5 w-1.5 rounded-full bg-ink-muted" animate={{ y: [0, -4, 0], opacity: [0.5, 1, 0.5] }} transition={{ duration: 0.7, repeat: Infinity, delay: i * 0.13 }} />)}
+          </motion.div>
+        )}
+        {step >= 5 && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="w-fit max-w-[94%] rounded-[16px] rounded-bl-[5px] bg-tile px-3.5 py-2.5 text-[13px] leading-[1.4] text-ink">
+            <StreamText text={phone ? AI_REPLY_SHORT : AI_REPLY} done={step >= 6} />
+          </motion.div>
+        )}
+        {step >= 6 && (
+          <div className={phone ? "space-y-1.5" : "grid grid-cols-3 gap-2"}>
+            {AI_PICKS.map((p, i) => {
+              const added = i === 0 && step >= 8;
+              const btn = (
+                <span ref={i === 0 ? addRef : undefined} className={`block rounded-pill text-center font-semibold text-white transition-colors duration-300 ${added ? "bg-success" : "bg-ink"} ${phone ? "px-2.5 py-1.5 text-[10.5px]" : "mt-1.5 py-1.5 text-[10.5px]"}`}>
+                  {added ? <span className="inline-flex items-center gap-1"><Check size={10} weight="bold" />Added</span> : phone ? "Add" : "Add to bag"}
+                </span>
+              );
+              return (
+                <motion.div key={p.name} initial={{ opacity: 0, y: 14, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: i * 0.12, duration: 0.45, ease }}
+                  className={phone ? "flex items-center gap-2.5 rounded-tile border border-border bg-white p-1" : "rounded-[12px] border border-border bg-white p-1.5"}>
+                  <img src={p.img} alt="" className={phone ? "h-9 w-9 shrink-0 rounded-[8px] object-cover" : "aspect-[10/11] w-full rounded-[8px] object-cover"} />
+                  <div className={phone ? "min-w-0 flex-1" : ""}>
+                    <p className="truncate text-[11.5px] font-semibold leading-4">{p.name}</p>
+                    <p className="text-[11px] leading-4 text-ink-muted">{p.price}</p>
+                  </div>
+                  {btn}
+                </motion.div>
+              );
+            })}
           </div>
         )}
       </div>
-      <div className="flex items-center gap-2 rounded-pill border border-border px-3 py-2 text-[13px] text-ink-muted"><ChatCircleDots size={16} />Ask about sizes, gifts, delivery…</div>
+      <div className={`flex shrink-0 items-center gap-1.5 overflow-hidden px-3.5 ${phone ? "h-[34px]" : "h-[38px]"}`}>
+        {step >= 9 && AI_CHIPS.map((c, i) => (
+          <motion.span key={c} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1, duration: 0.35, ease }} className="whitespace-nowrap rounded-pill border border-border bg-white px-2.5 py-1 text-[11.5px] font-medium text-ink">{c}</motion.span>
+        ))}
+      </div>
+      <div className="flex shrink-0 items-center gap-2 px-3 pb-3">
+        <div className="flex h-10 min-w-0 flex-1 items-center rounded-pill border border-border bg-white px-3.5 text-[13px]">
+          {typed ? <span className="truncate">{typed}<span className="ml-px inline-block h-3.5 w-px translate-y-0.5 bg-ink" /></span> : <span className="truncate text-ink-muted">Ask about sizes, gifts, delivery…</span>}
+        </div>
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition-colors duration-200 ${typed ? "bg-ink" : "bg-ink/25"}`}><PaperPlaneRight size={16} weight="fill" /></span>
+      </div>
+    </>
+  );
+}
+
+function ShopPage({ phone, bag }) {
+  const tiles = phone ? AI_PAGE.slice(0, 4) : AI_PAGE;
+  return (
+    <div className={`h-full bg-white ${phone ? "pt-9" : ""}`}>
+      <div className={`flex items-center gap-3 border-b border-border ${phone ? "px-3 pb-2.5 pt-1.5" : "px-5 py-3.5"}`}>
+        <span className={`font-bold tracking-[-0.02em] ${phone ? "text-[15px]" : "text-[18px]"}`} style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>Mira Studio</span>
+        {!phone && <span className="ml-3 hidden gap-4 text-[12.5px] text-ink-muted md:flex"><span>New</span><span>Dresses</span><span>Shirts</span><span>Shoes</span></span>}
+        <span className={`ml-auto flex items-center gap-1.5 whitespace-nowrap rounded-pill bg-tile text-[12px] text-ink-muted ${phone ? "p-2" : "w-[190px] px-3 py-1.5"}`}><MagnifyingGlass size={phone ? 13 : 14} className="shrink-0" />{!phone && <span className="truncate">Search linen, dresses…</span>}</span>
+        <span className="relative grid h-8 w-8 place-items-center text-ink">
+          <ShoppingBag size={phone ? 20 : 22} />
+          <motion.span key={bag} initial={bag === BAG_START ? false : { scale: 1.9 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 12 }}
+            className={`absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold leading-none text-white ${bag === BAG_START ? "bg-ink" : "bg-accent"}`}>{bag}</motion.span>
+        </span>
+      </div>
+      <div className={phone ? "px-3 pt-3" : "px-5 pt-4"}>
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-muted">New this week</p>
+        <p className={`font-extrabold tracking-[-0.03em] ${phone ? "text-[17px]" : "text-[22px]"}`}>Linen for long summers</p>
+      </div>
+      <div className={`grid gap-3 ${phone ? "grid-cols-2 gap-2 px-3 pt-2.5" : "grid-cols-3 px-5 pt-3"}`}>
+        {tiles.map((p) => (
+          <div key={p.name}>
+            <img src={p.img} alt="" loading="lazy" className={`w-full rounded-[10px] object-cover ${phone ? "aspect-[5/4]" : "aspect-[4/3]"}`} />
+            <p className="mt-1.5 truncate text-[12px] font-semibold leading-4">{p.name}</p>
+            <p className="text-[11.5px] leading-4 text-ink-muted">{p.price}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function AiStore() {
+  const wrap = useRef(null);
+  const frame = useRef(null);
+  const pill = useRef(null);
+  const addRef = useRef(null);
+  const on = useOnScreen(wrap, "-100px");
+  const reduced = useReducedMotion();
+  const phone = useMedia("(max-width: 639px)");
+  const [step, setStep] = useState(0);
+  const [cur, setCur] = useState({ x: 240, y: 300 });
+
+  // the story: runs only while on screen, loops, and ends on the finished state for reduced motion
+  useEffect(() => {
+    if (!on) { setStep(0); return undefined; }
+    if (reduced) { setStep(9); return undefined; }
+    let alive = true;
+    const timers = [];
+    const play = () => {
+      let t = 0;
+      setStep(0);
+      STORY.forEach(([wait, s]) => { t += wait; timers.push(setTimeout(() => alive && setStep(s), t)); });
+      t += STORY_HOLD;
+      timers.push(setTimeout(() => alive && setStep(10), t));
+      timers.push(setTimeout(() => alive && play(), t + STORY_GAP));
+    };
+    play();
+    return () => { alive = false; timers.forEach(clearTimeout); };
+  }, [on, reduced]);
+
+  // where the cursor goes: the Ask AI button, then the first Add to bag
+  useEffect(() => {
+    const f = frame.current;
+    if (!f) return;
+    const target = step === 1 || step === 2 ? pill.current : step === 7 || step === 8 ? addRef.current : null;
+    const p = target && offsetIn(target, f);
+    if (p) setCur({ x: p.x - (phone ? 0 : 2), y: p.y - (phone ? 0 : 2) });
+  }, [step, phone]);
+
+  const open = step >= 2 && step < 10;
+  const bag = step >= 8 ? BAG_START + 1 : BAG_START;
+  const press = step === 2 || step === 8;
+  const [hold, setHold] = useState(false); // the cursor lingers a moment after each tap, then fades
+  useEffect(() => {
+    if (!press) { setHold(false); return undefined; }
+    setHold(true);
+    const t = setTimeout(() => setHold(false), 650);
+    return () => clearTimeout(t);
+  }, [press, step]);
+  const showCursor = step === 1 || step === 7 || hold;
+  const screen = (
+    <div ref={frame} className="relative h-full overflow-hidden bg-white">
+      <ShopPage phone={phone} bag={bag} />
+      <motion.div ref={pill} className="absolute bottom-3.5 right-3.5 z-10 flex h-10 items-center gap-1.5 rounded-pill bg-ink px-4 text-[13px] font-semibold text-white shadow-[0_10px_26px_-6px_rgba(0,0,0,.45)] sm:bottom-4 sm:right-4"
+        animate={{ opacity: open ? 0 : 1, scale: step === 2 ? [1, 0.92, 1] : 1 }} transition={{ duration: step === 2 ? 0.3 : 0.25 }}>
+        <Sparkle size={14} weight="fill" />Ask AI
+      </motion.div>
+      <AnimatePresence>
+        {open && (
+          <motion.div key="panel" initial={phone ? { y: "104%" } : { opacity: 0, y: 28, scale: 0.97 }} animate={phone ? { y: 0 } : { opacity: 1, y: 0, scale: 1 }} exit={phone ? { y: "104%" } : { opacity: 0, y: 20, scale: 0.98 }}
+            transition={{ duration: 0.55, ease }}
+            className={`absolute z-20 flex origin-bottom-right flex-col overflow-hidden bg-white ${phone ? "inset-x-0 bottom-0 h-[85%] rounded-t-[22px] shadow-[0_-14px_40px_-8px_rgba(0,0,0,.28)]" : "bottom-4 right-4 h-[480px] w-[352px] rounded-[20px] border border-border shadow-[0_28px_70px_-14px_rgba(0,0,0,.38)]"}`}>
+            {phone && <span className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-pill bg-border" aria-hidden="true" />}
+            <AiPanel step={step} phone={phone} addRef={addRef} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <motion.div className="pointer-events-none absolute left-0 top-0 z-30" initial={false}
+        animate={{ x: cur.x, y: cur.y, opacity: showCursor ? 1 : 0 }} transition={{ x: { duration: 0.95, ease }, y: { duration: 0.95, ease }, opacity: { duration: 0.25 } }} aria-hidden="true">
+        <motion.span key={press ? step : "idle"} className="absolute -left-4 -top-4 h-8 w-8 rounded-full bg-ink/20" initial={{ scale: 0, opacity: 0 }} animate={press ? { scale: [0.3, 1.5], opacity: [0.6, 0] } : { scale: 0, opacity: 0 }} transition={{ duration: 0.6, ease: "easeOut" }} />
+        <motion.div animate={{ scale: press ? [1, 0.82, 1] : 1 }} transition={{ duration: 0.3, delay: press ? 0.05 : 0 }} style={{ transformOrigin: "0 0" }}>
+          {phone ? <span className="absolute -left-3.5 -top-3.5 block h-7 w-7 rounded-full border-2 border-white bg-ink/35 shadow-md" /> : (
+            <svg width="22" height="26" viewBox="0 0 22 26" className="drop-shadow-[0_3px_5px_rgba(0,0,0,.3)]"><path d="M2 1.5v19.2l5.1-4.6 3.6 7.6 3.3-1.6-3.5-7.3 7-.3L2 1.5z" fill="#111" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+          )}
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+  return (
+    <div ref={wrap} className="mx-auto w-full max-w-[700px]" role="img" aria-label="A shopper taps Ask AI on the Mira Studio shop, asks for a beach wedding outfit under 4,000 rupees, gets three real products, adds one to the bag and sees follow-up questions">
+      {phone ? <Phone>{screen}</Phone> : <Browser url="mira-studio.looqstore.com"><div className="h-[560px]">{screen}</div></Browser>}
     </div>
   );
 }
