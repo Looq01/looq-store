@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle, Eye, EyeSlash, EnvelopeSimple, SpinnerGap } from "@phosphor-icons/react";
 import { API_URL } from "./lib";
+import { openLogin, rememberShop } from "./signupStore";
 
 const MIN_PASSWORD = 10; // matches the server's rule
 const NETWORK_ERROR = "Couldn't reach looq store. Try again in a minute.";
@@ -25,16 +26,16 @@ function Header() {
   );
 }
 
-function Done({ result, email }) {
+function Done({ result, email, H }) {
   const { storefrontUrl, adminUrl, verificationRequired } = result;
   return (
     <div className="text-center">
       <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/10 text-success"><CheckCircle size={32} weight="fill" aria-hidden="true" /></span>
-      <h1 className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Your shop is ready</h1>
+      <H id="overlay-title" className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Your shop is ready</H>
       {verificationRequired ? (
         <p className="mt-3 flex items-start justify-center gap-2 text-[15px] leading-6 text-ink-muted"><EnvelopeSimple size={20} className="mt-0.5 shrink-0" aria-hidden="true" /><span>We sent a link to <span className="break-all font-semibold text-ink">{email}</span>. Open it to confirm, then sign in to your admin.</span></p>
       ) : (
-        <p className="mt-3 text-[15px] leading-6 text-ink-muted">Sign in with the email and password you just chose. Then connect your Google Sheet from the admin.</p>
+        <p className="mt-3 text-[15px] leading-6 text-ink-muted">Sign in with the email and password you just chose. Then add your products from the admin: a Google Sheet, an Excel or CSV file, your Medusa store, or by hand.</p>
       )}
       <dl className="mt-6 space-y-3 text-left">
         {[["Your shop", storefrontUrl], ["Your admin", adminUrl]].map(([t, u]) => (
@@ -49,7 +50,9 @@ function Done({ result, email }) {
   );
 }
 
-export default function Signup() {
+/** The sign-up form (and its success screen). Used by the /signup page (`modal` false) and by the sign-up overlay (`modal` true). */
+export function SignupForm({ modal = false }) {
+  const H = modal ? "h2" : "h1";
   const [storeName, setStoreName] = useState("");
   const [subdomain, setSubdomain] = useState("");
   const [subTouched, setSubTouched] = useState(false);
@@ -63,8 +66,6 @@ export default function Signup() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [result, setResult] = useState(null);
   const seq = useRef(0);
-
-  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   // debounced availability check
   useEffect(() => {
@@ -112,7 +113,7 @@ export default function Signup() {
       const j = await res.json().catch(() => null);
       if (res.ok) {
         const d = unwrap(j);
-        if (d?.storefrontUrl && d?.adminUrl) { setResult(d); window.scrollTo(0, 0); } else setError("Something went wrong. Try again in a minute.");
+        if (d?.storefrontUrl && d?.adminUrl) { setResult(d); rememberShop(slug); if (!modal) window.scrollTo(0, 0); } else setError("Something went wrong. Try again in a minute.");
       } else {
         const err = j?.error || {};
         if (err.code === "subdomain_taken") {
@@ -149,47 +150,45 @@ export default function Signup() {
   else if (check.state === "error") status = <span className="text-ink-muted">Couldn't check this address right now. You can still submit.</span>;
   else if (subdomain && slug.length < 3) status = <span className="text-ink-muted">Use at least 3 letters or numbers.</span>;
 
+  const pre = modal ? "m-" : "";
   return (
-    <div className="min-h-screen bg-bg font-inter text-ink">
-      <Header />
-      <main className="mx-auto max-w-[520px] px-4 py-8 sm:px-5 sm:py-14">
-        <div className="rounded-[24px] border border-border bg-white p-5 shadow-float sm:p-8">
-          {result ? <Done result={result} email={email.trim()} /> : (
+    <>
+{result ? <Done result={result} email={email.trim()} H={H} /> : (
             <>
               <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">Start free</p>
-              <h1 className="mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Create your shop</h1>
+              <H id="overlay-title" className="mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Create your shop</H>
               <p className="mt-2 text-[15px] leading-6 text-ink-muted">Pick a name and an address. Your shop is live in a minute.</p>
               <form onSubmit={submit} noValidate className="mt-6 space-y-4">
                 <div>
-                  <label htmlFor="storeName" className={label}>Store name</label>
-                  <input id="storeName" className={`${field} ${errCls("storeName")}`} value={storeName} onChange={(e) => onStoreName(e.target.value)} placeholder="Mira Studio" autoComplete="organization" maxLength={80} required aria-invalid={!!fe("storeName")} />
+                  <label htmlFor={`${pre}storeName`} className={label}>Store name</label>
+                  <input id={`${pre}storeName`} className={`${field} ${errCls("storeName")}`} value={storeName} onChange={(e) => onStoreName(e.target.value)} placeholder="Mira Studio" autoComplete="organization" maxLength={80} required aria-invalid={!!fe("storeName")} />
                   {fe("storeName") && <p className="mt-1 text-[13px] text-danger">{fe("storeName")}</p>}
                 </div>
                 <div>
-                  <label htmlFor="subdomain" className={label}>Shop address</label>
+                  <label htmlFor={`${pre}subdomain`} className={label}>Shop address</label>
                   <div className={`flex h-12 items-center rounded-tile border bg-white transition-colors focus-within:border-ink ${check.state === "taken" ? "border-danger" : "border-border"}`}>
-                    <input id="subdomain" value={subdomain} onChange={(e) => onSubdomain(e.target.value)} placeholder="mira-studio" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" aria-describedby="subdomain-status" className="h-full min-w-0 flex-1 rounded-l-tile bg-transparent pl-4 text-[16px] text-ink outline-none placeholder:text-ink-muted/60" />
+                    <input id={`${pre}subdomain`} value={subdomain} onChange={(e) => onSubdomain(e.target.value)} placeholder="mira-studio" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" aria-describedby={`${pre}subdomain-status`} className="h-full min-w-0 flex-1 rounded-l-tile bg-transparent pl-4 text-[16px] text-ink outline-none placeholder:text-ink-muted/60" />
                     <span className="shrink-0 select-none pr-4 text-[15px] text-ink-muted">.looqstore.com</span>
                   </div>
-                  <p id="subdomain-status" aria-live="polite" className="mt-1.5 min-h-[20px] text-[13px] leading-5">{status}</p>
+                  <p id={`${pre}subdomain-status`} aria-live="polite" className="mt-1.5 min-h-[20px] text-[13px] leading-5">{status}</p>
                 </div>
                 <div>
-                  <label htmlFor="name" className={label}>Your name</label>
-                  <input id="name" className={`${field} ${errCls("name")}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Asha Rao" autoComplete="name" maxLength={100} required aria-invalid={!!fe("name")} />
+                  <label htmlFor={`${pre}name`} className={label}>Your name</label>
+                  <input id={`${pre}name`} className={`${field} ${errCls("name")}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Asha Rao" autoComplete="name" maxLength={100} required aria-invalid={!!fe("name")} />
                   {fe("name") && <p className="mt-1 text-[13px] text-danger">{fe("name")}</p>}
                 </div>
                 <div>
-                  <label htmlFor="email" className={label}>Email</label>
-                  <input id="email" type="email" className={`${field} ${errCls("email")}`} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required aria-invalid={!!fe("email")} />
+                  <label htmlFor={`${pre}email`} className={label}>Email</label>
+                  <input id={`${pre}email`} type="email" className={`${field} ${errCls("email")}`} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required aria-invalid={!!fe("email")} />
                   {fe("email") && <p className="mt-1 text-[13px] text-danger">{fe("email")}</p>}
                 </div>
                 <div>
-                  <label htmlFor="password" className={label}>Password</label>
+                  <label htmlFor={`${pre}password`} className={label}>Password</label>
                   <div className="relative">
-                    <input id="password" type={show ? "text" : "password"} className={`${field} pr-12 ${errCls("password")}`} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`At least ${MIN_PASSWORD} characters`} autoComplete="new-password" minLength={MIN_PASSWORD} required aria-invalid={!!fe("password")} aria-describedby="pw-hint" />
+                    <input id={`${pre}password`} type={show ? "text" : "password"} className={`${field} pr-12 ${errCls("password")}`} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`At least ${MIN_PASSWORD} characters`} autoComplete="new-password" minLength={MIN_PASSWORD} required aria-invalid={!!fe("password")} aria-describedby={`${pre}pw-hint`} />
                     <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-ink-muted hover:bg-tile hover:text-ink">{show ? <EyeSlash size={20} /> : <Eye size={20} />}</button>
                   </div>
-                  <p id="pw-hint" className={`mt-1 text-[13px] ${fe("password") ? "text-danger" : "text-ink-muted"}`}>{fe("password") || `Use at least ${MIN_PASSWORD} characters.`}</p>
+                  <p id={`${pre}pw-hint`} className={`mt-1 text-[13px] ${fe("password") ? "text-danger" : "text-ink-muted"}`}>{fe("password") || `Use at least ${MIN_PASSWORD} characters.`}</p>
                 </div>
                 <div role="alert" aria-live="assertive">
                   {error && <p className="rounded-tile border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-5 text-danger">{error}</p>}
@@ -198,9 +197,22 @@ export default function Signup() {
                   {pending ? <><SpinnerGap size={18} className="animate-spin" aria-hidden="true" /> Creating your shop…</> : <>Create my shop <ArrowRight size={18} weight="bold" aria-hidden="true" /></>}
                 </button>
                 <p className="text-center text-[13px] leading-5 text-ink-muted">By creating a shop you agree to the <a href="/terms" className="font-semibold text-ink underline underline-offset-2">Terms</a> and <a href="/privacy" className="font-semibold text-ink underline underline-offset-2">Privacy policy</a>.</p>
+                {modal && <p className="text-center text-[14px] text-ink-muted">Already have a shop? <button type="button" onClick={(e) => openLogin(e.currentTarget)} className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Log in</button></p>}
               </form>
             </>
           )}
+    </>
+  );
+}
+
+export default function Signup() {
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  return (
+    <div className="min-h-screen bg-bg font-inter text-ink">
+      <Header />
+      <main className="mx-auto max-w-[520px] px-4 py-8 sm:px-5 sm:py-14">
+        <div className="rounded-[24px] border border-border bg-white p-5 shadow-float sm:p-8">
+          <SignupForm />
         </div>
       </main>
     </div>

@@ -4,6 +4,7 @@ import Legal from "./Legal";
 import Signup from "./Signup";
 import Faq from "./Faq";
 import Shell from "./Shell";
+import OverlayHost from "./Overlays";
 import { BlogIndex, BlogPost } from "./blog/BlogPages.jsx";
 import { installHashLinks } from "./nav";
 import { resolveRoute } from "./routes";
@@ -57,5 +58,5 @@ function Page({ route }) {
 export default function App({ url }) {
   const route = resolveRoute(url);
   useEffect(() => { applyHead(routeHead(route)); return installHashLinks(); }, [route.path]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <MotionConfig reducedMotion="user"><Page route={route} /></MotionConfig>;
+  return <MotionConfig reducedMotion="user"><Page route={route} /><OverlayHost /></MotionConfig>;
 }

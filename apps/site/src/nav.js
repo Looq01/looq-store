@@ -1,3 +1,4 @@
+import { openContact, openSignup } from "./signupStore";
 // In-page links without "#fragments" in the address bar. Links keep their real hrefs (/#pricing: good for crawlers, new tabs and other pages);
 // on the page they point at, a click scrolls smoothly and leaves the URL clean. Arriving from another page with a hash scrolls there, then drops the hash.
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -20,8 +21,12 @@ function onClick(e) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target instanceof Element ? e.target.closest("a[href]") : null;
   if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+  // "Contact us" links keep their mailto: href (no-JS fallback) but open the contact overlay on a plain click.
+  if (a.hasAttribute("data-contact")) { e.preventDefault(); openContact(a); return; }
   let u;
   try { u = new URL(a.getAttribute("href"), window.location.href); } catch { return; }
+  // Every "Start free" link keeps href="/signup" (crawlers, new tabs) but opens the sign-up overlay on a plain click.
+  if (u.origin === window.location.origin && samePath(u.pathname, "/signup") && !samePath(window.location.pathname, "/signup")) { e.preventDefault(); openSignup(a); return; }
   if (u.origin !== window.location.origin || !samePath(u.pathname, window.location.pathname)) return;
   let id = u.hash.slice(1);
   try { id = decodeURIComponent(id); } catch { /* keep */ }

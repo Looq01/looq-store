@@ -47,13 +47,13 @@ export function Eyebrow({ children, className = "" }) {
 }
 
 /** A heading whose words rise out of a soft blur one after another as it scrolls into view. */
-export function WordsIn({ text, className = "", as = "h2", delay = 0 }) {
+export function WordsIn({ text, className = "", as = "h2", delay = 0, id }) {
   const reduced = useReducedMotion();
   const M = motion[as];
-  if (typeof text !== "string" || reduced) return <M className={className}>{text}</M>;
+  if (typeof text !== "string" || reduced) return <M id={id} className={className}>{text}</M>;
   const words = text.split(" ");
   return (
-    <M className={className} initial="hidden" whileInView="show" viewport={VIEWPORT} aria-label={text}
+    <M id={id} className={className} initial="hidden" whileInView="show" viewport={VIEWPORT} aria-label={text}
       variants={{ hidden: {}, show: { transition: { staggerChildren: 0.055, delayChildren: delay } } }}>
       {words.map((w, i) => (
         <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.08em] align-bottom">

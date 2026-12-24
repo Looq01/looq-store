@@ -171,7 +171,7 @@ export default function Faq() {
                 <p className="text-body text-ink-muted">Write to us and a human will reply, usually within a day.</p>
               </div>
             </div>
-            <CtaButton href={`mailto:${SUPPORT_EMAIL}`} variant="ghost" className="shrink-0">Contact us</CtaButton>
+            <CtaButton href={`mailto:${SUPPORT_EMAIL}`} data-contact="" variant="ghost" className="shrink-0">Contact us</CtaButton>
           </Reveal>
         </div>
       </Container>
