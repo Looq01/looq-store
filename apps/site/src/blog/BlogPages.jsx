@@ -51,7 +51,7 @@ export function BlogIndex() {
           ) : (
             <div className="mt-12 rounded-[24px] border border-dashed border-border bg-tile/50 p-8 sm:p-12">
               <p className="text-[24px] font-extrabold tracking-[-0.03em]">Posts are on the way.</p>
-              <p className="mt-2 max-w-[520px] text-[16px] leading-7 text-ink-muted">The first guides are being written. Until then, see how looq store turns a Google Sheet into a shop, or ask us anything.</p>
+              <p className="mt-2 max-w-[520px] text-[16px] leading-7 text-ink-muted">The first guides are being written. Until then, see how looq store turns a Google Sheet, Excel or CSV file into a shop, or ask us anything.</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <CtaButton href="/#how" icon={ArrowRight}>See how it works</CtaButton>
                 <CtaButton href="/#faq" variant="ghost">Read the FAQ</CtaButton>
@@ -111,7 +111,7 @@ function Blocks({ post }) {
 function Cta() {
   return (
     <section aria-labelledby="blog-cta" className="mt-16 rounded-[28px] bg-ink p-8 text-white sm:p-12">
-      <h2 id="blog-cta" className="max-w-[560px] text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[36px]">Turn your Google Sheet into a store.</h2>
+      <h2 id="blog-cta" className="max-w-[560px] text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[36px]">Turn your Google Sheet, Excel or CSV into a store.</h2>
       <p className="mt-3 max-w-[520px] text-[16px] leading-7 text-white/70">looq store is open source. The hosted plan is ₹219 a month plus GST with no fee per order, or self-host it for free.</p>
       <div className="mt-7 flex flex-wrap gap-3">
         <CtaButton href="/signup" variant="light" icon={ArrowRight}>Start free</CtaButton>

@@ -2,7 +2,7 @@
 // Pure functions of the site data and the blog posts. No React, no DOM.
 import { FAQ, FAQ_CATEGORIES } from "./faqData";
 import { GITHUB_SERVER_URL, GITHUB_URL, SUPPORT_EMAIL } from "./lib";
-import { AI_POINTS, DEFINITION, HOW_STEPS, LEGAL_SUMMARIES, LICENSE_URL, ORIGIN, OSS_POINTS, PLANS, SELF_HOST_GUIDE_URL, SITE_NAME, SUMMARY, TAGLINE } from "./siteData";
+import { AI_INTRO, AI_POINTS, DEFINITION, HOW_STEPS, LEGAL_SUMMARIES, LICENSE_URL, ORIGIN, OSS_POINTS, PLANS, SELF_HOST_GUIDE_URL, SITE_NAME, SUMMARY, TAGLINE, WORKS_WITH_TEXT } from "./siteData";
 import { LEGAL_UPDATED_ISO } from "./legalMeta";
 import { POSTS } from "./blog/lib.js";
 import { fmtDate, inlineText, postMarkdown, readingMinutes } from "./blog/text.js";
@@ -45,7 +45,7 @@ export function buildLlms() {
     "",
     `${DEFINITION}`,
     "",
-    "Key facts: licence AGPL-3.0; hosted plan ₹219 per month plus GST with no fee per order; self-hosting is free; products stay in the seller's own Google Sheet, Excel file, CSV or Medusa store; the AI assistant only shows real catalogue products and never takes payment.",
+    "Key facts: licence AGPL-3.0; hosted plan ₹219 per month plus GST with no fee per order; self-hosting is free; products stay in the seller's own Google Sheet, Excel file, CSV or Medusa store (or are added in the admin); the AI assistant only shows real catalogue products and never takes payment.",
     "",
     "## Product",
     "",
@@ -96,7 +96,7 @@ export function buildLlmsFull() {
     "",
     `Headline on the home page: "${TAGLINE}"`,
     "",
-    "Works with: Google Sheets, Excel, CSV, Medusa, WhatsApp, Telegram, UPI, Stripe, Razorpay, Cloudflare Workers, Node.js and any LLM.",
+    `Works with: ${WORKS_WITH_TEXT}.`,
     "",
     "## The problem it solves",
     "",
@@ -112,7 +112,7 @@ export function buildLlmsFull() {
     "",
     "## AI shopping assistant",
     "",
-    "Shoppers ask in plain words. The assistant answers with real products from the seller's sheet, filters, compares and adds to the bag.",
+    AI_INTRO,
     "",
     ...AI_POINTS.map(([t, d]) => `- **${t}.** ${d}`),
     "",

@@ -40,7 +40,7 @@ const software = () => ({
   inLanguage: "en-IN",
   license: LICENSE_URL,
   featureList: [
-    "Product catalogue from a Google Sheet, Excel file, CSV or Medusa store",
+    "Product catalogue from a Google Sheet, Excel file, CSV or Medusa store, or products added in the admin",
     "A storefront at yourshop.looqstore.com with HTTPS",
     "Orders sent to the seller's WhatsApp or Telegram",
     "Seller's own UPI QR or payment gateway (Stripe, Razorpay); no commission on orders",
@@ -127,7 +127,7 @@ export function routeHead(route) {
     case "home":
       return {
         ...base,
-        title: `${SITE_NAME}: turn a Google Sheet into an online store`,
+        title: `${SITE_NAME}: turn a Google Sheet, Excel or CSV into an online store`,
         description: HOME_DESCRIPTION,
         jsonLd: [organization(), website(), software(), sourceCode(ID.front, "looq-store", GITHUB_URL, "Storefront and admin of looq store."), sourceCode(ID.server, "looq-store-server", GITHUB_SERVER_URL, "Platform server of looq store."), faqPage(FAQ.map((f) => [f.q, f.a]))],
       };
@@ -147,14 +147,14 @@ export function routeHead(route) {
       return {
         ...base,
         title: `Create your shop · ${SITE_NAME}`,
-        description: "Create your looq store shop: choose a store name and address, then connect your Google Sheet from the admin. Hosted plan ₹219/month plus GST, or self-host for free.",
+        description: "Create your looq store shop: choose a store name and address, then add your products from a Google Sheet, Excel, CSV, Medusa or by hand. Hosted plan ₹219/month plus GST, or self-host for free.",
         jsonLd: [{ "@type": "WebPage", name: "Create your shop", url: urlOf(route.path), isPartOf: { "@id": ID.site } }, crumbs([["Home", "/"], ["Create your shop", route.path]])],
       };
     case "blog":
       return {
         ...base,
         title: `Blog · ${SITE_NAME}`,
-        description: "Plain guides and data for small sellers in India: selling online from a Google Sheet, what the tools cost, WhatsApp orders and AI shopping assistants.",
+        description: "Plain guides and data for small sellers in India: selling online from a spreadsheet, what the tools cost, WhatsApp orders and AI shopping assistants.",
         jsonLd: [
           {
             "@type": "Blog",
