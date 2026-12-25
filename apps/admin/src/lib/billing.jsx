@@ -62,7 +62,7 @@ export function useStartPlan({ storeName, email } = {}) {
           key: sub.keyId,
           subscription_id: sub.subscriptionId,
           name: "looq store",
-          description: sub.trial ? `Hosted plan: ${sub.trialDays}-day free trial, then ${rupees(sub.priceMinor)}/month` : `Hosted plan: ${rupees(sub.priceMinor)}/month`,
+          description: sub.trial ? `Hosted plan: ${sub.trialDays}-day free trial, then ${rupees(sub.priceMinor)}/month` : `Hosted plan: ${rupees(sub.priceMinor)} a month, renews monthly`,
           prefill: email ? { email } : undefined,
           notes: storeName ? { shop: storeName } : undefined,
           theme: { color: "#111111" },
