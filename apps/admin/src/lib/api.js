@@ -126,6 +126,12 @@ export const api = {
   bootstrapAdmin: (setupKey, body) => request("/api/admin/bootstrap-admin", { method: "POST", json: body, adminKey: setupKey, bearerLogin: true, quiet429: true }),
   googleStartUrl: (redirect = "/?signin=google") => `${API_BASE}/api/auth/google/start${qs({ redirect, app: "admin" })}`,
 
+  /* ---- hosted-plan billing (the owner pays looq store; card or UPI AutoPay via Razorpay) ---- */
+  billing: () => request("/api/admin/billing"),
+  billingSubscribe: () => request("/api/admin/billing/subscribe", { method: "POST", json: {} }),
+  billingVerify: (proof) => request("/api/admin/billing/verify", { method: "POST", json: proof }),
+  billingCancel: () => request("/api/admin/billing/cancel", { method: "POST", json: {} }),
+
   /* ---- admin: overview + source ---- */
   ping: () => request("/api/admin/ping", { silent401: true }),
   stats: () => request("/api/admin/stats"),

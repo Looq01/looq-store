@@ -1,13 +1,14 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate, useOutlet } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowSquareOut, Columns, DotsThreeOutline, Gear, Layout, LockKey, Megaphone, Package, PaintBrush, PlugsConnected, Receipt, ShareNetwork, ShoppingBag, SignOut, SquaresFour, Storefront, UploadSimple, UsersThree } from "@phosphor-icons/react";
+import { ArrowSquareOut, Columns, CreditCard, DotsThreeOutline, Gear, Layout, LockKey, Megaphone, Package, PaintBrush, PlugsConnected, Receipt, ShareNetwork, ShoppingBag, SignOut, SquaresFour, Storefront, UploadSimple, UsersThree } from "@phosphor-icons/react";
 import { IconButton, Button, BottomSheet } from "@looq-store/shared/ui";
 import { useAdmin } from "../lib/context";
 import { AskAIButton, AssistantPanel } from "../assistant";
 import { safeHttpUrl, useStorefrontUrl } from "../lib/util";
 import SourceBadge from "./SourceBadge";
 import { PageFallback } from "./common";
+import { PlanBanner } from "./billing/Plan";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: SquaresFour, end: true },
@@ -28,6 +29,7 @@ const SETTINGS = [
   { to: "/settings/store", label: "Store", icon: Gear },
   { to: "/settings/orders", label: "Orders", icon: ShoppingBag },
   { to: "/settings/integrations", label: "Integrations", icon: ShareNetwork },
+  { to: "/settings/billing", label: "Plan & billing", icon: CreditCard },
 ];
 const PRIMARY = NAV.slice(0, 4); // mobile tab bar; the rest live in the "More" sheet
 const MORE = NAV.slice(4);
@@ -203,6 +205,7 @@ export default function Shell() {
           )}
         </header>
 
+        <PlanBanner />
         <main className={`mx-auto w-full flex-1 px-4 pb-28 pt-6 lg:px-8 lg:pb-12 lg:pt-8 ${WIDE.includes(loc.pathname) ? "max-w-[1680px]" : "max-w-[1200px]"}`}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div

@@ -6,6 +6,8 @@ import { AssistantProvider } from "./assistant";
 import { BootError, BootScreen } from "./components/auth/AuthFrame";
 import Shell from "./components/Shell";
 import { PageFallback } from "./components/common";
+import { PlanGate } from "./components/billing/Plan";
+import { useBilling } from "./lib/billing";
 
 const Login = lazy(() => import("./pages/auth/Login"));
 const Forgot = lazy(() => import("./pages/auth/Forgot"));
@@ -26,6 +28,7 @@ const Users = lazy(() => import("./pages/settings/Users"));
 const StoreSettings = lazy(() => import("./pages/settings/StoreSettings"));
 const OrderModes = lazy(() => import("./pages/settings/OrderModes"));
 const Integrations = lazy(() => import("./pages/settings/Integrations"));
+const PlanPage = lazy(() => import("./components/billing/Plan").then((m) => ({ default: m.PlanPage })));
 
 function AdminOnly({ children }) {
   const { isAdmin } = useAdmin();
@@ -49,6 +52,14 @@ function Gate() {
       </Suspense>
     );
   }
+  return <SignedIn />;
+}
+
+/** Signed in. On the hosted service a shop must start its plan (7-day trial with a card) before anything else. */
+function SignedIn() {
+  const { status, blocking } = useBilling();
+  if (status === "loading" || status === "idle") return <BootScreen />;
+  if (blocking) return <PlanGate />;
   return (
     <Suspense fallback={<div className="mx-auto max-w-3xl p-8"><PageFallback /></div>}>
       <Routes>
@@ -72,6 +83,7 @@ function Gate() {
           <Route path="settings/store" element={<AdminOnly><StoreSettings /></AdminOnly>} />
           <Route path="settings/orders" element={<AdminOnly><OrderModes /></AdminOnly>} />
           <Route path="settings/integrations" element={<AdminOnly><Integrations /></AdminOnly>} />
+          <Route path="settings/billing" element={<PlanPage />} />
           <Route path="*" element={<EmptyState title="Page not found" description="That page doesn't exist." actionLabel="Go to dashboard" onAction={() => window.location.assign("/")} />} />
         </Route>
         <Route path="/index.html" element={<Navigate to="/" replace />} />
