@@ -40,11 +40,18 @@ export function initBackend() {
   if (!ready) {
     ready = rawRequest("GET", `${API_BASE}/api/tenant/public`, { timeoutMs: 5000, credentials: "omit" })
       .then((t) => select(t && typeof t === "object" ? t : {}))
-      .catch(() => select({}));
+      .catch((e) => {
+        // this address isn't a shop (e.g. a mistyped or reserved subdomain): say so instead of showing an empty store
+        if (e?.status === 404 && (e?.code === "tenant_not_found" || /no store lives/i.test(e?.message || ""))) missing = true;
+        select({});
+      });
   }
   return ready;
 }
 
+let missing = false;
+/** True when the API says no shop lives at this address. */
+export const isShopMissing = () => missing;
 export const getTenant = () => tenant;
 export const getBackendKind = () => impl.kind;
 export const getCaps = () => impl.caps;

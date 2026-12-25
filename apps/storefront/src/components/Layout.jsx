@@ -13,6 +13,7 @@ import ConsentBanner from "../ads/ConsentBanner";
 import AssistantLauncher from "../assistant/AssistantLauncher";
 import { readScroll, restoreScroll, saveScroll } from "../lib/scroll";
 import { PageSkeleton } from "./Skeletons";
+import { isShopMissing } from "../lib/backend";
 
 /** Routes that share one component (listing, search) keep one transition key so filters/categories don't replay the page animation. */
 const transitionKey = (p) => (p === "/shop" || p === "/search" || p.startsWith("/c/") ? "listing" : p);
@@ -58,6 +59,22 @@ export default function Layout() {
       <div className="grid min-h-dvh place-items-center bg-bg" role="status" aria-label="Loading store">
         <Spinner size={28} />
       </div>
+    );
+  }
+
+  if (isShopMissing()) {
+    return (
+      <main className="grid min-h-dvh place-items-center bg-bg px-5 font-inter text-ink">
+        <div className="max-w-md text-center">
+          <p className="text-[20px] font-extrabold tracking-[-0.04em]">looq<span className="text-accent">.</span> <span className="font-semibold text-ink-muted">store</span></p>
+          <h1 className="mt-6 text-[30px] font-extrabold leading-tight tracking-[-0.03em]">There's no shop here</h1>
+          <p className="mt-3 text-body text-ink-muted">Nobody has a shop at <span className="font-semibold text-ink">{typeof window !== "undefined" ? window.location.host : "this address"}</span>. Check the spelling, or make it yours.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <a href="https://looqstore.com/" className="inline-flex h-12 items-center rounded-pill bg-ink px-6 text-[15px] font-semibold text-bg hover:opacity-90">Create a free shop</a>
+            <a href="https://looqstore.com/" className="inline-flex h-12 items-center rounded-pill border border-border px-6 text-[15px] font-semibold text-ink hover:bg-tile">Go to looqstore.com</a>
+          </div>
+        </div>
+      </main>
     );
   }
 
