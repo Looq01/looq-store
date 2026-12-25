@@ -25,6 +25,8 @@ export const api = {
   recordChatOrder: (body) => beacon("/api/orders/chat", body),
   /** Creates a gateway order with the owner's own keys (razorpay / stripe). The browser only ever holds publishable keys. */
   ownPayment: (body, o) => request("POST", "/api/orders/own-payment", { body, timeoutMs: 15000, credentials: "omit", ...o }),
+  /** Hands Razorpay's checkout proof to the server, which checks the signature with the owner's secret before marking the order paid. */
+  ownPaymentVerify: (body, o) => request("POST", "/api/orders/own-payment/verify", { body, timeoutMs: 15000, credentials: "omit", ...o }),
 
   /** Only the chat text + page context are sent; no cookies (credentials omitted). */
   assistant: async (body, o) => {

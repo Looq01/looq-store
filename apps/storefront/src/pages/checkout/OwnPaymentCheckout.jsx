@@ -140,7 +140,17 @@ export default function OwnPaymentCheckout() {
         prefill: { name: customer.name, contact: customer.phone },
         notes: { ref: r },
         theme: { color: getComputedStyle(document.documentElement).getPropertyValue("--ls-accent").trim() || "#111111" },
-        handler: () => { setBusy(false); finish({ ref: r, link, paid: true }); },
+        handler: async (proof) => {
+          // paid only once the server has checked Razorpay's signature; if that check can't be reached, the owner's webhook still confirms it
+          try {
+            await api.ownPaymentVerify({ ref: r, razorpay_order_id: proof?.razorpay_order_id, razorpay_payment_id: proof?.razorpay_payment_id, razorpay_signature: proof?.razorpay_signature });
+            setBusy(false); finish({ ref: r, link, paid: true });
+          } catch (e) {
+            setBusy(false);
+            if (e?.status === 400) setError(e.message || "We couldn't confirm this payment. Please contact the store with your payment id.");
+            else finish({ ref: r, link, paid: false });
+          }
+        },
         modal: { ondismiss: () => setBusy(false) },
       });
       rz.on?.("payment.failed", () => { setBusy(false); setError("The payment didn't go through. You can try again."); });
