@@ -147,7 +147,7 @@ export function routeHead(route) {
       return {
         ...base,
         title: `Create your shop · ${SITE_NAME}`,
-        description: "Create your looq store shop: choose a store name and address, then add your products from a Google Sheet, Excel, CSV, Medusa or by hand. Hosted plan ₹219/month plus GST, or self-host for free.",
+        description: "Create your looq store shop: choose a store name and address, then add your products from a Google Sheet, Excel, CSV, Medusa or by hand. Hosted plan ₹199/month plus GST, or self-host for free.",
         jsonLd: [{ "@type": "WebPage", name: "Create your shop", url: urlOf(route.path), isPartOf: { "@id": ID.site } }, crumbs([["Home", "/"], ["Create your shop", route.path]])],
       };
     case "blog":

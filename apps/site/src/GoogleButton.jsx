@@ -10,11 +10,11 @@ export function GoogleG({ size = 18 }) {
   );
 }
 
-export function GoogleButton({ onClick, disabled, children = "Continue with Google", className = "" }) {
+export function GoogleButton({ onClick, disabled, children = "Continue with Google", icon, className = "" }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled}
       className={`inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-pill border border-border bg-white px-6 text-[15px] font-semibold text-ink transition hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}>
-      <GoogleG /> {children}
+      {icon ?? <GoogleG />} {children}
     </button>
   );
 }

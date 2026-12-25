@@ -20,16 +20,16 @@ export const INTEGRATIONS = ["WhatsApp", "Telegram", "UPI", "Stripe", "Razorpay"
 export const WORKS_WITH_TEXT = `${["Google Sheets", "Excel", "CSV", "Medusa", "products added in the admin", ...INTEGRATIONS].slice(0, -1).join(", ")} and any LLM`;
 
 export const LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
-export const PRICE_HOSTED_INR = 219;
+export const PRICE_HOSTED_INR = 199;
 
 /** One plain-text sentence that says what the product is. Shown on the home page and reused in JSON-LD and llms.txt. */
 export const DEFINITION =
-  "looq store is an open-source (AGPL-3.0) shop builder for small sellers, made in India. It turns a Google Sheet, Excel file, CSV or Medusa store (or products added in the admin) into an online store at yourshop.looqstore.com, sends each order to the seller's WhatsApp or Telegram, and includes an AI shopping assistant. The hosted plan costs ₹219 a month plus GST; self-hosting it is free.";
+  "looq store is an open-source (AGPL-3.0) shop builder for small sellers, made in India. It turns a Google Sheet, Excel file, CSV or Medusa store (or products added in the admin) into an online store at yourshop.looqstore.com, sends each order to the seller's WhatsApp or Telegram, and includes an AI shopping assistant. The hosted plan costs ₹199 a month plus GST; self-hosting it is free.";
 
 export const SUMMARY =
   "Open-source shop builder for small sellers in India. Turn a Google Sheet, Excel file, CSV or Medusa store into an online store at yourshop.looqstore.com. Orders go to WhatsApp or Telegram, or to your own UPI QR or payment gateway. Includes an AI shopping assistant.";
 
-export const HOME_DESCRIPTION = "Turn a Google Sheet, Excel file, CSV or Medusa store into an online shop with WhatsApp orders and an AI assistant. Open source. ₹219/month, or self-host free.";
+export const HOME_DESCRIPTION = "Turn a Google Sheet, Excel file, CSV or Medusa store into an online shop with WhatsApp orders and an AI assistant. Open source. ₹199/month, or self-host free.";
 
 export const HOW_STEPS = [
   { n: "01", title: "Bring your products", text: "Pick your Google Sheet, upload an Excel or CSV file, connect your Medusa store, or add products in the admin. looq maps your columns, cleans prices and sizes, and never edits your own product tabs." },
@@ -52,7 +52,7 @@ export const OSS_POINTS = [
 ];
 
 export const PLANS = [
-  { name: "Hosted", price: "₹219", per: "a month", note: "+ GST. Cancel any time.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looqstore.com with HTTPS", "Unlimited products", "1,000 AI replies a month", "All order modes (WhatsApp, Telegram, UPI QR, your own gateway)", "Nothing to run or update", "No fee per order ever"] },
+  { name: "Hosted", price: "₹199", per: "a month", note: "+ GST. Cancel any time.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looqstore.com with HTTPS", "Unlimited products", "1,000 AI replies a month", "All order modes (WhatsApp, Telegram, UPI QR, your own gateway)", "Nothing to run or update", "No fee per order ever"] },
   { name: "Self-host", price: "Free", per: "open source", note: "AGPL-3.0. You deploy it yourself, on your own domain.", cta: "Read the setup guide", href: GITHUB_URL, external: true, items: ["Your own domain", "Every feature, no limits", "Google Sheet, Excel, CSV, Medusa or the admin", "You run the server"] },
 ];
 

@@ -69,7 +69,7 @@ export default {
     ["p", "For a full cost comparison, see [the true cost of selling online in India](/blog/true-cost-of-selling-online-india-2026). For the chat-order flow with UPI, see [selling on WhatsApp without a payment gateway](/blog/sell-on-whatsapp-without-payment-gateway-india)."],
     ["h2", "How does looq store handle UPI?"],
     ["p", "looq store has no commission on orders. Shoppers can pay by your own UPI QR, or by your own Razorpay or Stripe account. Orders (product, link, size, address) land in your WhatsApp or Telegram. Whatever UPI rules apply to you, as set by NPCI and your bank or gateway, apply the same way they would anywhere else."],
-    ["p", "looq store is new and has no customers to point to yet, and it has no built-in shipping integration. It is open source (AGPL-3.0). The hosted plan is ₹219 a month plus GST, and self-hosting is free. See [pricing](/#pricing) or [sign up](/signup) if it fits."],
+    ["p", "looq store is new and has no customers to point to yet, and it has no built-in shipping integration. It is open source (AGPL-3.0). The hosted plan is ₹199 a month plus GST, and self-hosting is free. See [pricing](/#pricing) or [sign up](/signup) if it fits."],
     ["h2", "Update log"],
     ["ul", [
       "**22 December 2026:** first published. MDR rule deferred, no confirmed start date. Small-merchant exemption up to ₹1 lakh a month through UPI QR unchanged in NPCI's FAQ dated 15 October 2026.",

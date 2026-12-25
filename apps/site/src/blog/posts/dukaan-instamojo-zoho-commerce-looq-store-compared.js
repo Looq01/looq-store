@@ -21,14 +21,14 @@ export default {
       { value: "4.99%", label: "Dukaan's service fee on the free plan, capped at ₹200 an order", source: "[^1]" },
       { value: "5% + ₹3", label: "Instamojo's fee per order on its free Lite store plan", source: "[^2]" },
       { value: "₹99", label: "a month, billed annually, for Zoho Commerce Starter with 25 product listings", source: "[^3]" },
-      { value: "₹219", label: "a month plus GST for looq store hosted, unlimited products, no commission on orders", source: "looq store pricing" },
+      { value: "₹199", label: "a month plus GST for looq store hosted, unlimited products, no commission on orders", source: "looq store pricing" },
     ]],
     ["h2", "How do Dukaan, Instamojo, Zoho Commerce and looq store compare?"],
     ["table", {
       caption: "Four store builders side by side, as read on 22 December 2026 (check each page for changes)",
       head: ["", "Dukaan", "Instamojo", "Zoho Commerce", "looq store (hosted)"],
       rows: [
-        ["Plans", "Free ₹0. Starter ₹1,999 a year. Growth ₹3,999 a year. Infinity ₹39,999 a year. Prices include GST[^1]", "Online Store: Lite ₹0. Starter ₹6,999 a year. Growth ₹14,999 a year (₹2,999 monthly). GST extra[^2]", "Starter ₹99 a month billed annually, with 25 listings. Rupee prices of higher plans not captured here[^3]", "₹219 a month plus GST, unlimited products"],
+        ["Plans", "Free ₹0. Starter ₹1,999 a year. Growth ₹3,999 a year. Infinity ₹39,999 a year. Prices include GST[^1]", "Online Store: Lite ₹0. Starter ₹6,999 a year. Growth ₹14,999 a year (₹2,999 monthly). GST extra[^2]", "Starter ₹99 a month billed annually, with 25 listings. Rupee prices of higher plans not captured here[^3]", "₹199 a month plus GST, unlimited products"],
         ["Fee on orders", "4.99%, 3.99%, 1.99%, 0.99% by plan, capped at ₹200 an order[^1]", "Lite and Starter 5% plus ₹3. Growth 2% plus ₹3[^2]", "0% on paid plans[^3]", "None. No commission on orders"],
         ["Free option", "Free plan", "Free Lite plan", "14-day trial, no card[^3]", "Self-hosting is free"],
         ["Payment gateway", "Gateway and shipping may charge separately[^1]", "Payments run through Instamojo[^2]", "You connect a gateway[^3]", "Not required. Orders go to WhatsApp or Telegram, or the seller's own UPI QR, Razorpay or Stripe"],
@@ -44,10 +44,10 @@ export default {
       caption: "Monthly cost of selling ₹1,00,000 in 100 orders, our arithmetic, as of 22 December 2026",
       head: ["Builder and plan", "Plan cost a month", "Order fees", "Total a month"],
       rows: [
-        ["looq store hosted, paid by your own UPI QR", "₹219 plus GST", "₹0 (0% on UPI QR up to ₹1 lakh a month[^6])", "about ₹219 plus GST"],
+        ["looq store hosted, paid by your own UPI QR", "₹199 plus GST", "₹0 (0% on UPI QR up to ₹1 lakh a month[^6])", "about ₹199 plus GST"],
         ["Zoho Commerce Starter plus a gateway (25 listings only)", "₹99", "2.36% gateway fee = ₹2,360", "about ₹2,459"],
         ["Dukaan Growth", "₹3,999 a year = about ₹333", "1.99% = ₹1,990", "about ₹2,323, plus any gateway fee"],
-        ["looq store hosted plus your own Razorpay", "₹219 plus GST", "2.36% = ₹2,360", "about ₹2,579 plus GST"],
+        ["looq store hosted plus your own Razorpay", "₹199 plus GST", "2.36% = ₹2,360", "about ₹2,559 plus GST"],
         ["Instamojo Growth", "₹14,999 a year = about ₹1,250, GST extra", "2% = ₹2,000, plus ₹3 × 100 = ₹300", "about ₹3,550 before GST"],
         ["Dukaan Starter", "₹1,999 a year = about ₹167", "3.99% = ₹3,990", "about ₹4,157, plus any gateway fee"],
         ["Dukaan Free", "₹0", "4.99% = ₹4,990", "about ₹4,990, plus any gateway fee"],
@@ -102,7 +102,7 @@ export default {
       ["Which Indian store builder has the lowest fees per order?", "On published prices, Zoho Commerce charges 0% on paid plans and looq store charges no commission on orders. You still pay any payment gateway's fee, such as Razorpay's 2.36%.[^3][^5] Dukaan's fee falls from 4.99% on Free to 0.99% on Infinity.[^1]"],
       ["Is Dukaan free?", "Dukaan has a free plan with a 4.99% service fee, capped at ₹200 an order, as of 22 December 2026.[^1] Paid plans have lower fees."],
       ["What does Instamojo charge for an online store?", "The free Lite plan charges 5% plus ₹3 per order. Growth charges 2% plus ₹3. Plan prices exclude GST.[^2]"],
-      ["Is looq store cheaper than Shopify?", "Yes on plan price and fees: ₹219 a month plus GST with no commission, against Shopify Basic at ₹1,499 a month on yearly billing.[^7] Shopify has far more apps, themes and shipping options."],
+      ["Is looq store cheaper than Shopify?", "Yes on plan price and fees: ₹199 a month plus GST with no commission, against Shopify Basic at ₹1,499 a month on yearly billing.[^7] Shopify has far more apps, themes and shipping options."],
     ]],
   ],
 };

@@ -77,13 +77,13 @@ export default {
     ["p", "The gap is a shareable page. The app has no website of its own, nothing search engines can read, and no order list outside the chat. A shop link with structured orders fills that gap. If you only sell to people who already have your number, the free app is simpler and costs nothing."],
     ["h2", "How can you set this up with looq store?"],
     ["p", "looq store is a new, open-source (AGPL-3.0) shop builder. Your shop lives at yourshop.looqstore.com and the admin at yourshop-admin.looqstore.com. An AI shopping assistant answers shoppers from your real catalogue and can prepare a cart, but it never pays for anything."],
-    ["p", "The hosted plan is ₹219 a month plus GST, with unlimited products and 1,000 AI replies a month. You can self-host for free from GitHub. There are limits you should know: the hosted plan uses a looqstore.com subdomain (a custom domain is only possible when self-hosting), there is no app or plugin store, and we are a new, small team with no customers to point to yet. [Sign up](/signup) if you want to try it, or see [pricing](/#pricing)."],
+    ["p", "The hosted plan is ₹199 a month plus GST, with unlimited products and 1,000 AI replies a month. You can self-host for free from GitHub. There are limits you should know: the hosted plan uses a looqstore.com subdomain (a custom domain is only possible when self-hosting), there is no app or plugin store, and we are a new, small team with no customers to point to yet. [Sign up](/signup) if you want to try it, or see [pricing](/#pricing)."],
     ["h2", "Questions people ask"],
     ["faq", [
       ["Can I accept payments on WhatsApp without Razorpay or another gateway?", "Yes. Share your own UPI QR or UPI ID in the chat and confirm the credit in your bank or UPI app before shipping. NPCI's FAQ lists 0% MDR for merchants receiving up to ₹1 lakh a month through UPI QR.[^2]"],
       ["Will UPI start costing small sellers money in 2027?", "A 0.4% MDR on merchant payments above ₹2,000 has been announced, but it was deferred in October 2026 and had no new date in early December 2026.[^2][^5] Small-merchant exemptions exist. Check NPCI's FAQ for the latest."],
       ["Is a payment gateway cheaper than a UPI QR?", "No, on the published numbers. Razorpay's standard fee is 2.36% effective.[^4] A gateway gives automation, cards and records in return for that cost."],
-      ["Does looq store take a commission on orders?", "No. There is no commission on orders. The hosted plan is a flat ₹219 a month plus GST, and any gateway you connect charges you directly."],
+      ["Does looq store take a commission on orders?", "No. There is no commission on orders. The hosted plan is a flat ₹199 a month plus GST, and any gateway you connect charges you directly."],
     ]],
   ],
 };

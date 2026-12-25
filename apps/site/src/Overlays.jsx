@@ -72,7 +72,7 @@ function Modal({ open, labelledBy, trigger, onClose, children }) {
           >
             <span className="mx-auto mb-3 h-1.5 w-10 shrink-0 rounded-pill bg-border sm:hidden" aria-hidden="true" />
             <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-ink-muted transition-colors hover:bg-tile hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:right-4 sm:top-4"><X size={20} /></button>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-0.5 pb-1 [scrollbar-width:thin]">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-0.5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</div>
           </motion.div>
         </div>
       )}
@@ -120,7 +120,7 @@ function LoginForm() {
       <h2 id="overlay-title" className="mt-1 pr-10 text-[28px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[32px]">Go to your shop admin</h2>
       <p className="mt-2 text-[15px] leading-6 text-ink-muted">Enter your shop address and we'll take you to your admin sign-in.</p>
       <form onSubmit={submit} noValidate className="mt-6">
-        <label htmlFor="login-shop" className="mb-1.5 block text-[14px] font-semibold text-ink">Your shop address</label>
+        <label htmlFor="login-shop" className="mb-1.5 block text-[14px] font-semibold text-ink">Your shop address<span className="text-accent" aria-hidden="true"> *</span></label>
         <div className={`flex h-12 items-center rounded-tile border bg-white transition-colors focus-within:border-ink ${error ? "border-danger" : "border-border"}`}>
           <input id="login-shop" data-autofocus value={value} onChange={(e) => { setValue(typedSlug(e.target.value)); setError(""); setMissing(false); }} placeholder="mira-studio" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" aria-invalid={!!error} aria-describedby="login-hint" className="h-full min-w-0 flex-1 rounded-l-tile bg-transparent pl-4 text-[16px] text-ink outline-none placeholder:text-ink-muted/60" />
           <span className="shrink-0 select-none pr-4 text-[15px] text-ink-muted">.looqstore.com</span>
@@ -214,12 +214,12 @@ function ContactForm({ topic: initialTopic }) {
       <form onSubmit={submit} noValidate className="mt-5 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="c-name" className={cLabel}>Name</label>
+            <label htmlFor="c-name" className={cLabel}>Name<span className="text-accent" aria-hidden="true"> *</span></label>
             <input id="c-name" data-autofocus className={`${cField} h-12 ${fe("name") ? "!border-danger" : "border-border"}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Asha Rao" autoComplete="name" maxLength={100} aria-invalid={!!fe("name")} aria-describedby={fe("name") ? "c-name-err" : undefined} />
             {fe("name") && <p id="c-name-err" className="mt-1 text-[13px] text-danger">{fe("name")}</p>}
           </div>
           <div>
-            <label htmlFor="c-email" className={cLabel}>Email</label>
+            <label htmlFor="c-email" className={cLabel}>Email<span className="text-accent" aria-hidden="true"> *</span></label>
             <input id="c-email" type="email" className={`${cField} h-12 ${fe("email") ? "!border-danger" : "border-border"}`} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" aria-invalid={!!fe("email")} aria-describedby={fe("email") ? "c-email-err" : undefined} />
             {fe("email") && <p id="c-email-err" className="mt-1 text-[13px] text-danger">{fe("email")}</p>}
           </div>
@@ -231,7 +231,7 @@ function ContactForm({ topic: initialTopic }) {
           </select>
         </div>
         <div>
-          <label htmlFor="c-message" className={cLabel}>Message</label>
+          <label htmlFor="c-message" className={cLabel}>Message<span className="text-accent" aria-hidden="true"> *</span></label>
           <textarea id="c-message" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="What would you like to know?" maxLength={MAX_MSG + 200} aria-invalid={!!fe("message")} aria-describedby="c-count" className={`${cField} resize-none py-3 leading-6 ${fe("message") ? "!border-danger" : "border-border"}`} />
           <p id="c-count" className={`mt-1 text-[13px] ${fe("message") || len > MAX_MSG ? "text-danger" : "text-ink-muted"}`}>
             {fe("message") || (len < MIN_MSG ? `${len}/${MAX_MSG} · at least ${MIN_MSG} characters` : `${len}/${MAX_MSG}`)}
