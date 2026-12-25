@@ -6,6 +6,7 @@ import { API_URL, SUPPORT_EMAIL, useMedia } from "./lib";
 import { SignupForm } from "./Signup";
 import { closeOverlay, getServerState, getState, lastShop, openSignup, rememberShop, subscribe } from "./signupStore";
 import { ease } from "./ui";
+import { GoogleButton, OrDivider } from "./GoogleButton";
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
@@ -93,8 +94,8 @@ function LoginForm() {
   const slug = cleanSlug(value);
   const valid = slug.length >= 3;
 
-  async function submit(e) {
-    e.preventDefault();
+  async function submit(e, viaGoogle = false) {
+    e?.preventDefault?.();
     if (pending) return;
     if (!valid) { setMissing(false); setError("Use 3 to 40 letters, numbers or hyphens."); return; }
     setPending(true); setError(""); setMissing(false);
@@ -109,7 +110,8 @@ function LoginForm() {
     } catch { /* offline or slow: carry on */ }
     if (!exists) { setPending(false); setMissing(true); setError("No shop at that address. Check the spelling or"); return; }
     rememberShop(slug);
-    window.location.assign(`https://${slug}-admin.looqstore.com/`);
+    const admin = `https://${slug}-admin.looqstore.com`;
+    window.location.assign(viaGoogle ? `${admin}/api/auth/google/start?${new URLSearchParams({ app: "admin", redirect: "/?signin=google" })}` : `${admin}/`);
   }
 
   return (
@@ -131,6 +133,10 @@ function LoginForm() {
         <button type="submit" disabled={pending} className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
           {pending ? <><SpinnerGap size={18} className="animate-spin" aria-hidden="true" /> Checking…</> : <>Go to admin <ArrowRight size={18} weight="bold" aria-hidden="true" /></>}
         </button>
+        <div className="mt-4 space-y-4">
+          <OrDivider />
+          <GoogleButton onClick={() => submit(null, true)} disabled={pending}>Continue with Google</GoogleButton>
+        </div>
         <p className="mt-4 text-center text-[14px] text-ink-muted">New here? <button type="button" onClick={(e) => openSignup(e.currentTarget)} className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Start free</button></p>
       </form>
     </div>
@@ -252,7 +258,11 @@ export default function OverlayHost() {
   const { kind, trigger, topic } = useSyncExternalStore(subscribe, getState, getServerState);
   const [mounted, setMounted] = useState(false);
   const last = useRef("signup");
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    // back from a Google sign-up that didn't finish: reopen sign-up, which explains what happened
+    if (new URLSearchParams(window.location.search).has("signup_error")) openSignup();
+  }, []);
   if (kind) last.current = kind;
   if (!mounted) return null; // nothing on the server and on the first client render, so hydration matches
   const shown = kind || last.current;

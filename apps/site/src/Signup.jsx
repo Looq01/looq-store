@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle, Eye, EyeSlash, EnvelopeSimple, SpinnerGap } from "@phosphor-icons/react";
 import { API_URL } from "./lib";
 import { openLogin, rememberShop } from "./signupStore";
+import { GoogleButton, OrDivider, SIGNUP_ERRORS } from "./GoogleButton";
 
 const MIN_PASSWORD = 10; // matches the server's rule
 const NETWORK_ERROR = "Couldn't reach looq store. Try again in a minute.";
@@ -53,6 +54,7 @@ function Done({ result, email, H }) {
 /** The sign-up form (and its success screen). Used by the /signup page (`modal` false) and by the sign-up overlay (`modal` true). */
 export function SignupForm({ modal = false }) {
   const H = modal ? "h2" : "h1";
+  const [notice, setNotice] = useState("");
   const [storeName, setStoreName] = useState("");
   const [subdomain, setSubdomain] = useState("");
   const [subTouched, setSubTouched] = useState(false);
@@ -97,7 +99,27 @@ export function SignupForm({ modal = false }) {
   const onSubdomain = (v) => { setSubTouched(true); setSubdomain(slugify(v)); };
   const pickSuggestion = (s) => { setSubTouched(true); setSubdomain(slugify(s)); };
 
+  // came back from Google (or an expired e-mail link) with a problem: say what happened, then tidy the address bar
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const code = q.get("signup_error") || q.get("error");
+    if (!code) return;
+    setNotice(SIGNUP_ERRORS[code] || SIGNUP_ERRORS.google_failed);
+    q.delete("signup_error"); q.delete("error");
+    const rest = q.toString();
+    window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+  }, []);
+
   const slug = cleanSlug(subdomain);
+  const googleReady = storeName.trim().length >= 2 && slug.length >= 3 && check.state !== "taken";
+  function googleSignup() {
+    setError(""); setNotice(""); setFieldErrors({});
+    if (storeName.trim().length < 2) { setFieldErrors({ storeName: ["Add a store name first."] }); return; }
+    if (slug.length < 3) { setError("Pick a shop address first (at least 3 letters or numbers)."); return; }
+    if (check.state === "taken") { setError("That address is taken. Pick another one first."); return; }
+    rememberShop(slug);
+    window.location.assign(`${API_URL}/api/platform/google/start?${new URLSearchParams({ store: storeName.trim(), subdomain: slug })}`);
+  }
   const canSubmit = !pending && storeName.trim().length >= 2 && slug.length >= 3 && name.trim() && /\S+@\S+\.\S+/.test(email) && password.length >= MIN_PASSWORD && check.state !== "taken";
 
   async function submit(e) {
@@ -158,6 +180,7 @@ export function SignupForm({ modal = false }) {
               <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">Start free</p>
               <H id="overlay-title" className="mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Create your shop</H>
               <p className="mt-2 text-[15px] leading-6 text-ink-muted">Pick a name and an address. Your shop is live in a minute.</p>
+              {notice && <p role="alert" className="mt-4 rounded-tile border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-5 text-danger">{notice}</p>}
               <form onSubmit={submit} noValidate className="mt-6 space-y-4">
                 <div>
                   <label htmlFor={`${pre}storeName`} className={label}>Store name</label>
@@ -171,6 +194,10 @@ export function SignupForm({ modal = false }) {
                     <span className="shrink-0 select-none pr-4 text-[15px] text-ink-muted">.looqstore.com</span>
                   </div>
                   <p id={`${pre}subdomain-status`} aria-live="polite" className="mt-1.5 min-h-[20px] text-[13px] leading-5">{status}</p>
+                </div>
+                <div className="space-y-4 pt-1">
+                  <GoogleButton onClick={googleSignup} className={googleReady ? "" : "opacity-60"} />
+                  <OrDivider>or sign up with email</OrDivider>
                 </div>
                 <div>
                   <label htmlFor={`${pre}name`} className={label}>Your name</label>
