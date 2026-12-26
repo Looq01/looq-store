@@ -52,7 +52,7 @@ export const OSS_POINTS = [
 ];
 
 export const PLANS = [
-  { name: "Hosted", price: "₹199", per: "a month", note: "+ GST. Cancel any time.", cta: "Start free", href: SIGNUP_URL, featured: true, items: ["yourname.looqstore.com with HTTPS", "Unlimited products", "1,000 AI replies a month", "All order modes (WhatsApp, Telegram, UPI QR, your own gateway)", "Nothing to run or update", "No fee per order ever"] },
+  { name: "Hosted", price: "₹199", per: "a month", note: "+ GST. Cancel any time.", cta: "Get started", href: SIGNUP_URL, featured: true, items: ["yourname.looqstore.com with HTTPS", "Unlimited products", "1,000 AI replies a month", "All order modes (WhatsApp, Telegram, UPI QR, your own gateway)", "Nothing to run or update", "No fee per order ever"] },
   { name: "Self-host", price: "Free", per: "open source", note: "AGPL-3.0. You deploy it yourself, on your own domain.", cta: "Read the setup guide", href: GITHUB_URL, external: true, items: ["Your own domain", "Every feature, no limits", "Google Sheet, Excel, CSV, Medusa or the admin", "You run the server"] },
 ];
 

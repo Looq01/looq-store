@@ -64,7 +64,7 @@ export function Hero() {
             </p>
           </Reveal>
           <Reveal delay={0.18} className="mt-8 flex flex-wrap items-center gap-3">
-            <CtaButton href={SIGNUP_URL} icon={ArrowRight}>Start free</CtaButton>
+            <CtaButton href={SIGNUP_URL} icon={ArrowRight}>Get started</CtaButton>
             <CtaButton href="/#tour" variant="ghost" icon={Play}>Watch the tour</CtaButton>
           </Reveal>
           <Reveal delay={0.24}>
@@ -391,7 +391,7 @@ export function FinalCta() {
           <h2 className="mx-auto mt-4 max-w-[760px] text-[36px] font-extrabold leading-[1.03] tracking-[-0.04em] sm:text-[56px]">Your products. Your store. Live in minutes.</h2>
           <p className="mx-auto mt-4 max-w-[520px] text-[17px] text-white/80">Bring a sheet, a file or your Medusa store, pick a colour, share your link. Orders arrive on WhatsApp.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CtaButton href={SIGNUP_URL} variant="light" icon={ArrowRight}>Start free</CtaButton>
+            <CtaButton href={SIGNUP_URL} variant="light" icon={ArrowRight}>Get started</CtaButton>
             <CtaButton href={GITHUB_URL} target="_blank" rel="noopener noreferrer" variant="ghost" icon={GithubLogo} className="!border-white/40 !bg-transparent !text-white hover:!border-white">Self-host it</CtaButton>
           </div>
         </Reveal>

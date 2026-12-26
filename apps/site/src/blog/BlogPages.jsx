@@ -114,7 +114,7 @@ function Cta() {
       <h2 id="blog-cta" className="max-w-[560px] text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[36px]">Turn your Google Sheet, Excel or CSV into a store.</h2>
       <p className="mt-3 max-w-[520px] text-[16px] leading-7 text-white/70">looq store is open source. The hosted plan is ₹199 a month plus GST with no fee per order, or self-host it for free.</p>
       <div className="mt-7 flex flex-wrap gap-3">
-        <CtaButton href="/signup" variant="light" icon={ArrowRight}>Start free</CtaButton>
+        <CtaButton href="/signup" variant="light" icon={ArrowRight}>Get started</CtaButton>
         <CtaButton href="/#how" variant="ghost" className="!border-white/30 !bg-transparent !text-white hover:!border-white">How it works</CtaButton>
       </div>
     </section>

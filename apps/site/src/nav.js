@@ -25,7 +25,7 @@ function onClick(e) {
   if (a.hasAttribute("data-contact")) { e.preventDefault(); openContact(a); return; }
   let u;
   try { u = new URL(a.getAttribute("href"), window.location.href); } catch { return; }
-  // Every "Start free" link keeps href="/signup" (crawlers, new tabs) but opens the sign-up overlay on a plain click.
+  // Every "Get started" link keeps href="/signup" (crawlers, new tabs) but opens the sign-up overlay on a plain click.
   if (u.origin === window.location.origin && samePath(u.pathname, "/signup") && !samePath(window.location.pathname, "/signup")) { e.preventDefault(); openSignup(a); return; }
   if (u.origin !== window.location.origin || !samePath(u.pathname, window.location.pathname)) return;
   let id = u.hash.slice(1);

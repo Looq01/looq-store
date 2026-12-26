@@ -127,7 +127,7 @@ function LoginForm() {
         </div>
         <p id="login-hint" aria-live="polite" className="mt-1.5 min-h-[20px] text-[13px] leading-5">
           {error ? (
-            <span className="text-danger">{error}{missing && <> <button type="button" onClick={(e) => openSignup(e.currentTarget)} className="font-semibold underline underline-offset-2 hover:text-ink">start free</button>.</>}</span>
+            <span className="text-danger">{error}{missing && <> <button type="button" onClick={(e) => openSignup(e.currentTarget)} className="font-semibold underline underline-offset-2 hover:text-ink">get started</button>.</>}</span>
           ) : valid ? <span className="text-ink-muted">Opens {slug}-admin.looqstore.com</span> : null}
         </p>
         <button type="submit" disabled={pending} className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
@@ -137,7 +137,7 @@ function LoginForm() {
           <OrDivider />
           <GoogleButton onClick={() => submit(null, true)} disabled={pending}>Continue with Google</GoogleButton>
         </div>
-        <p className="mt-4 text-center text-[14px] text-ink-muted">New here? <button type="button" onClick={(e) => openSignup(e.currentTarget)} className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Start free</button></p>
+        <p className="mt-4 text-center text-[14px] text-ink-muted">New here? <button type="button" onClick={(e) => openSignup(e.currentTarget)} className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Get started</button></p>
       </form>
     </div>
   );

@@ -29,7 +29,7 @@ export default function Header() {
         </nav>
         <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="looq store on GitHub" className="ml-auto hidden h-10 items-center gap-1.5 rounded-pill border border-border px-3.5 text-[14px] font-semibold text-ink hover:border-ink sm:inline-flex lg:ml-0"><GithubLogo size={18} weight="bold" aria-hidden="true" /> GitHub</a>
         <button type="button" onClick={(e) => openLogin(e.currentTarget)} className="hidden h-10 items-center rounded-pill px-3.5 text-[14px] font-semibold text-ink transition-colors hover:bg-tile sm:inline-flex lg:ml-0">Log in</button>
-        <a href={SIGNUP_URL} className="hidden h-10 items-center rounded-pill bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink/85 sm:inline-flex lg:ml-0">Start free</a>
+        <a href={SIGNUP_URL} className="hidden h-10 items-center rounded-pill bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink/85 sm:inline-flex lg:ml-0">Get started</a>
         <button ref={menuBtn} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mnav" aria-label={open ? "Close menu" : "Open menu"} className="ml-auto grid h-10 w-10 place-items-center rounded-full hover:bg-tile sm:ml-0 lg:hidden">{open ? <X size={22} /> : <List size={22} />}</button>
       </div>
       <AnimatePresence>
@@ -39,7 +39,7 @@ export default function Header() {
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-tile px-4 py-3 text-[16px] font-semibold text-ink hover:bg-tile"><GithubLogo size={20} weight="bold" aria-hidden="true" /> GitHub</a>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { setOpen(false); openLogin(menuBtn.current); }} className="flex h-12 items-center justify-center rounded-pill border border-border text-[15px] font-semibold text-ink hover:border-ink">Log in</button>
-              <a href={SIGNUP_URL} onClick={(e) => { if (e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); setOpen(false); openSignup(menuBtn.current); } }} className="flex h-12 items-center justify-center rounded-pill bg-ink text-[15px] font-semibold text-white">Start free</a>
+              <a href={SIGNUP_URL} onClick={(e) => { if (e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); setOpen(false); openSignup(menuBtn.current); } }} className="flex h-12 items-center justify-center rounded-pill bg-ink text-[15px] font-semibold text-white">Get started</a>
             </div>
           </motion.nav>
         )}

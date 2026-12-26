@@ -32,7 +32,7 @@ export function useMedia(query, initial = false) {
 export const GITHUB_URL = "https://github.com/Mayank06711/looq-store";
 export const GITHUB_SERVER_URL = "https://github.com/Mayank06711/looq-store-server";
 
-/** Where the "Start free" buttons go: the sign-up page on this site. */
+/** Where the "Get started" buttons go: the sign-up page on this site. */
 export const SIGNUP_URL = "/signup";
 
 /** The looq store platform API (self-serve sign-up and the sub-domain check). */
