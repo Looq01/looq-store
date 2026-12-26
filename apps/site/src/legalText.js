@@ -74,6 +74,12 @@ export const TERMS = [
   ["Price", [
     "Prices are shown on looqstore.com. If we change a price for the hosted plan, we will tell you before it applies to you.",
   ]],
+  ["Payments, cancellation and refunds", [
+    "The hosted plan is billed monthly in advance through Razorpay, by card or UPI AutoPay. You pay for the first month to open your shop. Prices are shown on looqstore.com and GST is added.",
+    "You can cancel at any time from Plan & billing in the admin. Your shop stays open until the end of the month you have paid for, and you are not charged again.",
+    `Payments are generally non-refundable. If you ask for a refund within 7 days of your first payment, we review the request case by case. Write to our sales team through the Contact us form (topic: Sales & pricing) or to ${CONTACT}. If we approve it, Razorpay refunds the money to the original payment method, usually in 5 to 7 working days. Later months are not refunded, except where the law requires it.`,
+    "If a charge fails, your shop is paused after a short grace period. Your data is kept, and the shop opens again once the payment goes through.",
+  ]],
   ["Availability", [
     "We work to keep looq store running, but it is provided as is and we can't promise it will never be interrupted. Keep your own copy of your sheet: it stays yours and in your Google account.",
   ]],
