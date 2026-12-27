@@ -97,7 +97,7 @@ flowchart LR
   SF -.->|chat order| WA[WhatsApp / Telegram]
 ```
 
-This repo holds everything people see. The server is a separate repo, [`looq-store-server`](https://github.com/Mayank06711/looq-store-server).
+This repo holds everything people see. The server is a separate repo, [`looq-store-server`](https://github.com/Looq01/looq-store-server).
 
 ```
 apps/storefront   the shop customers use
@@ -157,12 +157,17 @@ Each shop picks one or more ways in Admin > Settings > Orders:
 
 Everything runs on Cloudflare, with no server to rent: the apps as static Workers, the API on Workers with D1 and KV. Step by step, for non-experts: [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md). Each app also ships config for Vercel and Netlify (`apps/*/DEPLOY.md`).
 
-The hosted service gives every shop its own address, like `yourshop.looqstore.com`, for ₹299 a month ([docs/pricing.md](docs/pricing.md)). Self-hosting is free and is also how you use your own domain.
+The hosted service gives every shop its own address, like `yourshop.looqstore.com`, for ₹199 a month ([docs/pricing.md](docs/pricing.md)). Self-hosting is free and is also how you use your own domain.
 
 ## Status
 
-Early, and honest about it. The storefront, admin and site run end to end against the server's demo data and are checked on phone and desktop. The Google Sheets, Medusa, Razorpay and Telegram integrations are tested with mocks only. Nothing has been deployed to Cloudflare yet.
+Early, and honest about it. The storefront, admin and site run end to end against the server's demo data and are checked on phone and desktop. The Google Sheets, Medusa and Telegram integrations are tested with mocks only; Razorpay has taken real payments in production. The hosted service at looqstore.com runs on Cloudflare as four Workers: `looq-site`, `looq-storefront`, `looq-admin` and `looq-store-api`.
 
 ## License
 
 [GNU AGPL-3.0](LICENSE). You can read, run, change and self-host it. If you run a changed version as a service for others, you must publish your changes under the same licence.
+
+
+The licence covers the code, not the name. **looq store**, the logo and
+looqstore.com are not licensed with it: fork it freely, but call your fork
+something else. See [TRADEMARK.md](TRADEMARK.md).
