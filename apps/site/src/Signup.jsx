@@ -29,15 +29,27 @@ function Header() {
 
 function Done({ result, email, H }) {
   const { storefrontUrl, adminUrl, verificationRequired } = result;
+  if (verificationRequired) {
+    // pay-first: nothing exists yet. The e-mail link leads to checkout; the shop is created once the payment is confirmed.
+    const address = (() => { try { return new URL(storefrontUrl).host; } catch { return storefrontUrl; } })();
+    return (
+      <div className="text-center">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ink/5 text-ink"><EnvelopeSimple size={30} weight="fill" aria-hidden="true" /></span>
+        <H id="overlay-title" className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Check your email</H>
+        <p className="mt-3 text-[15px] leading-6 text-ink-muted">We sent a link to <span className="break-all font-semibold text-ink">{email}</span>. Open it to confirm your e-mail, then pay for your first month and your shop goes live.</p>
+        <div className="mt-6 rounded-tile border border-border bg-tile/60 px-4 py-3 text-left">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-muted">Held for you</p>
+          <p className="mt-0.5 break-all text-[15px] font-semibold text-ink">{address}</p>
+        </div>
+        <p className="mt-4 text-[13px] text-ink-muted">No e-mail after a few minutes? Check your spam folder.</p>
+      </div>
+    );
+  }
   return (
     <div className="text-center">
       <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/10 text-success"><CheckCircle size={32} weight="fill" aria-hidden="true" /></span>
       <H id="overlay-title" className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Your shop is ready</H>
-      {verificationRequired ? (
-        <p className="mt-3 flex items-start justify-center gap-2 text-[15px] leading-6 text-ink-muted"><EnvelopeSimple size={20} className="mt-0.5 shrink-0" aria-hidden="true" /><span>We sent a link to <span className="break-all font-semibold text-ink">{email}</span>. Open it to confirm, then sign in to your admin.</span></p>
-      ) : (
-        <p className="mt-3 text-[15px] leading-6 text-ink-muted">Sign in with the email and password you just chose. Then add your products from the admin: a Google Sheet, an Excel or CSV file, your Medusa store, or by hand.</p>
-      )}
+      <p className="mt-3 text-[15px] leading-6 text-ink-muted">Sign in with the email and password you just chose. Then add your products from the admin: a Google Sheet, an Excel or CSV file, your Medusa store, or by hand.</p>
       <dl className="mt-6 space-y-3 text-left">
         {[["Your shop", storefrontUrl], ["Your admin", adminUrl]].map(([t, u]) => (
           <div key={t} className="rounded-tile border border-border bg-tile/60 px-4 py-3">
