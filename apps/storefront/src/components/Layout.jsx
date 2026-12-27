@@ -13,7 +13,7 @@ import ConsentBanner from "../ads/ConsentBanner";
 import AssistantLauncher from "../assistant/AssistantLauncher";
 import { readScroll, restoreScroll, saveScroll } from "../lib/scroll";
 import { PageSkeleton } from "./Skeletons";
-import { isShopClosed, isShopMissing } from "../lib/backend";
+import { getTenant, isShopClosed, isShopMissing } from "../lib/backend";
 
 /** Routes that share one component (listing, search) keep one transition key so filters/categories don't replay the page animation. */
 const transitionKey = (p) => (p === "/shop" || p === "/search" || p.startsWith("/c/") ? "listing" : p);
@@ -100,6 +100,11 @@ export default function Layout() {
         <div role="alert" className="bg-warning/15 px-4 py-2 text-center text-caption text-ink">
           We're having trouble reaching the store.{" "}
           <button type="button" onClick={reload} className="font-semibold underline underline-offset-2">Retry</button>
+        </div>
+      )}
+      {getTenant()?.sampleData && (
+        <div className="bg-ink px-4 py-2 text-center text-caption text-bg">
+          This shop is still being set up: the products shown are <span className="font-semibold">samples</span> and can't be ordered yet.
         </div>
       )}
       <AnnouncementBar />

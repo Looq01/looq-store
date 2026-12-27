@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from "react";
-import { NavLink, useLocation, useNavigate, useOutlet } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate, useOutlet } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowSquareOut, Columns, CreditCard, DotsThreeOutline, Gear, Layout, LockKey, Megaphone, Package, PaintBrush, PlugsConnected, Receipt, ShareNetwork, ShoppingBag, SignOut, SquaresFour, Storefront, UploadSimple, UsersThree } from "@phosphor-icons/react";
 import { IconButton, Button, BottomSheet } from "@looq-store/shared/ui";
@@ -136,6 +136,20 @@ function TabBar({ showSettings }) {
   );
 }
 
+/** A new shop starts with sample products; say so everywhere until the owner connects their own catalogue. */
+function SampleDataBanner() {
+  const { tenant } = useAdmin();
+  const loc = useLocation();
+  if (!tenant?.sampleData || loc.pathname.startsWith("/source")) return null;
+  return (
+    <div className="border-b border-warning/30 bg-warning/10 px-4 py-2.5 text-center text-label text-ink">
+      <span className="mr-1.5 rounded-pill bg-warning/25 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em]">Sample data</span>
+      These are sample products so you can see how your shop looks. Customers see them too until you add yours.{" "}
+      <Link to="/source" className="font-semibold underline underline-offset-2">Connect your Google Sheet, Excel or CSV</Link>
+    </div>
+  );
+}
+
 export default function Shell() {
   const { info, storefront, signOut, user, isAdmin } = useAdmin();
   const [storeUrl] = useStorefrontUrl();
@@ -206,6 +220,7 @@ export default function Shell() {
         </header>
 
         <PlanBanner />
+        <SampleDataBanner />
         <main className={`mx-auto w-full flex-1 px-4 pb-28 pt-6 lg:px-8 lg:pb-12 lg:pt-8 ${WIDE.includes(loc.pathname) ? "max-w-[1680px]" : "max-w-[1200px]"}`}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
