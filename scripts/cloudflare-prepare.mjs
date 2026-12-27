@@ -29,7 +29,7 @@ if (existsSync(headers)) {
     h = h.replaceAll("https://admin.example.com", shops);
   } else if (app === "admin") {
     // API is same-origin ('self'); the preview frames the storefront on <shop>.<domain>
-    h = h.replaceAll(" https://api.example.com https://shop.example.com", "").replaceAll("frame-src https://shop.example.com", `frame-src ${shops}`);
+    h = h.replaceAll(" https://api.example.com https://shop.example.com", "").replaceAll("https://shop.example.com", shops);
   }
   writeFileSync(headers, h);
 }

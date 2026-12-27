@@ -92,7 +92,9 @@ const isLocalOrigin = (o) => { try { const h = new URL(o).hostname; return h ===
  * origin (or localhost in dev). Anyone else framing the storefront with ?lsPreview=1 gets a normal storefront that ignores them.
  */
 const PREVIEW_PARENT = typeof window !== "undefined" && window.parent !== window && new URLSearchParams(window.location.search).get("lsPreview") === "1" ? parentOrigin() : "";
-const PREVIEW = !!PREVIEW_PARENT && (ADMIN_ORIGINS.includes(PREVIEW_PARENT) || isLocalOrigin(PREVIEW_PARENT));
+/** This shop's own admin: <slug>.<domain> is driven by https://<slug>-admin.<domain> (exact origin, never a wildcard). */
+const SELF_ADMIN = (() => { if (typeof window === "undefined") return ""; const p = window.location.hostname.split("."); return p.length > 2 ? `https://${p[0]}-admin.${p.slice(1).join(".")}` : ""; })();
+const PREVIEW = !!PREVIEW_PARENT && (ADMIN_ORIGINS.includes(PREVIEW_PARENT) || PREVIEW_PARENT === SELF_ADMIN || isLocalOrigin(PREVIEW_PARENT));
 
 export default function StoreProvider({ children }) {
   const [boot, setBoot] = useState("loading"); // loading | ready | error
