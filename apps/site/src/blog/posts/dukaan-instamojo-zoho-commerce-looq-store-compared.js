@@ -96,7 +96,7 @@ export default {
         ["Growing into a brand with apps, themes and several channels", "Shopify, whose Basic plan is ₹1,499 a month on yearly billing[^7]"],
       ],
     }],
-    ["p", "If looq store fits you, you can [sign up](/signup) or see [pricing](/#pricing). The code is open on GitHub ([store](https://github.com/Mayank06711/looq-store), [server](https://github.com/Mayank06711/looq-store-server)), and self-hosting is free. If another builder fits better, use it. All of these have free plans or trials, so test with a few products first."],
+    ["p", "If looq store fits you, you can [sign up](/signup) or see [pricing](/#pricing). The code is open on GitHub ([store](https://github.com/Looq01/looq-store), [server](https://github.com/Looq01/looq-store-server)), and self-hosting is free. If another builder fits better, use it. All of these have free plans or trials, so test with a few products first."],
     ["h2", "Questions people ask"],
     ["faq", [
       ["Which Indian store builder has the lowest fees per order?", "On published prices, Zoho Commerce charges 0% on paid plans and looq store charges no commission on orders. You still pay any payment gateway's fee, such as Razorpay's 2.36%.[^3][^5] Dukaan's fee falls from 4.99% on Free to 0.99% on Infinity.[^1]"],

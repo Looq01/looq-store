@@ -29,8 +29,8 @@ export function useMedia(query, initial = false) {
 }
 
 /** The open-source repositories. */
-export const GITHUB_URL = "https://github.com/Mayank06711/looq-store";
-export const GITHUB_SERVER_URL = "https://github.com/Mayank06711/looq-store-server";
+export const GITHUB_URL = "https://github.com/Looq01/looq-store";
+export const GITHUB_SERVER_URL = "https://github.com/Looq01/looq-store-server";
 
 /** Where the "Get started" buttons go: the sign-up page on this site. */
 export const SIGNUP_URL = "/signup";

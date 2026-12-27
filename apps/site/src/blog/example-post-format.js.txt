@@ -8,7 +8,7 @@ export default {
   author: { name: "looq store", url: "https://looqstore.com" },
   tags: ["example", "format", "guide"],
   sources: [
-    { label: "looq store on GitHub", url: "https://github.com/Mayank06711/looq-store" },
+    { label: "looq store on GitHub", url: "https://github.com/Looq01/looq-store" },
     { label: "GNU AGPL-3.0 licence text", url: "https://www.gnu.org/licenses/agpl-3.0.html" },
   ],
   body: [

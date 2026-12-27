@@ -71,7 +71,7 @@ export default {
       "Your products already live in a spreadsheet. looq store reads a Google Sheet, an Excel file or a CSV file link, so updating a price means editing a row.",
       "You close sales on WhatsApp or Telegram. The order arrives there with the product, its link, the size and the address.",
       "You want no cut on each order. There is no commission, and you can collect payment on your own UPI QR.",
-      "You like open source. The code is AGPL-3.0 on GitHub ([the store](https://github.com/Mayank06711/looq-store) and [the server](https://github.com/Mayank06711/looq-store-server)), and self-hosting is free.",
+      "You like open source. The code is AGPL-3.0 on GitHub ([the store](https://github.com/Looq01/looq-store) and [the server](https://github.com/Looq01/looq-store-server)), and self-hosting is free.",
       "You want an assistant that answers from your catalogue. It can prepare a cart, but it never pays.",
     ]],
     ["h2", "What about the cost of building a custom store instead?"],

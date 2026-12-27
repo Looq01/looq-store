@@ -7,7 +7,7 @@
 #   SERVER_CONTEXT=../looq-store-server docker compose up --build
 services:
   server:
-    build: ${SERVER_CONTEXT:-https://github.com/Mayank06711/looq-store-server.git#main}
+    build: ${SERVER_CONTEXT:-https://github.com/Looq01/looq-store-server.git#main}
     ports: ["5100:5100"]
     environment:
       DEFAULT_TENANT: demo

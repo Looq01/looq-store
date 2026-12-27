@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please don't open a public issue. Use GitHub's private report instead: open the **Security** tab of
-[looq-store](https://github.com/Mayank06711/looq-store/security), then **Report a vulnerability**. You'll get a reply within a few days,
+[looq-store](https://github.com/Looq01/looq-store/security), then **Report a vulnerability**. You'll get a reply within a few days,
 and we'll credit you in the fix unless you'd rather stay anonymous.
 
 Scope: `apps/storefront`, `apps/admin`, `packages/shared`. Both apps are static SPAs: there is no server code here, so the

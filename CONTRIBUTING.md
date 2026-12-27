@@ -1,6 +1,6 @@
 # Contributing to looq-store
 
-Thanks for helping. This repo holds the storefront, the store admin, the marketing site and the shared UI kit. The server lives in [looq-store-server](https://github.com/Mayank06711/looq-store-server).
+Thanks for helping. This repo holds the storefront, the store admin, the marketing site and the shared UI kit. The server lives in [looq-store-server](https://github.com/Looq01/looq-store-server).
 
 ## Getting set up
 
@@ -24,7 +24,7 @@ The quickest way to see everything running is `docker compose up --build` (see t
 # fork on GitHub first, then:
 git clone https://github.com/<your-username>/looq-store.git
 cd looq-store
-git remote add upstream https://github.com/Mayank06711/looq-store.git
+git remote add upstream https://github.com/Looq01/looq-store.git
 git fetch upstream
 git switch -c fix/123-cart-total upstream/main
 ```
@@ -79,13 +79,13 @@ npm run build          # every app must build
 
 ### 7. Open the pull request
 
-- Push your branch to your fork and open a pull request against **`main`** of `Mayank06711/looq-store`.
+- Push your branch to your fork and open a pull request against **`main`** of `Looq01/looq-store`.
 - **Title:** the same style as a commit message, e.g. "Fix the cart total when a coupon is removed".
 - **Description:** fill in the template: what changed, why, how you tested it, and `Fixes #123`.
 - **Screenshots** for any UI change, on a phone (390 px wide) and on desktop.
 - Keep it small and focused. If it grows past roughly 400 changed lines, split it.
 - Open it as a **Draft** if you want early feedback.
-- If your change needs a matching change in [looq-store-server](https://github.com/Mayank06711/looq-store-server), open both and link them to each other.
+- If your change needs a matching change in [looq-store-server](https://github.com/Looq01/looq-store-server), open both and link them to each other.
 
 ### 8. Review and merge
 
@@ -107,7 +107,7 @@ looq store is for sellers who run their business from a phone and a spreadsheet.
 - **Plain-words pass** *(small)*. Find any word a shop owner wouldn't use and suggest a better one.
 - **Accessibility checks** *(small)*. Keyboard paths, screen reader labels, contrast in every look.
 
-**In the server** ([looq-store-server](https://github.com/Mayank06711/looq-store-server/blob/main/CONTRIBUTING.md)): Tally and other connectors, AI replies on WhatsApp and Telegram, MCP ordering, and more.
+**In the server** ([looq-store-server](https://github.com/Looq01/looq-store-server/blob/main/CONTRIBUTING.md)): Tally and other connectors, AI replies on WhatsApp and Telegram, MCP ordering, and more.
 
 ## What we look for
 
