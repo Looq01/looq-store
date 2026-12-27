@@ -13,6 +13,7 @@ export function resolveRoute(url) {
   const path = normalizePath(url);
   if (path === "/") return { name: "home", path };
   if (path === "/signup") return { name: "signup", path };
+  if (path === "/checkout") return { name: "checkout", path };
   if (LEGAL_PATHS[path]) return { name: "legal", path, page: LEGAL_PATHS[path] };
   if (path === "/blog") return { name: "blog", path };
   const m = path.match(/^\/blog\/([^/]+)$/);
@@ -26,4 +27,4 @@ export function resolveRoute(url) {
 }
 
 /** Every page that gets a static HTML file at build time. */
-export const allRoutes = () => ["/", "/blog", ...POSTS.map((p) => `/blog/${p.slug}`), "/privacy", "/terms", "/signup"].map(resolveRoute);
+export const allRoutes = () => ["/", "/blog", ...POSTS.map((p) => `/blog/${p.slug}`), "/privacy", "/terms", "/signup", "/checkout"].map(resolveRoute);

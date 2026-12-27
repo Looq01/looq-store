@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { MotionConfig } from "motion/react";
 import Legal from "./Legal";
 import Signup from "./Signup";
+import Checkout from "./Checkout";
 import Faq from "./Faq";
 import Shell from "./Shell";
 import OverlayHost from "./Overlays";
@@ -46,6 +47,7 @@ function NotFound() {
 function Page({ route }) {
   switch (route.name) {
     case "signup": return <Signup />;
+    case "checkout": return <Checkout />;
     case "legal": return <><Legal page={route.page} /><Footer /></>;
     case "blog": return <BlogIndex />;
     case "post": return <BlogPost post={route.post} />;
