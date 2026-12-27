@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, CheckCircle, SpinnerGap, X } from "@phosphor-icons/react";
 import { API_URL, SUPPORT_EMAIL, useMedia } from "./lib";
 import { SignupForm } from "./Signup";
-import { closeOverlay, getServerState, getState, lastShop, openSignup, rememberShop, subscribe } from "./signupStore";
+import { closeOverlay, getServerState, getState, lastShop, openLogin, openSignup, rememberShop, subscribe } from "./signupStore";
 import { ease } from "./ui";
 import { GoogleButton, OrDivider } from "./GoogleButton";
 
@@ -261,7 +261,10 @@ export default function OverlayHost() {
   useEffect(() => {
     setMounted(true);
     // back from a Google sign-up that didn't finish: reopen sign-up, which explains what happened
-    if (new URLSearchParams(window.location.search).has("signup_error")) openSignup();
+    const q = new URLSearchParams(window.location.search);
+    if (q.has("signup_error")) openSignup();
+    // "Log in" links work before the page's script has loaded: they go to ?login=1, which opens the box here
+    else if (q.has("login")) { openLogin(); q.delete("login"); window.history.replaceState(null, "", window.location.pathname + (q.toString() ? `?${q}` : "") + window.location.hash); }
   }, []);
   if (kind) last.current = kind;
   if (!mounted) return null; // nothing on the server and on the first client render, so hydration matches
