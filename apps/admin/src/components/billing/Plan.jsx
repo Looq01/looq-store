@@ -1,6 +1,6 @@
 // The Hosted plan, three ways: a full-page "start your trial" step before the shop can sell (PlanGate), a slim banner in the
 // shell while on trial / when a charge is failing (PlanBanner), and the "Plan & billing" settings page (PlanPage).
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle, CreditCard, LockKey, ShieldCheck, SignOut } from "@phosphor-icons/react";
 import { Button, toast } from "@looq-store/shared/ui";
@@ -27,34 +27,53 @@ export function PlanGate() {
   const trial = billing?.trialAvailable;               // only if a free trial is switched on
   const first = billing?.state === "needs_card";      // never paid: opening the shop for the first time
   const price = rupees(billing?.priceMinor);
+  const shopHost = typeof window !== "undefined" ? window.location.host.replace(/-admin\./, ".") : "your shop";
+  // sign-in links land here with ?welcome=…&signin=…: tidy the address bar, they mean nothing to the owner
+  useEffect(() => { if (window.location.search) window.history.replaceState(null, "", window.location.pathname); }, []);
+  const steps = first
+    ? [["Account created", "You're signed in as " + (user?.email || "the owner"), "done"], [trial ? "Add a card" : `Pay ${price}`, trial ? "Start the free trial" : "First month, by card or UPI", "now"], ["Your shop goes live", shopHost, "next"]]
+    : [["Restart the plan", `${price} a month`, "now"], ["Your shop opens again", shopHost, "next"]];
   return (
-    <div className="min-h-screen bg-bg px-4 py-10 sm:py-16">
-      <div className="mx-auto max-w-[520px]">
-        <p className="text-[20px] font-extrabold tracking-[-0.04em] text-ink">looq<span className="text-accent">.</span> <span className="font-semibold text-ink-muted">store</span></p>
-        <div className="mt-6 rounded-[24px] border border-border bg-surface p-6 shadow-sm sm:p-8">
-          <p className="text-label font-semibold uppercase tracking-[0.14em] text-accent">{first ? "One last step" : "Your plan has ended"}</p>
-          <h1 className="mt-1 text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-[32px]">
-            {trial ? `Start your ${billing?.trialDays}-day free trial` : first ? "Open your shop" : "Restart your plan to reopen your shop"}
+    <div className="min-h-screen bg-tile">
+      <div className="mx-auto grid min-h-screen max-w-[1040px] items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_480px] lg:gap-16">
+        <section>
+          <p className="text-[22px] font-extrabold tracking-[-0.04em] text-ink">looq<span className="text-accent">.</span> <span className="font-semibold text-ink-muted">store</span></p>
+          <p className="mt-8 text-label font-semibold uppercase tracking-[0.14em] text-accent">{first ? "One last step" : "Your plan has ended"}</p>
+          <h1 className="mt-2 text-[32px] font-extrabold leading-[1.1] tracking-[-0.035em] text-ink sm:text-[42px]">
+            {trial ? `Start your ${billing?.trialDays}-day free trial` : first ? <>Pay {price} and <span className="text-accent">{tenant?.name || "your shop"}</span> goes live</> : "Restart your plan to reopen your shop"}
           </h1>
-          <p className="mt-2 text-body text-ink-muted">
-            {trial
-              ? <>Add a card or UPI AutoPay to open <span className="font-semibold text-ink">{tenant?.name || "your shop"}</span>. You won't be charged today. After {billing?.trialDays} days it's {price}/month, and you can cancel before then from Settings.</>
-              : first
-                ? <><span className="font-semibold text-ink">{tenant?.name || "Your shop"}</span> is ready. Pay {price} for the first month to open it. After that it renews monthly by card or UPI AutoPay, and you can cancel any time from Settings.</>
-                : <>Your shop isn't taking orders right now. Restart the plan for {price}/month and it opens again straight away. Your products and settings are all still here.</>}
+          <p className="mt-3 max-w-[460px] text-body text-ink-muted">
+            {first
+              ? <>Nobody can see your shop yet. It opens to customers at <span className="font-semibold text-ink">{shopHost}</span> the moment your payment is confirmed.</>
+              : <>Customers can't see your shop right now. Your products and settings are all still here, and it opens again as soon as you pay.</>}
           </p>
-          <div className="mt-6"><Included /></div>
+          <ol className="mt-8 space-y-4">
+            {steps.map(([title, sub, st], i) => (
+              <li key={title} className="flex items-center gap-3.5">
+                <span className={`grid size-9 shrink-0 place-items-center rounded-full text-[14px] font-bold ${st === "done" ? "bg-success text-white" : st === "now" ? "bg-ink text-bg" : "border border-border bg-surface text-ink-muted"}`}>
+                  {st === "done" ? <CheckCircle size={20} weight="bold" aria-hidden="true" /> : i + 1}
+                </span>
+                <span><span className={`block text-body font-semibold ${st === "next" ? "text-ink-muted" : "text-ink"}`}>{title}</span><span className="block text-label text-ink-muted">{sub}</span></span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section className="rounded-[28px] border border-border bg-surface p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.25)] sm:p-8">
+          <p className="text-label font-semibold text-ink-muted">Hosted plan</p>
+          <p className="mt-1 flex items-baseline gap-1.5"><span className="text-[44px] font-extrabold tracking-[-0.04em] text-ink">{price}</span><span className="text-body text-ink-muted">/ month + GST</span></p>
+          <div className="my-6 h-px bg-border" />
+          <Included />
           {error && <Notice tone="error" className="mt-5">{error}</Notice>}
           {isAdmin ? (
-            <Button size="lg" className="mt-6 w-full" icon={CreditCard} loading={busy} onClick={start}>
+            <Button size="lg" className="mt-7 w-full" icon={CreditCard} loading={busy} onClick={start}>
               {trial ? "Add card and start free trial" : first ? `Pay ${price} and open my shop` : `Restart for ${price}/month`}
             </Button>
           ) : (
-            <Notice className="mt-6" title="Only the shop owner can do this">Ask the owner of {tenant?.name || "this shop"} to sign in and start the plan.</Notice>
+            <Notice className="mt-6" title="Only the shop owner can do this">Ask the owner of {tenant?.name || "this shop"} to sign in and pay.</Notice>
           )}
-          <p className="mt-4 flex items-center justify-center gap-1.5 text-label text-ink-muted"><LockKey size={14} aria-hidden="true" /> Payments by Razorpay. We never see your card number.</p>
-        </div>
-        <button type="button" onClick={signOut} className="mx-auto mt-6 flex items-center gap-1.5 text-label font-semibold text-ink-muted hover:text-ink"><SignOut size={16} aria-hidden="true" /> Sign out</button>
+          <p className="mt-4 flex items-center justify-center gap-1.5 text-label text-ink-muted"><LockKey size={14} aria-hidden="true" /> Secure payment by Razorpay. We never see your card number.</p>
+          <button type="button" onClick={signOut} className="mx-auto mt-5 flex items-center gap-1.5 text-label font-semibold text-ink-muted hover:text-ink"><SignOut size={16} aria-hidden="true" /> Sign out</button>
+        </section>
       </div>
     </div>
   );
