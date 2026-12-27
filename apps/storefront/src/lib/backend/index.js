@@ -43,6 +43,8 @@ export function initBackend() {
       .catch((e) => {
         // this address isn't a shop (e.g. a mistyped or reserved subdomain): say so instead of showing an empty store
         if (e?.status === 404 && (e?.code === "tenant_not_found" || /no store lives/i.test(e?.message || ""))) missing = true;
+        // the shop exists but its owner hasn't paid yet (or the plan lapsed): show "opening soon", not an empty store
+        if (e?.code === "shop_not_open") closed = true;
         select({});
       });
   }
@@ -50,6 +52,9 @@ export function initBackend() {
 }
 
 let missing = false;
+let closed = false;
+/** True when the shop exists but isn't open to shoppers yet. */
+export const isShopClosed = () => closed;
 /** True when the API says no shop lives at this address. */
 export const isShopMissing = () => missing;
 export const getTenant = () => tenant;
