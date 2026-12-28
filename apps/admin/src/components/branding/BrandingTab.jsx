@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { CheckCircle, WarningCircle } from "@phosphor-icons/react";
 import { Input } from "@looq-store/shared/ui";
 import { ACCENT_PALETTE, FONT_PAIRS, MIN_ACCENT_CONTRAST, THEME_BACKGROUNDS, THEME_CORNERS, THEME_PRESETS } from "../../lib/storefront";
-import { contrastWithWhite, isHex, isHttpUrl } from "../../lib/util";
+import { contrastWithWhite, isHex, isHttpUrl, isHttpsUrl } from "../../lib/util";
 import { Card } from "../common";
 import { ContactFields, LogoField, SocialFields, TabIconField } from "../StorefrontFields";
 import { PreviewLayout } from "../LivePreview";
@@ -27,10 +27,11 @@ export function brandingErrors(d) {
   if (!d.storeName.trim()) e.storeName = "Give your store a name.";
   if (!isHex(d.accent)) e.accent = "Use a six digit hex like #d6001c.";
   else if (contrastWithWhite(d.accent) < MIN_ACCENT_CONTRAST) e.accent = "White text on this colour is hard to read. Pick a darker colour (contrast must be at least 4.5:1).";
-  if (d.faviconUrl && !d.faviconUrl.startsWith("data:image/") && !isHttpUrl(d.faviconUrl)) e.faviconUrl = "Paste a full link starting with https://, or upload an image.";
-  if (d.logoUrl && !(isHttpUrl(d.logoUrl) || d.logoUrl.startsWith("data:image/"))) e.logoUrl = "Enter a full http(s) address.";
+  const okImg = (u) => isHttpsUrl(u) || /^data:image\/(png|svg\+xml)[;,]/i.test(u);
+  if (d.faviconUrl && !okImg(d.faviconUrl)) e.faviconUrl = "Paste a full link starting with https://, or upload a PNG or SVG.";
+  if (d.logoUrl && !okImg(d.logoUrl)) e.logoUrl = "Paste a full link starting with https://, or upload a PNG or SVG.";
   if (d.contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.contact.email.trim())) e.email = "That email doesn't look right.";
-  Object.entries(d.social).forEach(([k, v]) => { if (v && !isHttpUrl(v)) e[`social.${k}`] = "Enter a full http(s) address."; });
+  Object.entries(d.social).forEach(([k, v]) => { if (v && !isHttpUrl(v)) e[`social.${k}`] = "Enter a full https:// address."; });
   return e;
 }
 
@@ -129,10 +130,10 @@ export default function BrandingTab({ draft, set, setIn }) {
           <div className="flex flex-col gap-5">
             <div>
               <h3 className="mb-2 text-label font-semibold text-ink">Background</h3>
-              <div role="radiogroup" aria-label="Background" className="flex flex-wrap gap-3">
+              <div role="radiogroup" aria-label="Background" className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
                 {THEME_BACKGROUNDS.map((b) => (
                   <OptionCard key={b.value} label={b.label} selected={draft.theme.background === b.value} onClick={() => setIn("theme", { background: b.value })}>
-                    <span className="h-10 w-full min-w-[6rem] rounded-tile border border-border" style={{ background: b.swatch }} aria-hidden="true" />
+                    <span className="h-10 w-full sm:min-w-[6rem] rounded-tile border border-border" style={{ background: b.swatch }} aria-hidden="true" />
                     <span className="text-label font-medium text-ink">{b.label}</span>
                   </OptionCard>
                 ))}
@@ -152,10 +153,10 @@ export default function BrandingTab({ draft, set, setIn }) {
             </div>
             <div>
               <h3 className="mb-2 text-label font-semibold text-ink">Corners</h3>
-              <div role="radiogroup" aria-label="Corners" className="flex flex-wrap gap-3">
+              <div role="radiogroup" aria-label="Corners" className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
                 {THEME_CORNERS.map((c) => (
                   <OptionCard key={c.value} label={c.label} selected={(draft.theme.corners || "soft") === c.value} onClick={() => setIn("theme", { corners: c.value })}>
-                    <span className="h-10 w-full min-w-[6rem] border-2 border-ink/70 bg-tile" style={{ borderRadius: c.radius }} aria-hidden="true" />
+                    <span className="h-10 w-full sm:min-w-[6rem] border-2 border-ink/70 bg-tile" style={{ borderRadius: c.radius }} aria-hidden="true" />
                     <span className="text-label font-medium text-ink">{c.label}</span>
                   </OptionCard>
                 ))}

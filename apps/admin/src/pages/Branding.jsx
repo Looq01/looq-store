@@ -29,7 +29,8 @@ const toPayload = (d) => {
     accent: d.accent,
     theme: d.theme,
     contact: d.contact,
-    social: d.social,
+    // the server only takes https links: upgrade a typed http:// one
+    social: Object.fromEntries(Object.entries(d.social || {}).map(([k, v]) => [k, typeof v === "string" ? v.trim().replace(/^http:\/\//i, "https://") : v])),
     pages,
     // whiteLabel is server controlled and never sent
   };

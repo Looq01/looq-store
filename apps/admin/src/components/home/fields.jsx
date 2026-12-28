@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { UploadSimple, X } from "@phosphor-icons/react";
 import { Button, toast } from "@looq-store/shared/ui";
 import { api } from "../../lib/api";
-import { MAX_MEDIA_BYTES, contrastRatio, errMsg, isCssColor, isMediaUrl, readAsDataUrl, toHex6, useDebounced } from "../../lib/util";
+import { MAX_IMAGE_INPUT_BYTES, MAX_MEDIA_BYTES, contrastRatio, errMsg, fitImageDataUrl, isCssColor, isMediaUrl, toHex6, useDebounced } from "../../lib/util";
 import { Labeled, MiniInput, Notice, Segmented, Thumb } from "../common";
 
 /** Colour input + hex field + clear. Empty value = "use the storefront default". */
@@ -55,7 +55,7 @@ export function SegField({ label, value, onChange, options }) {
   );
 }
 
-/** Image / video reference: kind, URL, poster (video) and a small-file upload (images, <=300 KB, stored inline). */
+/** Image / video reference: kind, URL, poster (video) and a small-file upload (images, shrunk to <=150 KB, stored inline). */
 export function MediaField({ value, onChange, label = "Media", allowVideo = true, showAlt = true }) {
   const m = value || { kind: "image", url: "" };
   const ref = useRef(null);
@@ -71,9 +71,9 @@ export function MediaField({ value, onChange, label = "Media", allowVideo = true
     e.target.value = "";
     if (!f) return;
     if (!/^image\//.test(f.type)) { toast.error("Please choose an image file."); return; }
-    if (f.size > MAX_MEDIA_BYTES) { toast.error(`That image is ${Math.round(f.size / 1024)} KB — the limit is 300 KB. Compress it, or paste a hosted URL instead.`); return; }
+    if (f.size > MAX_IMAGE_INPUT_BYTES) { toast.error(`That image is ${Math.round(f.size / 1048576)} MB — too big to shrink here. Use a smaller one, or paste a hosted URL instead.`); return; }
     setBusy(true);
-    try { set({ [field]: await readAsDataUrl(f) }); } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
+    try { set({ [field]: await fitImageDataUrl(f, { maxChars: MAX_MEDIA_BYTES, keep: ["image/png", "image/jpeg", "image/webp"] }) }); } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
   };
 
   return (
@@ -105,7 +105,7 @@ export function MediaField({ value, onChange, label = "Media", allowVideo = true
           {m.kind !== "video" && (
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" variant="secondary" icon={UploadSimple} loading={busy} onClick={() => ref.current?.click()}>Upload a file</Button>
-              <span className="text-caption text-ink-muted">≤ 300 KB, stored inside the page. Hosted URLs are faster.</span>
+              <span className="text-caption text-ink-muted">Resized to fit 150 KB, stored inside the page. Hosted URLs are faster.</span>
               <input ref={ref} type="file" accept="image/*" className="hidden" onChange={upload("url")} />
             </div>
           )}

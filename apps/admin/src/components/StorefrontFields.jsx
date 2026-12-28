@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Plus, Trash, UploadSimple, X } from "@phosphor-icons/react";
 import { Button, Input, Switch, toast } from "@looq-store/shared/ui";
 import { DENSITIES, SOCIALS } from "../lib/storefront";
-import { MAX_LOGO_BYTES, errMsg, readAsDataUrl } from "../lib/util";
+import { MAX_IMAGE_INPUT_BYTES, MAX_LOGO_CHARS, errMsg, fitImageDataUrl, isHttpsUrl } from "../lib/util";
 import { MiniInput, Segmented, Thumb } from "./common";
 
 export function LogoField({ value, onChange, label = "Logo", alt = "Logo preview", children }) {
@@ -14,10 +14,10 @@ export function LogoField({ value, onChange, label = "Logo", alt = "Logo preview
     const f = e.target.files?.[0];
     e.target.value = "";
     if (!f) return;
-    if (!/^image\//.test(f.type)) { toast.error("Please choose an image file (PNG, JPG, SVG or WebP)."); return; }
-    if (f.size > MAX_LOGO_BYTES) { toast.error(`That image is ${Math.round(f.size / 1024)} KB — the limit is 200 KB. Try a smaller or compressed image.`); return; }
+    if (!/^image\//.test(f.type)) { toast.error("Please choose an image file (PNG or SVG)."); return; }
+    if (f.size > MAX_IMAGE_INPUT_BYTES) { toast.error(`That image is ${Math.round(f.size / 1048576)} MB — too big. Use a smaller PNG or SVG, or paste a link instead.`); return; }
     setBusy(true);
-    try { onChange(await readAsDataUrl(f)); }
+    try { onChange(await fitImageDataUrl(f, { maxChars: MAX_LOGO_CHARS, keep: ["image/png", "image/svg+xml"], mimes: ["image/png"], maxDim: 512 })); }
     catch (err) { toast.error(errMsg(err)); }
     finally { setBusy(false); }
   };
@@ -33,14 +33,14 @@ export function LogoField({ value, onChange, label = "Logo", alt = "Logo preview
               <Button size="sm" variant="ghost" icon={X} onClick={() => onChange("")}>Remove</Button>
             </div>
           ) : (
-            <Input label={label} hint="Upload a file below, or paste a link to an image." type="url" inputMode="url" placeholder="https://…/image.png" value={value || ""} onChange={(e) => onChange(e.target.value.trim())} />
+            <Input label={label} hint="Upload a file below, or paste an https:// link to an image." error={value && !isHttpsUrl(value) ? "The link must start with https://" : undefined} type="url" inputMode="url" placeholder="https://…/image.png" value={value || ""} onChange={(e) => onChange(e.target.value.trim())} />
           )}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button size="sm" variant="secondary" icon={UploadSimple} loading={busy} onClick={() => ref.current?.click()}>Upload a file</Button>
-        <span className="text-caption text-ink-muted">PNG, JPG, SVG or WebP · max 200 KB</span>
-        <input ref={ref} type="file" accept="image/*" className="hidden" onChange={onFile} />
+        <span className="text-caption text-ink-muted">PNG or SVG · max about 45 KB (PNGs are shrunk for you)</span>
+        <input ref={ref} type="file" accept="image/png,image/svg+xml" className="hidden" onChange={onFile} />
       </div>
     </div>
   );
