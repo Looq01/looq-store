@@ -7,7 +7,7 @@ import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { GOOGLE_ORIGINS, IAB_ROWS, PROVIDERS, SLOT_OPTIONS, cleanAds, cspSnippet, mergeAds, originOf, slotSizeText, validateAds, SLOT_LABELS } from "../lib/ads";
 import { mergeConfig } from "../lib/storefront";
-import { errMsg, stable, useAsync } from "../lib/util";
+import { errMsg, stable, useAsync, useUnsavedGuard } from "../lib/util";
 import { Card, CodeBlock, Collapsible, ErrorState, Labeled, MiniInput, MiniSelect, MiniTextarea, Notice, PageHeader, Pill, Tabs } from "../components/common";
 import { PreviewLayout } from "../components/LivePreview";
 import SlotPreviewDialog from "../components/ads/SlotPreview";
@@ -240,12 +240,7 @@ export default function Ads() {
   }, [q.data, ads]);
 
   const dirty = !!ads && stable(ads) !== baseline;
-  useEffect(() => {
-    if (!dirty) return undefined;
-    const h = (e) => { e.preventDefault(); e.returnValue = ""; };
-    window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
-  }, [dirty]);
+  useUnsavedGuard(dirty);
 
   const errors = useMemo(() => (ads ? validateAds(ads) : null), [ads]);
   const counts = useMemo(() => errors && ({

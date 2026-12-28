@@ -6,7 +6,7 @@ import { Button, Input, SkeletonBlock, Textarea, toast } from "@looq-store/share
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { SWATCHES, mergeConfig } from "../lib/storefront";
-import { contrastWithWhite, downloadBlob, errMsg, isHex, safeHttpUrl, useAsync, useStorefrontUrl } from "../lib/util";
+import { contrastWithWhite, downloadBlob, errMsg, isHex, safeHttpUrl, useAsync, useStorefrontUrl, useUnsavedGuard } from "../lib/util";
 import { Card, ErrorState, Notice, PageHeader } from "../components/common";
 import { ColumnsEditor, ContactFields, DensityField, LinkListEditor, LogoField, NewsletterSwitch, SocialFields } from "../components/StorefrontFields";
 import { PreviewLayout } from "../components/LivePreview";
@@ -14,6 +14,9 @@ import { useAssistantApplier, useAssistantContext } from "../assistant";
 import { storefrontReducers } from "../assistant/reducers";
 
 const stable = (o) => JSON.stringify(o);
+/** The fields this page edits. Everything else (home sections, pages, order modes, theme…) belongs to other pages and is never sent from here. */
+const OWN_KEYS = ["storeName", "tagline", "logoUrl", "accent", "hero", "announcement", "layout", "contact", "social", "footer"];
+const pick = (o) => Object.fromEntries(OWN_KEYS.map((k) => [k, o[k]]));
 
 export default function StorefrontPage() {
   const { setStorefront } = useAdmin();
@@ -33,13 +36,8 @@ export default function StorefrontPage() {
 
   const dirty = useMemo(() => !!draft && !!saved && stable(draft) !== stable(saved), [draft, saved]);
 
-  // warn before leaving the tab with unsaved work
-  useEffect(() => {
-    if (!dirty) return undefined;
-    const h = (e) => { e.preventDefault(); e.returnValue = ""; };
-    window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
-  }, [dirty]);
+  // warn before leaving (tab close and in-app links) with unsaved work
+  useUnsavedGuard(dirty);
 
   useAssistantContext(draft ? { entityType: "storefront", label: draft.storeName, draft: { ...draft, home: undefined } } : null, 5);
   useAssistantApplier("storefront", draft ? { draft, setDraft, reducers: storefrontReducers } : null, 5);
@@ -63,8 +61,13 @@ export default function StorefrontPage() {
     if (accentBad) { toast.error("The accent colour must be a hex value like #d6001c."); return; }
     setSaving(true);
     try {
-      const res = mergeConfig(await api.saveStorefront({ ...draft, onboarded: draft.onboarded }));
-      setSaved(res); setDraft(res); setStorefront(res); setOkFlag(true);
+      const sent = pick(draft);
+      const res = mergeConfig(await api.saveStorefront(sent));
+      // take the server's version of the fields we saved, but keep anything typed while the request was in flight
+      const own = pick(res);
+      setSaved((s) => ({ ...s, ...own }));
+      setDraft((d) => ({ ...d, ...Object.fromEntries(OWN_KEYS.filter((k) => stable(d[k]) === stable(sent[k])).map((k) => [k, own[k]])) }));
+      setStorefront(res); setOkFlag(true);
       toast.success("Storefront saved");
     } catch (e) {
       toast.error(errMsg(e));

@@ -8,7 +8,7 @@ import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { MAX_SECTIONS, SECTION_TYPES, cleanSections, defaultSections, newSection, normalizeSections, sectionSummary, typeLabel, validateAll } from "../lib/home";
 import { mergeConfig } from "../lib/storefront";
-import { clone, errMsg, stable, useAsync } from "../lib/util";
+import { clone, errMsg, stable, useAsync, useUnsavedGuard } from "../lib/util";
 import { useAssistantApplier, useAssistantContext } from "../assistant";
 import { homepageReducers } from "../assistant/reducers";
 import { Card, ErrorState, Notice, PageHeader, Pill } from "../components/common";
@@ -167,12 +167,7 @@ export default function Homepage() {
   const errors = useMemo(() => (sections ? validateAll(sections) : {}), [sections]);
   const errCount = Object.keys(errors).length;
 
-  useEffect(() => {
-    if (!dirty) return undefined;
-    const h = (e) => { e.preventDefault(); e.returnValue = ""; };
-    window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
-  }, [dirty]);
+  useUnsavedGuard(dirty);
 
   const previewConfig = useMemo(() => (cfg && sections ? { ...cfg, home: { sections: cleanSections(sections) } } : null), [cfg, sections]);
   const previewProps = useMemo(() => ({ config: previewConfig, defaultRoute: "/" }), [previewConfig]);
