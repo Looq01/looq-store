@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowSquareOut, Columns, CreditCard, DotsThreeOutline, Gear, Layout, LockKey, Megaphone, Package, PaintBrush, PlugsConnected, Receipt, ShareNetwork, ShoppingBag, SignOut, SquaresFour, Storefront, UploadSimple, UsersThree } from "@phosphor-icons/react";
 import { IconButton, Button, BottomSheet } from "@looq-store/shared/ui";
 import { useAdmin } from "../lib/context";
+import { useBilling } from "../lib/billing";
 import { AskAIButton, AssistantPanel } from "../assistant";
 import { safeHttpUrl, useStorefrontUrl } from "../lib/util";
 import SourceBadge from "./SourceBadge";
@@ -58,7 +59,7 @@ function SideLink({ to, label, icon: Icon, end }) {
   return (
     <NavLink to={to} end={end} className="group relative rounded-tile outline-none focus-visible:ring-2 focus-visible:ring-ink">
       {({ isActive }) => (
-        <span className={`relative flex h-11 items-center gap-3 px-3 text-label transition-colors ${isActive ? "text-bg" : "text-ink-muted group-hover:text-ink"}`}>
+        <span className={`relative flex h-9 items-center gap-3 px-3 text-label transition-colors ${isActive ? "text-bg" : "text-ink-muted group-hover:text-ink"}`}>
           {isActive && <motion.span layoutId="side-active" transition={SPRING} className="absolute inset-0 rounded-tile bg-ink" aria-hidden="true" />}
           {!isActive && <span className="absolute inset-0 rounded-tile bg-tile opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />}
           <Icon size={20} weight={isActive ? "fill" : "regular"} className="relative" aria-hidden="true" />
@@ -69,26 +70,28 @@ function SideLink({ to, label, icon: Icon, end }) {
   );
 }
 
-function SideNav({ showSettings }) {
+/** Scrolls as one piece (links, settings and the account cards), so nothing ever sits on top of a link on a short screen. */
+function SideNav({ showSettings, settings, children }) {
   return (
-    <div className="flex min-h-0 flex-col gap-5 overflow-y-auto">
-      <nav aria-label="Main" className="flex flex-col gap-1">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+      <nav aria-label="Main" className="flex flex-col gap-0.5">
         {NAV.map((n) => <SideLink key={n.to} {...n} />)}
       </nav>
       {showSettings && (
-        <nav aria-labelledby="settings-nav" className="flex flex-col gap-1">
+        <nav aria-labelledby="settings-nav" className="flex flex-col gap-0.5">
           <p id="settings-nav" className="px-3 pb-1 text-caption font-semibold uppercase tracking-widest text-ink-muted">Settings</p>
-          {SETTINGS.map((n) => <SideLink key={n.to} {...n} />)}
+          {settings.map((n) => <SideLink key={n.to} {...n} />)}
         </nav>
       )}
+      {children}
     </div>
   );
 }
 
-function TabBar({ showSettings }) {
+function TabBar({ showSettings, settings }) {
   const loc = useLocation();
   const [more, setMore] = useState(false);
-  const moreActive = [...MORE, ...(showSettings ? SETTINGS : [])].some((m) => loc.pathname.startsWith(m.to));
+  const moreActive = [...MORE, ...(showSettings ? settings : [])].some((m) => loc.pathname.startsWith(m.to));
   useEffect(() => setMore(false), [loc.pathname]);
   const cell = "relative flex h-16 w-full flex-col items-center justify-center gap-1 outline-none focus-visible:bg-tile";
   return (
@@ -123,7 +126,7 @@ function TabBar({ showSettings }) {
       </nav>
       <BottomSheet open={more} onClose={() => setMore(false)} title="More">
         <ul className="grid grid-cols-2 gap-2 pb-2">
-          {[...MORE, ...(showSettings ? SETTINGS : [])].map(({ to, label, icon: Icon, end }) => (
+          {[...MORE, ...(showSettings ? settings : [])].map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
               <NavLink to={to} end={end} className={({ isActive }) => `flex h-14 items-center gap-3 rounded-card border px-4 text-body font-medium outline-none focus-visible:ring-2 focus-visible:ring-ink ${isActive ? "border-ink bg-ink text-bg" : "border-border bg-surface text-ink hover:bg-tile"}`}>
                 <Icon size={22} aria-hidden="true" /> {label}
@@ -144,7 +147,7 @@ function SampleDataBanner() {
   return (
     <div className="border-b border-warning/30 bg-warning/10 px-4 py-2.5 text-center text-label text-ink">
       <span className="mr-1.5 rounded-pill bg-warning/25 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em]">Sample data</span>
-      These are sample products so you can see how your shop looks. Customers see them too until you add yours.{" "}
+      These are sample products so you can see how your shop looks. Customers can see them but can't order them yet, until you connect your own catalogue.{" "}
       <Link to="/source" className="font-semibold underline underline-offset-2">Connect your Google Sheet, Excel or CSV</Link>
     </div>
   );
@@ -160,6 +163,9 @@ export default function Shell() {
   const prompted = useRef(false);
   const [confirmOut, setConfirmOut] = useState(false);
   const href = safeHttpUrl(storeUrl);
+  const { billing } = useBilling();
+  // "Plan & billing" only exists on the hosted service
+  const settings = billing?.enabled ? SETTINGS : SETTINGS.filter((n) => n.to !== "/settings/billing");
 
   // First run: offer the onboarding wizard once per browser session.
   useEffect(() => {
@@ -174,21 +180,22 @@ export default function Shell() {
 
   return (
     <div className="min-h-dvh bg-tile/50 transition-[padding] duration-300 ease-ls-out lg:grid lg:grid-cols-[248px_minmax(0,1fr)]" style={{ paddingRight: "var(--ai-w, 0px)" }}>
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-border bg-surface px-3 py-5 lg:flex">
-        <Brand className="px-2" />
-        <SideNav showSettings={isAdmin} />
-        <div className="mt-auto flex flex-col gap-2">
-          {user && (
-            <div className="rounded-card border border-border px-3 py-2">
-              <p className="truncate text-label font-semibold text-ink">{user.name || user.email}</p>
-              <p className="truncate text-caption text-ink-muted">{user.email} · {user.role}</p>
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r border-border bg-surface px-3 py-5 lg:flex">
+        <Brand className="shrink-0 px-2" />
+        <SideNav showSettings={isAdmin} settings={settings}>
+          <div className="mt-auto flex shrink-0 flex-col gap-2 pt-2">
+            {user && (
+              <div className="rounded-card border border-border px-3 py-2">
+                <p className="truncate text-label font-semibold text-ink">{user.name || user.email}</p>
+                <p className="truncate text-caption text-ink-muted">{user.email} · {user.role}</p>
+              </div>
+            )}
+            <div className="rounded-card bg-tile p-3 text-caption text-ink-muted">
+              <p className="font-medium text-ink">Your data stays yours</p>
+              <p className="mt-0.5">Sheets & files are never modified — orders go to their own tabs.</p>
             </div>
-          )}
-          <div className="rounded-card bg-tile p-3 text-caption text-ink-muted">
-            <p className="font-medium text-ink">Your data stays yours</p>
-            <p className="mt-0.5">Sheets & files are never modified — orders go to their own tabs.</p>
           </div>
-        </div>
+        </SideNav>
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -237,7 +244,7 @@ export default function Shell() {
           </AnimatePresence>
         </main>
       </div>
-      <TabBar showSettings={isAdmin} />
+      <TabBar showSettings={isAdmin} settings={settings} />
       <AssistantPanel />
     </div>
   );

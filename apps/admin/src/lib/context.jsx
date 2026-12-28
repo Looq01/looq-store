@@ -111,8 +111,9 @@ export function AdminProvider({ children }) {
   const refreshInfo = useCallback(async () => {
     const res = await api.ping();
     setInfo(res?.source || null);
+    loadTenant(); // source / mapping saves go through here: re-read tenant info so the "sample data" banner clears without a reload
     return res?.source;
-  }, []);
+  }, [loadTenant]);
 
   const loadStorefront = useCallback(async () => {
     const cfg = await api.storefront();

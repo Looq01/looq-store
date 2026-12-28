@@ -48,17 +48,24 @@ export function useLocalSetting(key, fallback) {
   return [value, set];
 }
 export const STOREFRONT_URL_KEY = "looq.storefrontUrl";
-/** On a hosted admin (<slug>-admin.<domain>) the shop is <slug>.<domain>; localhost is only the development default. */
+/** On a hosted admin (<slug>-admin.<domain>) the shop is <slug>.<domain>. Only that exact pattern is rewritten; anything else (ports, plain domains) returns "". */
 const derivedStorefront = () => {
   if (typeof window === "undefined") return "";
-  const h = window.location.hostname, m = h.match(/^([a-z0-9-]+)-admin\.(.+)$/);
-  return m ? `https://${m[1]}.${m[2]}` : "";
+  const { hostname, port, protocol } = window.location;
+  if (port) return ""; // dev server: the storefront lives on another port we can't derive
+  const labels = hostname.split(".");
+  if (labels.length < 3 || !/^[a-z0-9-]+-admin$/.test(labels[0]) || labels[0].length <= 6) return "";
+  labels[0] = labels[0].slice(0, -"-admin".length);
+  return `${protocol}//${labels.join(".")}`;
 };
-export const DEFAULT_STOREFRONT_URL = derivedStorefront() || "http://localhost:5173";
+const ENV_STOREFRONT_URL = String(import.meta.env.VITE_STOREFRONT_URL || "").replace(/\/+$/, "");
+/** Explicit build setting > derived from the admin host > localhost in dev only. Empty = unknown (links are hidden). */
+export const DEFAULT_STOREFRONT_URL = ENV_STOREFRONT_URL || derivedStorefront() || (import.meta.env.DEV ? "http://localhost:5173" : "");
 export const useStorefrontUrl = () => {
   const [v, set] = useLocalSetting(STOREFRONT_URL_KEY, DEFAULT_STOREFRONT_URL);
   // a saved development address must never win on a real hosted admin
-  const fixed = derivedStorefront() && /^https?:\/\/(localhost|127\.0\.0\.1)/.test(v || "") ? derivedStorefront() : v;
+  const real = ENV_STOREFRONT_URL || derivedStorefront();
+  const fixed = real && /^https?:\/\/(localhost|127\.0\.0\.1)/.test(v || "") ? real : v;
   return [fixed, set];
 };
 
@@ -76,7 +83,21 @@ export const fmtDate = (iso) => { const d = new Date(iso); return Number.isNaN(+
 export const fmtDateTime = (iso) => { const d = new Date(iso); return Number.isNaN(+d) ? "—" : dtft.format(d); };
 export const fmtNum = (n) => new Intl.NumberFormat("en-IN").format(n ?? 0);
 
-export const errMsg = (e, fallback = "Something went wrong") => (e && e.message) || fallback;
+/** "field: message" lines from a server validation error (`error.details.fieldErrors`), first few only. */
+export const fieldErrorText = (e, max = 3) => {
+  const fe = e?.details?.fieldErrors;
+  if (!fe || typeof fe !== "object") return "";
+  const rows = Object.entries(fe)
+    .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.filter(Boolean).join(", ") : String(v ?? "")}`)
+    .filter((r) => !r.endsWith(": "));
+  if (!rows.length) return "";
+  return rows.slice(0, max).join("; ") + (rows.length > max ? `; +${rows.length - max} more` : "");
+};
+export const errMsg = (e, fallback = "Something went wrong") => {
+  const base = (e && e.message) || fallback;
+  const fields = fieldErrorText(e);
+  return fields ? `${base} (${fields})` : base;
+};
 
 export function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -118,7 +139,50 @@ export function readAsDataUrl(file) {
 }
 export const readAsBuffer = (file) => file.arrayBuffer();
 
-export const MAX_LOGO_BYTES = 200 * 1024;
+/** Logo / favicon: the server accepts an https URL or a PNG/SVG data URI of at most 60000 characters (~45 KB). */
+export const MAX_LOGO_CHARS = 60000;
+export const MAX_LOGO_BYTES = Math.floor(MAX_LOGO_CHARS * 0.75);
+/** Homepage images: the server accepts data:image/(png|jpeg|webp) up to 150 KB. We stay a little under it (counted in data-URL characters). */
+export const MAX_MEDIA_BYTES = 150 * 1000;
+/** Biggest file we'll even try to shrink in the browser. */
+export const MAX_IMAGE_INPUT_BYTES = 12 * 1024 * 1024;
+
+/**
+ * Reads an image file and returns a data: URL that is at most `maxChars` long, downscaling / re-encoding in a canvas when needed.
+ * `keep` lists MIME types returned untouched when they already fit; `mimes` are the encodings tried (in order) when shrinking.
+ * Throws a plain-language Error when it can't be made small enough.
+ */
+export async function fitImageDataUrl(file, { maxChars, keep = [], mimes = ["image/webp", "image/jpeg"], maxDim = 1600 } = {}) {
+  const src = await readAsDataUrl(file);
+  if (keep.includes(file.type) && src.length <= maxChars) return src;
+  const img = await new Promise((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => reject(new Error("That file isn't an image we can read."));
+    i.src = src;
+  });
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+  if (!w0 || !h0) throw new Error("That file isn't an image we can read.");
+  let scale = Math.min(1, maxDim / Math.max(w0, h0));
+  for (let step = 0; step < 8; step++) {
+    const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+    for (const mime of mimes) {
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Your browser can't resize images. Paste a hosted URL instead.");
+      if (mime === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); }
+      ctx.drawImage(img, 0, 0, w, h);
+      for (const q of mime === "image/png" ? [undefined] : [0.85, 0.7, 0.55, 0.4]) {
+        const out = canvas.toDataURL(mime, q);
+        if (!out.startsWith(`data:${mime}`)) break; // this browser can't encode that type
+        if (out.length <= maxChars) return out;
+      }
+    }
+    scale *= 0.75;
+  }
+  throw new Error(`That image is still over ${Math.round(maxChars * 0.75 / 1024)} KB after shrinking it. Use a simpler or smaller image, or paste a hosted URL instead.`);
+}
 
 /* ---- colour contrast (accent vs white text) ---- */
 export function contrastWithWhite(hex) {
@@ -193,8 +257,6 @@ export function useMedia(query) {
   }, [query]);
   return m;
 }
-
-export const MAX_MEDIA_BYTES = 300 * 1024;
 
 /* ---- immutable deep set by path ("hero.title", "/hero/title", "footer.columns.0.title") ---- */
 const BAD_SEG = new Set(["__proto__", "constructor", "prototype"]);
