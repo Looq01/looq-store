@@ -32,16 +32,19 @@ if (problems.length) {
 
 // 2. One HTML file per route.
 const fileFor = (path) => (path === "/" ? "index.html" : `${path.slice(1)}.html`);
-for (const route of ssr.allRoutes()) {
+const writePage = (route, file) => {
   const head = ssr.headHtml(ssr.routeHead(route)).trimStart();
   const html = shell
     .replace(/<!--head:start-->[\s\S]*<!--head:end-->/, head)
     .replace('<div id="root"></div>', () => `<div id="root">${ssr.render(route.path)}</div>`);
-  const out = join(dist, fileFor(route.path));
+  const out = join(dist, file);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
-  console.log(`prerendered ${route.path}  ->  dist/${fileFor(route.path)}  (${(html.length / 1024).toFixed(0)} KB)`);
-}
+  console.log(`prerendered ${route.path}  ->  dist/${file}  (${(html.length / 1024).toFixed(0)} KB)`);
+};
+for (const route of ssr.allRoutes()) writePage(route, fileFor(route.path));
+// Unknown URLs: wrangler.jsonc has not_found_handling "404-page", so Cloudflare serves this file with a real 404 status (not the home page).
+writePage(ssr.resolveRoute("/404"), "404.html");
 
 // 3. Crawl files.
 const today = new Date().toISOString().slice(0, 10);
