@@ -76,11 +76,12 @@ export function createLooq() {
     async syncCartIdentity() { return null; },
 
     /** Delivery choices for the checkout step. looq has two fixed speeds priced from the flat shipping rate. */
-    async deliveryOptions({ cart }) {
+    async deliveryOptions({ cart, expressExtra }) {
       const base = cart?.shipping || 0;
+      const extra = Number.isFinite(expressExtra) && expressExtra >= 0 ? expressExtra : EXPRESS_EXTRA; // /api/source `fees.expressExtra` when the server sends it
       return [
         { id: "standard", label: "Standard delivery", description: "Usually 4–7 business days", price: base },
-        { id: "express", label: "Express delivery", description: "Usually 1–3 business days", price: base + EXPRESS_EXTRA, express: true },
+        { id: "express", label: "Express delivery", description: "Usually 1–3 business days", price: base + extra, express: true },
       ];
     },
     async checkout(payload, idempotencyKey) {

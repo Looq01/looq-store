@@ -84,9 +84,9 @@ function LoginGate({ currency, total }) {
         <h1 className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] sm:text-[34px]">Log in to check out</h1>
         <p className="mt-2 text-body text-ink-muted">Your bag is saved. Browsing, your bag and your wishlist never need an account; we only ask you to sign in to pay, so your order and payment stay protected.</p>
         <div className="mt-6 space-y-3 rounded-card border border-border bg-surface p-5">
-          <p className="flex justify-between text-body"><span className="text-ink-muted">Bag total</span><span className="font-semibold tabular-nums">{money(total, currency)}</span></p>
-          <Link to={`/login?next=${next}`}><Button size="lg" fullWidth>Log in</Button></Link>
-          <Link to={`/signup?next=${next}`}><Button size="lg" fullWidth variant="secondary">Create an account</Button></Link>
+          <p className="mb-4 flex justify-between text-body"><span className="text-ink-muted">Bag total</span><span className="font-semibold tabular-nums">{money(total, currency)}</span></p>
+          <Link to={`/login?next=${next}`} className="block"><Button size="lg" fullWidth>Log in</Button></Link>
+          <Link to={`/signup?next=${next}`} className="block"><Button size="lg" fullWidth variant="secondary">Create an account</Button></Link>
           <p className="text-center text-caption text-ink-muted">You'll come straight back here, to the same step.</p>
         </div>
         <Link to="/cart" className="mt-5 inline-block text-label font-semibold text-ink underline underline-offset-4 hover:text-accent">← Back to bag</Link>
@@ -145,7 +145,7 @@ export default function HostedCheckout() {
     let live = true;
     setOpts(null);
     setOptsError("");
-    api.deliveryOptions({ cart, address: { ...addr, phone: contact.phone, email: contact.email }, email: contact.email })
+    api.deliveryOptions({ cart, address: { ...addr, phone: contact.phone, email: contact.email }, email: contact.email, expressExtra: source.fees?.expressExtra })
       .then((o) => { if (!live) return; setOpts(o); setDelivery((d) => (o.some((x) => x.id === d) ? d : o[0]?.id || "")); })
       .catch((e) => { if (live) { setOpts([]); setOptsError(e?.message || "We couldn't load delivery options."); } });
     return () => { live = false; };
@@ -161,7 +161,8 @@ export default function HostedCheckout() {
   const addrErrs = pick(errors, ADDRESS_FIELDS);
 
   const chosen = opts?.find((o) => o.id === delivery) || null;
-  const deliveryFee = chosen ? chosen.price : cart.shipping;
+  const codFee = payment === "cod" && !manualPay && Number(source.fees?.codFee) > 0 ? Number(source.fees.codFee) : 0; // server adds it to shipping for cash on delivery
+  const deliveryFee = Math.round(((chosen ? chosen.price : cart.shipping) + codFee) * 100) / 100;
   const total = Math.round((cart.subtotal + deliveryFee) * 100) / 100;
 
   const show = (name, stepIdx, errs) => (touched[name] || tried[stepIdx]) ? (errs[name] || serverErrors[name]) : serverErrors[name];
@@ -228,6 +229,8 @@ export default function HostedCheckout() {
       } else if (e.status === 402) {
         setStep(3);
         setError({ message: e.message || "Your payment was declined. Try a different card or choose cash on delivery." });
+      } else if (e.status === 409 && e.code === "demo_shop") {
+        setError({ message: e.message || "This is a demo shop, so it doesn't place real orders. Open your own shop to try ordering for real." });
       } else {
         if (e.status === 409) refreshCart();
         setError({ message: e.message || "We couldn't place your order. Please try again." });

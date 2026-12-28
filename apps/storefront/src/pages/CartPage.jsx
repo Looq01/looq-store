@@ -18,7 +18,7 @@ export default function CartPage() {
   if (cartLoaded && cart.lines.length === 0) {
     return (
       <Container size="narrow" className="py-16">
-        <EmptyState icon={ShoppingBag} title="Your cart is empty" description="Looks like you haven't added anything yet." actionLabel="Continue shopping" onAction={() => navigate("/shop")} />
+        <EmptyState as="h1" icon={ShoppingBag} title="Your cart is empty" description="Looks like you haven't added anything yet." actionLabel="Continue shopping" onAction={() => navigate("/shop")} />
       </Container>
     );
   }
@@ -50,7 +50,7 @@ export default function CartPage() {
           <Button size="lg" fullWidth disabled={!canOrder || cart.lines.some((l) => !l.available)} disabledReason={!canOrder ? source.checkoutDisabledReason : "Remove unavailable items to continue"} onClick={() => navigate("/checkout")}>
             Proceed to checkout
           </Button>
-          <p className="text-center text-caption text-ink-muted">Shipping and taxes are shown at checkout.</p>
+          <p className="text-center text-caption text-ink-muted">Shipping is shown at checkout. Prices include taxes.</p>
         </aside>
       </div>
     </Container>
