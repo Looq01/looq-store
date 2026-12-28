@@ -48,8 +48,19 @@ export function useLocalSetting(key, fallback) {
   return [value, set];
 }
 export const STOREFRONT_URL_KEY = "looq.storefrontUrl";
-export const DEFAULT_STOREFRONT_URL = "http://localhost:5173";
-export const useStorefrontUrl = () => useLocalSetting(STOREFRONT_URL_KEY, DEFAULT_STOREFRONT_URL);
+/** On a hosted admin (<slug>-admin.<domain>) the shop is <slug>.<domain>; localhost is only the development default. */
+const derivedStorefront = () => {
+  if (typeof window === "undefined") return "";
+  const h = window.location.hostname, m = h.match(/^([a-z0-9-]+)-admin\.(.+)$/);
+  return m ? `https://${m[1]}.${m[2]}` : "";
+};
+export const DEFAULT_STOREFRONT_URL = derivedStorefront() || "http://localhost:5173";
+export const useStorefrontUrl = () => {
+  const [v, set] = useLocalSetting(STOREFRONT_URL_KEY, DEFAULT_STOREFRONT_URL);
+  // a saved development address must never win on a real hosted admin
+  const fixed = derivedStorefront() && /^https?:\/\/(localhost|127\.0\.0\.1)/.test(v || "") ? derivedStorefront() : v;
+  return [fixed, set];
+};
 
 /** Only http(s) links are opened. Blocks javascript: etc. */
 export const safeHttpUrl = (u) => {
