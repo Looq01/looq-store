@@ -55,7 +55,7 @@ function Gate() {
   return <SignedIn />;
 }
 
-/** Signed in. On the hosted service a shop must start its plan (7-day trial with a card) before anything else. */
+/** Signed in. On the hosted service a shop must pay for its plan (₹199/month, paid upfront) before anything else. */
 function SignedIn() {
   const { status, blocking } = useBilling();
   if (status === "loading" || status === "idle") return <BootScreen />;
