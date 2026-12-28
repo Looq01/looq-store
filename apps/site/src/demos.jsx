@@ -142,7 +142,7 @@ export function BrandVisual() {
         </div>
         <div className="grid grid-cols-3 gap-2 p-3">
           {PRODUCTS.slice(0, 3).map((p) => (
-            <div key={p.name}><img src={p.img} alt="" className="aspect-[4/5] w-full rounded-[8px] object-cover" /><p className="mt-1 truncate text-[11px] font-semibold">{p.name}</p><p className="text-[11px] text-ink-muted">{p.price}</p></div>
+            <div key={p.name}><img src={p.img} alt="" loading="lazy" decoding="async" width="400" height="500" className="aspect-[4/5] w-full rounded-[8px] object-cover" /><p className="mt-1 truncate text-[11px] font-semibold">{p.name}</p><p className="text-[11px] text-ink-muted">{p.price}</p></div>
           ))}
         </div>
       </Browser>
@@ -173,7 +173,7 @@ export function SellVisual() {
                   <p className="truncate text-[14px] font-semibold">New order #{1042 + k}</p>
                   <p className="truncate text-caption text-ink-muted">{p.name} · M × 1 · {p.price} · {names[k % names.length]}</p>
                 </div>
-                <img src={p.img} alt="" className="h-10 w-10 rounded-[8px] object-cover" />
+                <img src={p.img} alt="" loading="lazy" decoding="async" width="40" height="40" className="h-10 w-10 rounded-[8px] object-cover" />
               </motion.div>
             );
           })}
@@ -235,7 +235,7 @@ function ChatStory({ wa, p }) {
     <div className="relative h-full overflow-hidden">
       {/* 1. the product page with the order button */}
       <motion.div className="absolute inset-0 flex flex-col bg-white px-4 pt-10" animate={{ x: p >= 2 ? "-30%" : "0%", opacity: p >= 2 ? 0 : 1 }} transition={{ duration: 0.45, ease }}>
-        <img src={IMG.shirt} alt="" className="h-[210px] w-full rounded-[14px] object-cover" />
+        <img src={IMG.shirt} alt="" loading="lazy" decoding="async" className="h-[210px] w-full rounded-[14px] object-cover" />
         <p className="mt-3 text-[15px] font-bold">Linen shirt</p>
         <p className="text-[13px] text-ink-muted">₹1,799 · in stock</p>
         <div className="mt-3 flex gap-1.5">{["S", "M", "L", "XL"].map((z) => <span key={z} className={`grid h-8 w-9 place-items-center rounded-[8px] border text-[12px] font-semibold ${z === "M" ? "border-ink bg-ink text-white" : "border-border"}`}>{z}</span>)}</div>
@@ -255,7 +255,7 @@ function ChatStory({ wa, p }) {
         <div className="flex-1 space-y-2 overflow-hidden p-3 text-[12px]">
           {p >= 2 && (
             <motion.div {...pop} className="ml-auto max-w-[88%] rounded-[12px] rounded-tr-[4px] p-2.5 shadow-sm" style={{ background: mine }}>
-              <img src={IMG.shirt} alt="" className="mb-2 h-20 w-full rounded-[8px] object-cover" />
+              <img src={IMG.shirt} alt="" loading="lazy" decoding="async" className="mb-2 h-20 w-full rounded-[8px] object-cover" />
               <p className="font-semibold">New order #1042</p>
               <p>Linen shirt · M × 1 · ₹1,799</p>
               <p className="text-[#027eb5] underline">mirastudio.looqstore.com/p/linen-shirt</p>
@@ -313,7 +313,7 @@ function OrderScreen({ mode, p }) {
   return (
     <div className="relative flex h-full flex-col px-4 pt-11">
       <p className="text-[15px] font-bold">Checkout</p>
-      <div className="mt-3 flex items-center gap-3 rounded-tile bg-tile p-2"><img src={IMG.shirt} alt="" className="h-12 w-12 rounded-[8px] object-cover" /><div className="text-[12px]"><p className="font-semibold">Linen shirt · M</p><p className="text-ink-muted">₹1,799</p></div></div>
+      <div className="mt-3 flex items-center gap-3 rounded-tile bg-tile p-2"><img src={IMG.shirt} alt="" loading="lazy" decoding="async" width="48" height="48" className="h-12 w-12 rounded-[8px] object-cover" /><div className="text-[12px]"><p className="font-semibold">Linen shirt · M</p><p className="text-ink-muted">₹1,799</p></div></div>
       {fields.map(([f, v, at]) => (
         <div key={f} className={`mt-2.5 rounded-tile border px-3 py-1.5 text-[12px] transition-colors ${p === at ? "border-ink" : "border-border"}`}>
           <span className="block text-[10px] text-ink-muted">{f}</span>
@@ -485,7 +485,7 @@ function AiPanel({ step, phone, addRef }) {
               return (
                 <motion.div key={p.name} initial={{ opacity: 0, y: 14, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: i * 0.12, duration: 0.45, ease }}
                   className={phone ? "flex items-center gap-2.5 rounded-tile border border-border bg-white p-1" : "rounded-[12px] border border-border bg-white p-1.5"}>
-                  <img src={p.img} alt="" className={phone ? "h-9 w-9 shrink-0 rounded-[8px] object-cover" : "aspect-[10/11] w-full rounded-[8px] object-cover"} />
+                  <img src={p.img} alt="" loading="lazy" decoding="async" className={phone ? "h-9 w-9 shrink-0 rounded-[8px] object-cover" : "aspect-[10/11] w-full rounded-[8px] object-cover"} />
                   <div className={phone ? "min-w-0 flex-1" : ""}>
                     <p className="truncate text-[11.5px] font-semibold leading-4">{p.name}</p>
                     <p className="text-[11px] leading-4 text-ink-muted">{p.price}</p>
@@ -533,7 +533,7 @@ function ShopPage({ phone, bag }) {
       <div className={`grid gap-3 ${phone ? "grid-cols-2 gap-2 px-3 pt-2.5" : "grid-cols-3 px-5 pt-3"}`}>
         {tiles.map((p) => (
           <div key={p.name}>
-            <img src={p.img} alt="" loading="lazy" className={`w-full rounded-[10px] object-cover ${phone ? "aspect-[5/4]" : "aspect-[4/3]"}`} />
+            <img src={p.img} alt="" loading="lazy" decoding="async" className={`w-full rounded-[10px] object-cover ${phone ? "aspect-[5/4]" : "aspect-[4/3]"}`} />
             <p className="mt-1.5 truncate text-[12px] font-semibold leading-4">{p.name}</p>
             <p className="text-[11.5px] leading-4 text-ink-muted">{p.price}</p>
           </div>
@@ -698,7 +698,7 @@ function MiniStore({ name, look, accent, layout, phone }) {
           {layout === "grid" ? (
             <motion.div key="grid" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}
               className="relative overflow-hidden" style={{ borderRadius: r.card, ...tr }}>
-              <img src={IMG.hero} alt="" className={`w-full object-cover ${phone ? "h-[200px]" : "h-[230px]"}`} style={{ objectPosition: "center 30%" }} />
+              <img src={IMG.hero} alt="" loading="lazy" decoding="async" className={`w-full object-cover ${phone ? "h-[200px]" : "h-[230px]"}`} style={{ objectPosition: "center 30%" }} />
               <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent" />
               <div className="absolute inset-0 flex flex-col justify-center p-5 text-white">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] opacity-85">New season</p>
@@ -709,7 +709,7 @@ function MiniStore({ name, look, accent, layout, phone }) {
           ) : (
             <motion.div key="ed" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}
               className={`grid items-center gap-4 ${phone ? "" : "grid-cols-2"}`}>
-              <img src={IMG.hero} alt="" className={`w-full object-cover ${phone ? "h-[180px]" : "h-[240px]"}`} style={{ borderRadius: r.card, objectPosition: "center 30%", ...tr }} />
+              <img src={IMG.hero} alt="" loading="lazy" decoding="async" className={`w-full object-cover ${phone ? "h-[180px]" : "h-[240px]"}`} style={{ borderRadius: r.card, objectPosition: "center 30%", ...tr }} />
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>The linen issue</p>
                 <p className={`mt-1.5 leading-[1.08] ${phone ? "text-[22px]" : "text-[28px]"}`} style={H}>Made slowly, worn often.</p>
@@ -723,7 +723,7 @@ function MiniStore({ name, look, accent, layout, phone }) {
         <div className="mt-2.5 flex gap-3">
           {CATS.map(([l, src]) => (
             <span key={l} className="flex flex-col items-center gap-1">
-              <img src={src} alt="" className={`${phone ? "h-12 w-12" : "h-14 w-14"} rounded-full border object-cover`} style={{ borderColor: c.border, ...tr }} />
+              <img src={src} alt="" loading="lazy" decoding="async" className={`${phone ? "h-12 w-12" : "h-14 w-14"} rounded-full border object-cover`} style={{ borderColor: c.border, ...tr }} />
               <span className="text-[10px]" style={{ color: c.muted }}>{l}</span>
             </span>
           ))}
@@ -733,7 +733,7 @@ function MiniStore({ name, look, accent, layout, phone }) {
           {items.map((p, i) => (
             <div key={p.name}>
               <div className="relative overflow-hidden" style={{ borderRadius: r.card, background: c.tile, ...tr }}>
-                <img src={p.img} alt="" className="aspect-[4/5] w-full object-cover" />
+                <img src={p.img} alt="" loading="lazy" decoding="async" width="400" height="500" className="aspect-[4/5] w-full object-cover" />
                 {i === 0 && <span className="absolute left-2 top-2 px-2 py-0.5 text-[9px] font-bold uppercase text-white" style={{ background: accent, borderRadius: r.btn, ...tr }}>New</span>}
                 {i === 2 && <span className="absolute left-2 top-2 px-2 py-0.5 text-[9px] font-bold uppercase text-white" style={{ background: accent, borderRadius: r.btn, ...tr }}>20% off</span>}
                 <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-white/90 text-[#111]"><Heart size={12} /></span>

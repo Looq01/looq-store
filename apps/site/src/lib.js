@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const u = (id, w = 500) => `https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
+const u = (id, w = 400) => `https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
 
 /** Sample product photos used by the animations (a fictional linen label, "Mira Studio"). */
 export const IMG = {
@@ -11,7 +11,7 @@ export const IMG = {
   dress: u("photo-1572804013309-59a88b7e92f1"),
   coat: u("photo-1539533018447-63fcce2678e3"),
   shirt: u("photo-1596755094514-f87e34085b2c"),
-  hero: u("photo-1490481651871-ab68de25d43d", 700),
+  hero: u("photo-1490481651871-ab68de25d43d", 640),
 };
 
 /** Matches a media query and keeps in sync. */

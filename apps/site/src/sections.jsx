@@ -287,6 +287,9 @@ export function Tour() {
   const frame = useRef(null);
   const video = useRef(null);
   const on = useOnScreen(frame, "-30%");
+  const near = useOnScreen(frame, "300px");
+  const [loaded, setLoaded] = useState(false); // the 18 MB video is only fetched once the tour is close to the viewport
+  useEffect(() => { if (near) setLoaded(true); }, [near]);
   const reduced = useReducedMotion();
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -295,7 +298,7 @@ export function Tour() {
     const v = video.current;
     if (!v || failed) return;
     if (on && !paused && !reduced) v.play().catch(() => {}); else v.pause();
-  }, [on, paused, reduced, failed]);
+  }, [on, paused, reduced, failed, loaded]);
   const onErr = () => setTimeout(() => { const v = video.current; if (!v || v.networkState === 3) setFailed(true); }, 0);
   const { scrollYProgress } = useScroll({ target: frame, offset: ["start end", "center center"] });
   const scale = useTransform(scrollYProgress, [0, 1], [0.92, 1]);
@@ -305,11 +308,11 @@ export function Tour() {
         <SectionHead align="center" eyebrow="The tour" title="See it end to end" sub="Set up, branding, the storefront and the AI assistant: the real product, recorded in under a minute." />
         <motion.div ref={frame} style={reduced ? undefined : { scale }} className="relative mx-auto mt-12 aspect-video max-w-[1080px] overflow-hidden rounded-[24px] border border-border bg-white shadow-[0_40px_100px_-40px_rgba(0,0,0,.35)]">
           {failed ? (
-            <img src="/media/looq-store-poster.jpg" alt="looq store admin and storefront" className="h-full w-full object-cover" />
+            <img src="/media/looq-store-poster.jpg" alt="looq store admin and storefront" width="1920" height="1080" loading="lazy" decoding="async" className="h-full w-full object-cover" />
           ) : (
-            <video ref={video} className="h-full w-full object-cover" poster="/media/looq-store-poster.jpg" muted={muted} loop playsInline preload="metadata" aria-label="looq store product tour" onError={onErr}>
-              <source src="/media/looq-store-demo.mp4" type="video/mp4" />
-              <source src="/media/looq-store-demo.webm" type="video/webm" onError={onErr} />
+            <video ref={video} className="h-full w-full object-cover" poster="/media/looq-store-poster.jpg" muted={muted} loop playsInline preload="none" aria-label="looq store product tour" onError={onErr}>
+              {loaded && <source src="/media/looq-store-demo.mp4" type="video/mp4" />}
+              {loaded && <source src="/media/looq-store-demo.webm" type="video/webm" onError={onErr} />}
             </video>
           )}
           {!failed && (
