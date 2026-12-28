@@ -8,9 +8,9 @@ export default function PoweredBy({ className = "" }) {
   const { config } = useStore();
   if (config.whiteLabel === true) return null;
   return (
-    <p className={`inline-flex items-center gap-1.5 text-caption text-ink-muted ${className}`} data-looq-badge="">
+    <a href="https://looqstore.com/?ref=badge" target="_blank" rel="noopener" className={`inline-flex items-center gap-1.5 text-caption text-ink-muted hover:text-ink ${className}`} data-looq-badge="">
       <span aria-hidden="true" className="grid h-4 w-4 place-items-center rounded-[5px] bg-ink text-[10px] font-extrabold leading-none text-bg">l</span>
       <span>Powered by <b className="font-semibold text-ink">looq</b></span>
-    </p>
+    </a>
   );
 }
