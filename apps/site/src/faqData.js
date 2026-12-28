@@ -8,7 +8,7 @@ export const FAQ_CATEGORIES = [
 ];
 
 export const FAQ = [
-  { cat: "start", q: "How do I sign up?", a: "Tap Get started, choose your store name and a shop address, then add your name, email and a password. Next you pay ₹199 to open your shop. You get yourname.looqstore.com for your shop and yourname-admin.looqstore.com for the admin, ready in a minute. Then add your products from the admin: connect a Google Sheet, upload an Excel or CSV file, link your Medusa store, or add them by hand." },
+  { cat: "start", q: "How do I sign up?", a: "Tap Get started, choose your store name and a shop address, then add your name, email and a password. Next you pay ₹199/month + GST to open your shop. You get yourname.looqstore.com for your shop and yourname-admin.looqstore.com for the admin, ready in a minute. Then add your products from the admin: connect a Google Sheet, upload an Excel or CSV file, link your Medusa store, or add them by hand." },
   { cat: "start", q: "Which product sources work?", a: "A Google Sheet, an Excel (.xlsx) file, a CSV file, an existing Medusa backend, or products you add directly in the admin. Google Sheet is the most popular, but you do not need one." },
   { cat: "start", q: "Does looq change my sheet or file?", a: "Your product tabs and files are only read, never edited. With a Google Sheet, orders can be saved to a separate Orders tab so you see everything in one place." },
   { cat: "start", q: "What if my columns are messy?", a: "For sheets, Excel and CSV files, looq maps your columns for you and asks you to confirm anything it isn't sure about. If you rename or remove a column later, it flags it instead of breaking your shop." },
