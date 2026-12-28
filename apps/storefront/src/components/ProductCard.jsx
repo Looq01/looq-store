@@ -129,10 +129,10 @@ function ProductCard({ product, index = 0, priority = false, rail = false, revea
               })
             )}
             <div className="pointer-events-none absolute left-2 top-2 z-[3] flex flex-col items-start gap-1">
-              {soldOut && <span className="rounded-pill bg-ink px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-bg">Sold out</span>}
-              {!soldOut && off > 0 && <span className="rounded-pill bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-accent-ink">{off}% off</span>}
+              {soldOut && <span className="rounded-pill bg-ink px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-bg">Sold out</span>}
+              {!soldOut && off > 0 && <span className="rounded-pill bg-accent px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-accent-ink">{off}% off</span>}
             </div>
-            {ad && <span className="pointer-events-none absolute bottom-2 left-2 z-[3] rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-white backdrop-blur">Ad</span>}
+            {ad && <span className="pointer-events-none absolute bottom-2 left-2 z-[3] rounded-[4px] bg-black/60 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[0.08em] text-white backdrop-blur">Ad</span>}
           </div>
         </motion.div>
       </Link>
@@ -161,7 +161,7 @@ function ProductCard({ product, index = 0, priority = false, rail = false, revea
       {/* text block: info at rest, actions on hover / keyboard focus (both occupy the same grid cell → height = the taller one) */}
       <div className="mt-2.5 grid min-w-0">
         <Link to={url} tabIndex={-1} className={`col-start-1 row-start-1 min-w-0 transition-opacity duration-200 [@media(hover:hover)]:group-focus-within:opacity-0 [@media(hover:hover)]:group-hover:opacity-0`}>
-          {product.brand && <Truncate className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink">{product.brand}</Truncate>}
+          {product.brand && <Truncate className="text-xs font-semibold uppercase tracking-[0.06em] text-ink">{product.brand}</Truncate>}
           <Truncate className="mt-0.5 text-[13px] leading-[18px] text-ink-muted">{product.title}</Truncate>
           <p className="mt-1 flex min-w-0 items-baseline gap-1.5 text-[14px] leading-[18px]">
             <span className="shrink-0 font-semibold text-ink">{varies && "From "}{money(product.price, product.currency)}</span>
@@ -201,14 +201,14 @@ function ProductCard({ product, index = 0, priority = false, rail = false, revea
                     disabled={!v}
                     onClick={() => v && add(v)}
                     aria-label={v ? `Add size ${s} to bag` : `Size ${s} out of stock`}
-                    className={`inline-flex h-7 min-w-[34px] shrink-0 items-center justify-center rounded-tile border px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 ${v ? "border-border bg-surface text-ink hover:border-ink hover:bg-ink hover:text-bg" : "cursor-not-allowed border-dashed border-border text-ink-muted line-through opacity-50"}`}
+                    className={`inline-flex h-7 min-w-[34px] shrink-0 items-center justify-center rounded-tile border px-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 ${v ? "border-border bg-surface text-ink hover:border-ink hover:bg-ink hover:text-bg" : "cursor-not-allowed border-dashed border-border text-ink-muted line-through opacity-50"}`}
                   >
                     {s}
                   </button>
                 );
               })}
               {moreSizes > 0 && (
-                <Link to={url} aria-label={`${moreSizes} more sizes`} className="inline-flex h-7 min-w-[34px] shrink-0 items-center justify-center rounded-tile border border-border px-1.5 text-[11px] font-medium text-ink-muted hover:border-ink hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">+{moreSizes}</Link>
+                <Link to={url} aria-label={`${moreSizes} more sizes`} className="inline-flex h-7 min-w-[34px] shrink-0 items-center justify-center rounded-tile border border-border px-1.5 text-xs font-medium text-ink-muted hover:border-ink hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">+{moreSizes}</Link>
               )}
             </div>
           )}

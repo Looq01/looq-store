@@ -68,7 +68,7 @@ function normalise(r) {
     .filter((a) => a && ["apply_filters", "open_product", "add_to_cart"].includes(a.type) && a.payload && typeof a.payload === "object")
     .slice(0, 4).map((a) => ({ type: a.type, payload: a.payload, label: str(a.label, 80) }));
   const suggestions = (Array.isArray(r.suggestions) ? r.suggestions : []).filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 80)).slice(0, 4);
-  return { content: reply, products, actions, suggestions, mode: r.mode === "llm" ? "llm" : "demo" };
+  return { content: reply, products, actions, suggestions, mode: r.mode === "llm" || r.mode === "ai" ? "llm" : "demo" };
 }
 
 function typeOut(id, final) {

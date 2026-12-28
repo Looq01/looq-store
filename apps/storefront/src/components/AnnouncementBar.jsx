@@ -27,7 +27,7 @@ export default function AnnouncementBar() {
           try { window.sessionStorage.setItem(KEY, text); } catch { /* ignore */ }
           setDismissed(true);
         }}
-        className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-pill text-bg/80 transition-colors hover:bg-bg/15 hover:text-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bg"
+        className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 after:absolute after:-inset-2 after:content-[''] place-items-center rounded-pill text-bg/80 transition-colors hover:bg-bg/15 hover:text-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bg"
       >
         <X size={14} weight="bold" aria-hidden="true" />
       </button>

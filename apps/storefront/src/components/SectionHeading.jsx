@@ -7,7 +7,7 @@ export default function SectionHeading({ eyebrow, title, subtitle, to, cta = "Vi
   return (
     <div className={`mb-5 flex items-end justify-between gap-4 sm:mb-7 ${className}`}>
       <div className="min-w-0">
-        {eyebrow && <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">{eyebrow}</p>}
+        {eyebrow && <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-accent">{eyebrow}</p>}
         <h2 className={`text-[22px] font-extrabold leading-7 tracking-[-0.02em] sm:text-[28px] sm:leading-9 ${ink}`}>{title}</h2>
         {subtitle && <p className={`mt-1 text-body ${inherit ? "opacity-75" : "text-ink-muted"}`}>{subtitle}</p>}
       </div>

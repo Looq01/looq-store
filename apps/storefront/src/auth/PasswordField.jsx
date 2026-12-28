@@ -44,7 +44,7 @@ export default function PasswordField({ label = "Password", value, onChange, err
         autoComplete={autoComplete}
         aria-describedby={meter ? `${id}-rules` : undefined}
         suffix={
-          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="grid h-8 w-8 shrink-0 place-items-center rounded-pill text-ink-muted hover:bg-tile hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="relative grid h-8 w-8 shrink-0 place-items-center after:absolute after:-inset-1.5 after:content-['']  rounded-pill text-ink-muted hover:bg-tile hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
             {show ? <EyeSlash size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
           </button>
         }

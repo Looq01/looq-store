@@ -100,7 +100,7 @@ function Newsletter() {
 }
 
 const Pay = ({ children, title }) => (
-  <span title={title} className="grid h-7 min-w-[2.75rem] place-items-center rounded-[6px] border border-border bg-surface px-2 text-[10px] font-extrabold tracking-wide text-ink-muted">{children}</span>
+  <span title={title} className="grid h-7 min-w-[2.75rem] place-items-center rounded-[6px] border border-border bg-surface px-2 text-xs font-extrabold tracking-wide text-ink-muted">{children}</span>
 );
 const MastercardMark = () => (
   <svg width="26" height="16" viewBox="0 0 26 16" role="img" aria-label="Mastercard"><circle cx="9" cy="8" r="7" fill="#eb001b" fillOpacity=".85" /><circle cx="17" cy="8" r="7" fill="#f79e1b" fillOpacity=".85" /></svg>
@@ -193,7 +193,7 @@ export default function Footer() {
             {methods.includes("cod") && <li><Pay title="Cash on delivery">COD</Pay></li>}
             {(methods.includes("mock") || methods.includes("razorpay")) && (
               <>
-                <li><Pay title="Visa"><span className="text-[11px] italic text-[#1a1f71]">VISA</span></Pay></li>
+                <li><Pay title="Visa"><span className="text-xs italic text-[#1a1f71]">VISA</span></Pay></li>
                 <li><Pay title="Mastercard"><MastercardMark /></Pay></li>
               </>
             )}

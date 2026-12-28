@@ -28,7 +28,7 @@ function MiniProductCard({ product, onNavigate }) {
       <Link to={url} onClick={onNavigate} className="block rounded-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
         <StoreImg src={product.images?.[0]} alt="" ratio="3/4" maxWidth={160} sizes="160px" className="rounded-tile" />
         <Truncate className="mt-2 text-[13px] leading-[18px] text-ink">{product.title}</Truncate>
-        <p className="mt-0.5 flex items-baseline gap-1.5 text-[13px]"><span className="font-semibold text-ink">{varies && "From "}{money(product.price, product.currency)}</span>{off > 0 && <span className="text-[11px] text-ink-muted line-through">{money(product.compareAtPrice, product.currency)}</span>}</p>
+        <p className="mt-0.5 flex items-baseline gap-1.5 text-[13px]"><span className="font-semibold text-ink">{varies && "From "}{money(product.price, product.currency)}</span>{off > 0 && <span className="text-xs text-ink-muted line-through">{money(product.compareAtPrice, product.currency)}</span>}</p>
       </Link>
       <button type="button" disabled={soldOut} onClick={add} aria-label={soldOut ? `${product.title} is sold out` : direct ? `Add ${product.title} to bag` : `Choose options for ${product.title}`}
         className="mt-2 inline-flex h-8 items-center justify-center gap-1 rounded-tile border border-border bg-surface text-[12px] font-semibold text-ink hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-45">

@@ -90,7 +90,7 @@ function DeliveryCheck({ cod }) {
   return (
     <section aria-label="Delivery options" className="rounded-card border border-border p-4">
       <h2 className="flex items-center gap-2 text-label font-semibold uppercase tracking-[0.06em] text-ink"><Truck size={18} aria-hidden="true" /> Delivery options</h2>
-      <form onSubmit={submit} noValidate className="mt-3 flex items-start gap-2">
+      <form onSubmit={submit} noValidate className="mt-3 flex min-w-0 items-start gap-2">
         <Input
           aria-label="PIN code"
           inputMode="numeric"
@@ -100,6 +100,7 @@ function DeliveryCheck({ cod }) {
           value={pin}
           onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); if (error) setError(""); }}
           error={error}
+          className="min-w-0 flex-1"
         />
         <Button type="submit" variant="secondary" size="lg" className="shrink-0">Check</Button>
       </form>

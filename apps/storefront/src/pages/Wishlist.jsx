@@ -96,7 +96,7 @@ function WishlistCard({ product }) {
         <Link to={url} className="block rounded-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
           <div ref={photo} className="relative aspect-[3/4] w-full overflow-hidden rounded-tile bg-tile">
             <StoreImg src={product.images?.[0]} alt={product.title} ratio={null} maxWidth={400} imgClassName={soldOut ? "opacity-70" : ""} />
-            {soldOut && <span className="absolute left-2 top-2 rounded-pill bg-ink px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-bg">Sold out</span>}
+            {soldOut && <span className="absolute left-2 top-2 rounded-pill bg-ink px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-bg">Sold out</span>}
           </div>
         </Link>
         <button
@@ -109,7 +109,7 @@ function WishlistCard({ product }) {
         </button>
       </div>
       <div className="mt-2.5 min-w-0">
-        {product.brand && <Truncate className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink">{product.brand}</Truncate>}
+        {product.brand && <Truncate className="text-xs font-semibold uppercase tracking-[0.06em] text-ink">{product.brand}</Truncate>}
         <Truncate className="mt-0.5 text-[13px] leading-[18px] text-ink-muted">{product.title}</Truncate>
         <p className="mt-1 flex min-w-0 items-baseline gap-1.5 text-[14px] leading-[18px]">
           <span className="shrink-0 font-semibold text-ink">{money(product.price, product.currency)}</span>
@@ -155,7 +155,7 @@ export default function Wishlist() {
       </header>
 
       {ids.length === 0 ? (
-        <EmptyState icon={Heart} title="Your wishlist is empty" description="Tap the heart on any product to save it here for later." actionLabel="Start shopping" onAction={() => navigate("/shop")} />
+        <EmptyState as="h2" icon={Heart} title="Your wishlist is empty" description="Tap the heart on any product to save it here for later." actionLabel="Start shopping" onAction={() => navigate("/shop")} />
       ) : loading && items.length === 0 ? (
         <div data-density={density} className="ls-grid" role="status" aria-label="Loading your wishlist">
           {Array.from({ length: Math.min(ids.length, 8) }, (_, i) => <CardSkeleton key={i} />)}

@@ -219,7 +219,7 @@ export default function Listing() {
         <div className="sticky z-30 -mx-4 flex items-center gap-x-3 border-y border-border bg-bg/95 px-4 py-2.5 backdrop-blur transition-[top] duration-300 ease-ls-out md:-mx-6 md:px-6 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-3 lg:backdrop-blur-none" style={{ top: "var(--ls-sticky-top, 0px)" }}>
           {filterable && !desktop && (
             <Button variant="secondary" size="md" icon={FunnelSimple} onClick={() => setSheet(true)} aria-haspopup="dialog" className="shrink-0">
-              Filters{n > 0 && <span className="ml-0.5 grid h-5 min-w-5 place-items-center rounded-pill bg-ink px-1.5 text-[11px] font-semibold leading-none text-bg" aria-label={`${n} applied`}>{n}</span>}
+              Filters{n > 0 && <span className="ml-0.5 grid h-5 min-w-5 place-items-center rounded-pill bg-ink px-1.5 text-xs font-semibold leading-none text-bg" aria-label={`${n} applied`}>{n}</span>}
             </Button>
           )}
           {tablet && <SearchBox className="min-w-0 flex-1" />}

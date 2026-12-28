@@ -53,6 +53,16 @@ export default function Layout() {
   const navRef = useRef(navType);
   navRef.current = navType;
   useScrollMemory(location, navType);
+  // sample shops and the demo shop must not be indexed
+  const noindex = !!getTenant()?.sampleData || getTenant()?.slug === "demo" || window.location.hostname.split(".")[0] === "demo";
+  useEffect(() => {
+    if (!noindex) return undefined;
+    const el = document.createElement("meta");
+    el.name = "robots";
+    el.content = "noindex";
+    document.head.appendChild(el);
+    return () => el.remove();
+  }, [noindex]);
 
   if (!ready) {
     return (
@@ -69,7 +79,8 @@ export default function Layout() {
           <p className="text-[20px] font-extrabold tracking-[-0.04em]">looq<span className="text-accent">.</span> <span className="font-semibold text-ink-muted">store</span></p>
           <h1 className="mt-6 text-[30px] font-extrabold leading-tight tracking-[-0.03em]">This shop is opening soon</h1>
           <p className="mt-3 text-body text-ink-muted">The owner is still setting up <span className="font-semibold text-ink">{typeof window !== "undefined" ? window.location.host : "this shop"}</span>. Please check back a little later.</p>
-          <div className="mt-6 flex justify-center">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={() => window.location.reload()} className="inline-flex h-12 items-center rounded-pill bg-ink px-6 text-[15px] font-semibold text-bg hover:opacity-90">Check again</button>
             <a href="https://looqstore.com/" className="inline-flex h-12 items-center rounded-pill border border-border px-6 text-[15px] font-semibold text-ink hover:bg-tile">Go to looqstore.com</a>
           </div>
         </div>
@@ -103,7 +114,7 @@ export default function Layout() {
         </div>
       )}
       {getTenant()?.sampleData && (
-        <div className="bg-ink px-4 py-2 text-center text-caption text-bg">
+        <div className="bg-ink px-4 py-2 text-center text-caption leading-snug text-bg">
           This shop is still being set up: the products shown are <span className="font-semibold">samples</span> and can't be ordered yet.
         </div>
       )}

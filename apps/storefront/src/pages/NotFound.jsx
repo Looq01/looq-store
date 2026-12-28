@@ -9,7 +9,7 @@ export default function NotFound() {
   usePageTitle("Page not found");
   return (
     <Container className="py-16 sm:py-24">
-      <EmptyState icon={Compass} title="Page not found" description="The page you're looking for doesn't exist or has moved." actionLabel="Back to home" onAction={() => navigate("/")} />
+      <EmptyState as="h1" icon={Compass} title="Page not found" description="The page you're looking for doesn't exist or has moved." actionLabel="Back to home" onAction={() => navigate("/")} />
     </Container>
   );
 }

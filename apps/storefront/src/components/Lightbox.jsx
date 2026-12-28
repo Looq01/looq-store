@@ -67,7 +67,7 @@ export default function Lightbox({ images, index, onIndex, onClose, title = "Pro
   };
 
   return createPortal(
-    <div ref={panel} role="dialog" aria-modal="true" aria-label={`${title} photos`} className="fixed inset-0 z-[10030] flex flex-col bg-black/95 font-inter text-white">
+    <div ref={panel} role="dialog" aria-modal="true" aria-label={`${title} photos`} className="fixed inset-0 z-[10045] flex flex-col bg-black/95 font-inter text-white">
       <div className="flex shrink-0 items-center justify-between px-4 py-3 md:px-6">
         <p className="text-label text-white/80" aria-live="polite">{index + 1} / {n}</p>
         <button ref={closeBtn} type="button" onClick={onClose} aria-label="Close photo viewer" className="grid h-11 w-11 place-items-center rounded-pill bg-white/10 transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">

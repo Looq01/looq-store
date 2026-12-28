@@ -44,7 +44,7 @@ export default function Sheet({ open, onClose, title, children, footer, height =
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[10020] flex items-end justify-center font-inter">
+        <div className="fixed inset-0 z-[10045] flex items-end justify-center font-inter">
           <motion.div className="absolute inset-0 bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.2 }} onClick={onClose} aria-hidden="true" />
           <motion.div
             ref={panel}

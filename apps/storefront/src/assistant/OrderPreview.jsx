@@ -34,7 +34,7 @@ export default function OrderPreview({ onNavigate }) {
       <button type="button" onClick={() => { onNavigate?.(); navigate("/checkout"); }} className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-tile bg-ink px-3.5 py-1.5 text-[13px] font-semibold text-bg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
         <PaperPlaneTilt size={15} aria-hidden="true" /> Review and order
       </button>
-      <p className="mt-1.5 text-[11px] leading-4 text-ink-muted">I can't send or pay for you. You confirm on the next page.</p>
+      <p className="mt-1.5 text-xs leading-4 text-ink-muted">I can't send or pay for you. You confirm on the next page.</p>
     </section>
   );
 }

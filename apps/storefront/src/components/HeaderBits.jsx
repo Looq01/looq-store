@@ -8,7 +8,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { useWishlist } from "../store/WishlistProvider";
 
 const base =
-  "relative inline-flex h-10 min-w-10 shrink-0 flex-col items-center justify-center gap-0.5 rounded-pill text-ink transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg lg:h-auto lg:min-w-[64px] lg:rounded-tile lg:px-3 lg:py-1.5";
+  "relative inline-flex h-10 min-w-10 shrink-0 after:absolute after:-inset-0.5 after:content-[''] flex-col items-center justify-center gap-0.5 rounded-pill text-ink transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg lg:h-auto lg:min-w-[64px] lg:rounded-tile lg:px-3 lg:py-1.5";
 
 function Body({ Icon, label, badge = 0, weight }) {
   return (
@@ -16,12 +16,12 @@ function Body({ Icon, label, badge = 0, weight }) {
       <span className="relative grid place-items-center">
         <Icon size={22} weight={weight} aria-hidden="true" />
         {badge > 0 && (
-          <span aria-hidden="true" className="absolute -right-2 -top-1.5 grid min-w-[18px] place-items-center rounded-pill bg-accent px-1 font-inter text-[10px] font-semibold leading-[18px] text-accent-ink">
+          <span aria-hidden="true" className="absolute -right-2 -top-1.5 grid min-w-[18px] place-items-center rounded-pill bg-accent px-1 font-inter text-xs font-semibold leading-[18px] text-accent-ink">
             {badge > 9 ? "9+" : badge}
           </span>
         )}
       </span>
-      <span className="hidden text-[11px] font-medium leading-3 lg:block">{label}</span>
+      <span className="hidden text-xs font-medium leading-3 lg:block">{label}</span>
     </>
   );
 }

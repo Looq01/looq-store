@@ -219,7 +219,7 @@ export default function AssistantPanel() {
             <header className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-3">
               <span className="grid h-8 w-8 place-items-center rounded-pill bg-ink text-bg" aria-hidden="true"><Sparkle size={16} weight="fill" /></span>
               <div className="min-w-0 flex-1">
-                <h2 className="flex items-center gap-2 text-title leading-6">Ask AI {demo && <span className="rounded-pill border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-ink-muted" title="Rule-based answers from the catalogue; no language model is connected">Demo AI</span>}</h2>
+                <h2 className="flex items-center gap-2 text-title leading-6">Ask AI {demo && <span className="rounded-pill border border-border px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted" title="Rule-based answers from the catalogue; no language model is connected">Demo AI</span>}</h2>
               </div>
               {messages.length > 0 && <button type="button" onClick={clearAssistant} aria-label="Clear chat" title="Clear chat" className="grid h-9 w-9 place-items-center rounded-pill text-ink-muted hover:bg-tile hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"><Trash size={18} aria-hidden="true" /></button>}
               <button type="button" onClick={closeAssistant} aria-label="Close assistant" className="grid h-9 w-9 place-items-center rounded-pill text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"><X size={20} aria-hidden="true" /></button>
@@ -260,7 +260,7 @@ export default function AssistantPanel() {
                   <button type="submit" disabled={!text.trim()} aria-label="Send" title="Send" className="grid h-10 w-10 shrink-0 place-items-center rounded-pill bg-ink text-bg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-35"><ArrowUp size={18} weight="bold" aria-hidden="true" /></button>
                 )}
               </form>
-              <p className="mt-2 text-center text-[11px] leading-4 text-ink-muted">AI can make mistakes; check details on the product page. Only your message and the page you're on are shared.</p>
+              <p className="mt-2 text-center text-xs leading-4 text-ink-muted">AI can make mistakes; check details on the product page. Only your message and the page you're on are shared.</p>
             </div>
           </motion.section>
         </div>

@@ -58,7 +58,7 @@ export default function AuthShell({ title, subtitle, children, footer, perks }) 
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
           <div className="absolute inset-x-0 bottom-0 p-8">
             <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/80">{config.storeName}</p>
-            <h2 className="mt-2 max-w-sm text-[26px] font-extrabold leading-8 tracking-[-0.02em] text-white">An account makes the next order quicker.</h2>
+            <p className="mt-2 max-w-sm text-[26px] font-extrabold leading-8 tracking-[-0.02em] text-white">An account makes the next order quicker.</p>
             <div className="mt-6"><Perks items={perks} light /></div>
           </div>
         </aside>

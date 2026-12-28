@@ -11,7 +11,7 @@ export default function Summary({ deliveryFee, total, currency }) {
           <li key={l.variantId} className="flex items-center gap-3">
             <span className="relative block w-14 shrink-0">
               <StoreImg src={l.image} alt="" ratio="3/4" maxWidth={64} sizes="64px" className="rounded-tile" />
-              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-pill bg-ink px-1 text-[11px] font-semibold text-bg" aria-label={`Quantity ${l.qty}`}>{l.qty}</span>
+              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-pill bg-ink px-1 text-xs font-semibold text-bg" aria-label={`Quantity ${l.qty}`}>{l.qty}</span>
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-label font-medium text-ink">{l.title}</p>

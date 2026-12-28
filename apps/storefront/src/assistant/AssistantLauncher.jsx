@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Sparkle } from "@phosphor-icons/react";
 import { openAssistant, useAssistant } from "./store";
+import { useAds } from "../ads/AdsProvider";
 
 const loadPanel = () => import("./AssistantPanel");
 const Panel = lazy(loadPanel);
@@ -12,9 +13,10 @@ export default function AssistantLauncher() {
   const open = useAssistant((s) => s.open);
   const ever = useAssistant((s) => s.everOpened);
   const reduced = useReducedMotion();
+  const { bannerVisible } = useAds(); // the cookie bar covers the launcher on phones: wait until it is answered
   const { pathname } = useLocation();
   // Out of the way where people are typing or paying: checkout, cart and the sign-in pages.
-  const hidden = /^\/(checkout|cart|login|signup|forgot|reset|verify|auth)(\/|$)/.test(pathname);
+  const hidden = bannerVisible || /^\/(checkout|cart|login|signup|forgot|reset|verify|auth)(\/|$)/.test(pathname);
   const onProduct = pathname.startsWith("/product/");
   return (
     <>
