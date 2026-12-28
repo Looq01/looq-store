@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, CheckCircle, SpinnerGap, X } from "@phosphor-icons/react";
 import { API_URL, SUPPORT_EMAIL, useMedia } from "./lib";
-import { SignupForm } from "./Signup";
+import { SignupForm, unwrap } from "./Signup";
 import { closeOverlay, getServerState, getState, lastShop, openLogin, openSignup, rememberShop, subscribe } from "./signupStore";
 import { ease } from "./ui";
 import { GoogleButton, OrDivider } from "./GoogleButton";
@@ -29,10 +29,20 @@ function Modal({ open, labelledBy, trigger, onClose, children }) {
       if (!el || el.contains(document.activeElement)) return;
       (el.querySelector("[data-autofocus]") || el.querySelector("input") || el.querySelector(FOCUSABLE) || el).focus();
     }, 40);
+    // the content swaps (email <-> Google, the done screen, "message sent"): the focused button disappears and focus would fall to <body>
+    let mo;
+    const refocus = () => {
+      const el = panel.current;
+      if (!el || el.contains(document.activeElement)) return;
+      (el.querySelector("#overlay-title[tabindex]") || el.querySelector("[data-autofocus]") || el.querySelector(FOCUSABLE) || el).focus();
+    };
+    const t2 = setTimeout(() => { if (panel.current) { mo = new MutationObserver(() => setTimeout(refocus, 0)); mo.observe(panel.current, { childList: true, subtree: true }); } }, 60);
     const esc = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } };
     window.addEventListener("keydown", esc, true);
     return () => {
       clearTimeout(t);
+      clearTimeout(t2);
+      mo?.disconnect();
       window.removeEventListener("keydown", esc, true);
       root.style.overflow = before;
       const el = prev.current;
@@ -105,8 +115,8 @@ function LoginForm() {
       const timer = setTimeout(() => ctrl.abort(), 5000);
       const res = await fetch(`${API_URL}/api/platform/subdomain-check?name=${encodeURIComponent(slug)}`, { signal: ctrl.signal });
       clearTimeout(timer);
-      const j = await res.json().catch(() => null);
-      if (res.ok && j && typeof j.available === "boolean" && j.available === true) exists = false;
+      const d = unwrap(await res.json().catch(() => null));
+      if (res.ok && d && d.available === true) exists = false;
     } catch { /* offline or slow: carry on */ }
     if (!exists) { setPending(false); setMissing(true); setError("No shop at that address. Check the spelling or"); return; }
     rememberShop(slug);
@@ -117,7 +127,7 @@ function LoginForm() {
   return (
     <div>
       <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">Shop owners</p>
-      <h2 id="overlay-title" className="mt-1 pr-10 text-[28px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[32px]">Go to your shop admin</h2>
+      <h2 id="overlay-title" tabIndex={-1} className="mt-1 pr-10 text-[28px] font-extrabold leading-tight tracking-[-0.03em] outline-none sm:text-[32px]">Go to your shop admin</h2>
       <p className="mt-2 text-[15px] leading-6 text-ink-muted">Enter your shop address and we'll take you to your admin sign-in.</p>
       <form onSubmit={submit} noValidate className="mt-6">
         <label htmlFor="login-shop" className="mb-1.5 block text-[14px] font-semibold text-ink">Your shop address<span className="text-accent" aria-hidden="true"> *</span></label>
@@ -162,6 +172,8 @@ function ContactForm({ topic: initialTopic }) {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [sent, setSent] = useState(null);
+  const errRef = useRef(null);
+  const fail = (msg) => { setError(msg); setTimeout(() => errRef.current?.focus(), 0); }; // the error summary takes focus so it is read out
   const len = message.trim().length;
   const ready = name.trim().length > 0 && /\S+@\S+\.\S+/.test(email.trim()) && len >= MIN_MSG && len <= MAX_MSG;
   const fe = (k) => (fieldErrors[k] && fieldErrors[k][0]) || "";
@@ -174,7 +186,7 @@ function ContactForm({ topic: initialTopic }) {
     if (!/\S+@\S+\.\S+/.test(email.trim())) local.email = ["Enter a valid email address."];
     if (len < MIN_MSG) local.message = [`Write at least ${MIN_MSG} characters.`];
     if (len > MAX_MSG) local.message = [`Keep it under ${MAX_MSG} characters.`];
-    if (Object.keys(local).length) { setFieldErrors(local); setError("Please check the highlighted fields."); return; }
+    if (Object.keys(local).length) { setFieldErrors(local); fail("Please check the highlighted fields."); return; }
     setPending(true); setError(""); setFieldErrors({});
     try {
       const res = await fetch(`${API_URL}/api/platform/contact`, {
@@ -185,12 +197,12 @@ function ContactForm({ topic: initialTopic }) {
       const j = await res.json().catch(() => null);
       if (res.ok && j && j.ok) { setSent({ name: name.trim(), email: email.trim() }); return; }
       const err = j?.error || {};
-      if (res.status === 422 && err.details?.fieldErrors) { setFieldErrors(err.details.fieldErrors); setError("Please check the highlighted fields."); }
-      else if (res.status === 429) setError("Too many messages from this network. Try again in an hour.");
-      else if (res.status === 503) setError(err.message || "Contact is unavailable right now. Please try again later.");
-      else setError(err.message || `Something went wrong. Email us at ${SUPPORT_EMAIL}.`);
+      if (res.status === 422 && err.details?.fieldErrors) { setFieldErrors(err.details.fieldErrors); fail("Please check the highlighted fields."); }
+      else if (res.status === 429) fail("Too many messages from this network. Try again in an hour.");
+      else if (res.status === 503) fail(err.message || "Contact is unavailable right now. Please try again later.");
+      else fail(err.message || `Something went wrong. Email us at ${SUPPORT_EMAIL}.`);
     } catch {
-      setError(`Couldn't reach looq store. Email us at ${SUPPORT_EMAIL}.`);
+      fail(`Couldn't reach looq store. Email us at ${SUPPORT_EMAIL}.`);
     } finally {
       setPending(false);
     }
@@ -209,7 +221,7 @@ function ContactForm({ topic: initialTopic }) {
   return (
     <div>
       <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">Contact us</p>
-      <h2 id="overlay-title" className="mt-1 pr-10 text-[28px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[32px]">How can we help?</h2>
+      <h2 id="overlay-title" tabIndex={-1} className="mt-1 pr-10 text-[28px] font-extrabold leading-tight tracking-[-0.03em] outline-none sm:text-[32px]">How can we help?</h2>
       <p className="mt-2 text-[15px] leading-6 text-ink-muted">Write to us and we'll reply by email.</p>
       <form onSubmit={submit} noValidate className="mt-5 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -241,7 +253,7 @@ function ContactForm({ topic: initialTopic }) {
         <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
           <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label>
         </div>
-        <div role="alert" aria-live="assertive">
+        <div ref={errRef} tabIndex={-1} role="alert" aria-live="assertive" className="outline-none">
           {error && <p className="rounded-tile border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-5 text-danger">{error}</p>}
         </div>
         <button type="submit" disabled={pending} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">

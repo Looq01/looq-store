@@ -11,7 +11,7 @@ const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/
 const cleanSlug = (s) => slugify(s).replace(/-+$/, "");
 
 /** The API answers with the payload itself; tolerate a `{ data }` envelope too. */
-const unwrap = (j) => (j && typeof j === "object" && "data" in j && j.data && typeof j.data === "object" ? j.data : j);
+export const unwrap = (j) => (j && typeof j === "object" && "data" in j && j.data && typeof j.data === "object" ? j.data : j);
 
 const field = "h-12 w-full rounded-tile border border-border bg-white px-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-muted/60 focus:border-ink";
 const label = "mb-1.5 block text-[14px] font-semibold text-ink";
@@ -29,13 +29,15 @@ function Header() {
 
 function Done({ result, email, H }) {
   const { storefrontUrl, adminUrl, verificationRequired } = result;
+  const head = useRef(null);
+  useEffect(() => { head.current?.focus(); }, []); // the form just disappeared: put focus on the new screen's heading
   if (verificationRequired) {
     // pay-first: nothing exists yet. The e-mail link leads to checkout; the shop is created once the payment is confirmed.
     const address = (() => { try { return new URL(storefrontUrl).host; } catch { return storefrontUrl; } })();
     return (
       <div className="text-center">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ink/5 text-ink"><EnvelopeSimple size={30} weight="fill" aria-hidden="true" /></span>
-        <H id="overlay-title" className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Check your email</H>
+        <H ref={head} tabIndex={-1} id="overlay-title" className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em] outline-none sm:text-[34px]">Check your email</H>
         <p className="mt-3 text-[15px] leading-6 text-ink-muted">We sent a link to <span className="break-all font-semibold text-ink">{email}</span>. Open it to confirm your e-mail, then pay for your first month and your shop goes live.</p>
         <div className="mt-6 rounded-tile border border-border bg-tile/60 px-4 py-3 text-left">
           <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-muted">Held for you</p>
@@ -48,7 +50,7 @@ function Done({ result, email, H }) {
   return (
     <div className="text-center">
       <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/10 text-success"><CheckCircle size={32} weight="fill" aria-hidden="true" /></span>
-      <H id="overlay-title" className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Your shop is ready</H>
+      <H ref={head} tabIndex={-1} id="overlay-title" className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em] outline-none sm:text-[34px]">Your shop is ready</H>
       <p className="mt-3 text-[15px] leading-6 text-ink-muted">Sign in with the email and password you just chose. Then add your products from the admin: a Google Sheet, an Excel or CSV file, your Medusa store, or by hand.</p>
       <dl className="mt-6 space-y-3 text-left">
         {[["Your shop", storefrontUrl], ["Your admin", adminUrl]].map(([t, u]) => (
@@ -81,6 +83,17 @@ export function SignupForm({ modal = false }) {
   const [fieldErrors, setFieldErrors] = useState({});
   const [result, setResult] = useState(null);
   const seq = useRef(0);
+  const errRef = useRef(null);
+  const headRef = useRef(null);
+  const pre = modal ? "m-" : "";
+  const fail = (msg) => { setError(msg); setTimeout(() => errRef.current?.focus(), 0); }; // the error summary takes focus so it is read out
+
+  // moving between "Google" and "email" removes the button that had focus: put it on the first field / the heading instead
+  const firstMethod = useRef(true);
+  useEffect(() => {
+    if (firstMethod.current) { firstMethod.current = false; return; }
+    if (method === "email") document.getElementById(`${pre}name`)?.focus(); else headRef.current?.focus();
+  }, [method]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // debounced availability check
   useEffect(() => {
@@ -127,9 +140,9 @@ export function SignupForm({ modal = false }) {
   const googleReady = storeName.trim().length >= 2 && slug.length >= 3 && check.state !== "taken";
   function googleSignup() {
     setError(""); setNotice(""); setFieldErrors({});
-    if (storeName.trim().length < 2) { setFieldErrors({ storeName: ["Add a store name first."] }); return; }
-    if (slug.length < 3) { setError("Pick a shop address first (at least 3 letters or numbers)."); return; }
-    if (check.state === "taken") { setError("That address is taken. Pick another one first."); return; }
+    if (storeName.trim().length < 2) { setFieldErrors({ storeName: ["Add a store name first."] }); document.getElementById(`${pre}storeName`)?.focus(); return; }
+    if (slug.length < 3) { fail("Pick a shop address first (at least 3 letters or numbers)."); return; }
+    if (check.state === "taken") { fail("That address is taken. Pick another one first."); return; }
     rememberShop(slug);
     window.location.assign(`${API_URL}/api/platform/google/start?${new URLSearchParams({ store: storeName.trim(), subdomain: slug })}`);
   }
@@ -148,26 +161,26 @@ export function SignupForm({ modal = false }) {
       const j = await res.json().catch(() => null);
       if (res.ok) {
         const d = unwrap(j);
-        if (d?.storefrontUrl && d?.adminUrl) { setResult(d); rememberShop(slug); if (!modal) window.scrollTo(0, 0); } else setError("Something went wrong. Try again in a minute.");
+        if (d?.storefrontUrl && (d?.adminUrl || d?.verificationRequired)) { setResult(d); rememberShop(slug); if (!modal) window.scrollTo(0, 0); } else fail("Something went wrong. Try again in a minute.");
       } else {
         const err = j?.error || {};
         if (err.code === "subdomain_taken") {
           const s = err.details?.suggestion;
           setCheck({ state: "taken", slug, suggestion: s });
-          setError(s ? `That address is taken. Try ${s}.looqstore.com.` : "That address is taken. Try another one.");
+          fail(s ? `That address is taken. Try ${s}.looqstore.com.` : "That address is taken. Try another one.");
         } else if (err.code === "validation_failed" && err.details?.fieldErrors) {
           setFieldErrors(err.details.fieldErrors);
-          setError("Please check the highlighted fields.");
+          fail("Please check the highlighted fields.");
         } else if (err.code === "rate_limited") {
-          setError("Too many tries. Please wait a few minutes and try again.");
+          fail("Too many attempts — please try again in an hour.");
         } else if (res.status === 404) {
-          setError("Sign-up isn't open yet. Please check back soon.");
+          fail("Sign-up isn't open yet. Please check back soon.");
         } else {
-          setError(err.message || "Something went wrong. Try again in a minute.");
+          fail(err.message || "Something went wrong. Try again in a minute.");
         }
       }
     } catch {
-      setError(NETWORK_ERROR);
+      fail(NETWORK_ERROR);
     } finally {
       setPending(false);
     }
@@ -185,15 +198,14 @@ export function SignupForm({ modal = false }) {
   else if (check.state === "error") status = <span className="text-ink-muted">Couldn't check this address right now. You can still submit.</span>;
   else if (subdomain && slug.length < 3) status = <span className="text-ink-muted">Use at least 3 letters or numbers.</span>;
 
-  const pre = modal ? "m-" : "";
   return (
     <>
 {result ? <Done result={result} email={email.trim()} H={H} /> : (
             <>
               <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">Get started</p>
-              <H id="overlay-title" className="mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">Create your shop</H>
-              <p className="mt-2 text-[15px] leading-6 text-ink-muted">Pick a name and an address. Then pay ₹199 a month to open your shop. Cancel any time.</p>
-              {notice && <p role="alert" className="mt-4 rounded-tile border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-5 text-danger">{notice}</p>}
+              <H ref={headRef} tabIndex={-1} id="overlay-title" className="mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.03em] outline-none sm:text-[34px]">Create your shop</H>
+              <p className="mt-2 text-[15px] leading-6 text-ink-muted">Pick a name and an address. Then pay ₹199/month + GST to open your shop. Cancel any time.</p>
+              <div role="alert">{notice && <p className="mt-4 rounded-tile border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-5 text-danger">{notice}</p>}</div>
               <form onSubmit={submit} noValidate className="mt-6 space-y-4">
                 <div>
                   <label htmlFor={`${pre}storeName`} className={label}>Store name<span className="text-accent" aria-hidden="true"> *</span></label>
@@ -210,7 +222,7 @@ export function SignupForm({ modal = false }) {
                 </div>
                 {method !== "email" ? (
                   <>
-                    <div role="alert" aria-live="assertive">
+                    <div ref={errRef} tabIndex={-1} role="alert" aria-live="assertive" className="outline-none">
                   {error && <p className="rounded-tile border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-5 text-danger">{error}</p>}
                 </div>
                                     <div className="space-y-3">
@@ -239,7 +251,7 @@ export function SignupForm({ modal = false }) {
                   </div>
                   <p id={`${pre}pw-hint`} className={`mt-1 text-[13px] ${fe("password") ? "text-danger" : "text-ink-muted"}`}>{fe("password") || `Use at least ${MIN_PASSWORD} characters.`}</p>
                 </div>
-                <div role="alert" aria-live="assertive">
+                <div ref={errRef} tabIndex={-1} role="alert" aria-live="assertive" className="outline-none">
                   {error && <p className="rounded-tile border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-5 text-danger">{error}</p>}
                 </div>
                                 <button type="submit" disabled={pending || !canSubmit} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
