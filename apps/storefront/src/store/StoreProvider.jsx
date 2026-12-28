@@ -93,7 +93,16 @@ const isLocalOrigin = (o) => { try { const h = new URL(o).hostname; return h ===
  */
 const PREVIEW_PARENT = typeof window !== "undefined" && window.parent !== window && new URLSearchParams(window.location.search).get("lsPreview") === "1" ? parentOrigin() : "";
 /** This shop's own admin: <slug>.<domain> is driven by https://<slug>-admin.<domain> (exact origin, never a wildcard). */
-const SELF_ADMIN = (() => { if (typeof window === "undefined") return ""; const p = window.location.hostname.split("."); return p.length > 2 ? `https://${p[0]}-admin.${p.slice(1).join(".")}` : ""; })();
+const PLATFORM_DOMAIN = String(import.meta.env.VITE_PLATFORM_DOMAIN || "looqstore.com").trim().toLowerCase();
+/** Only hosts under the platform domain qualify (a custom domain like shop.co.uk must never trust shop-admin.co.uk, which anyone could register). */
+const SELF_ADMIN = (() => {
+  if (typeof window === "undefined") return "";
+  const host = window.location.hostname.toLowerCase();
+  const suffix = `.${PLATFORM_DOMAIN}`;
+  if (!host.endsWith(suffix)) return "";
+  const label = host.slice(0, -suffix.length);
+  return label && label !== "www" && !label.includes(".") ? `https://${label}-admin${suffix}` : "";
+})();
 const PREVIEW = !!PREVIEW_PARENT && (ADMIN_ORIGINS.includes(PREVIEW_PARENT) || PREVIEW_PARENT === SELF_ADMIN || isLocalOrigin(PREVIEW_PARENT));
 
 export default function StoreProvider({ children }) {
@@ -169,12 +178,14 @@ export default function StoreProvider({ children }) {
   /* ---------- live updates (SSE) ---------- */
   const live = backendInfo.caps?.live !== false;
   useEffect(() => {
-    if (typeof EventSource === "undefined" || !live) return undefined;
+    // /api/events is admin-only: anonymous shoppers would just collect 401s, so only the admin live preview listens
+    if (typeof EventSource === "undefined" || !live || !PREVIEW) return undefined;
     let es;
     let retry;
     let delay = 1000;
     let burst;
     let closed = false;
+    let opened = false;
     const refresh = (stock) => {
       clearTimeout(burst); // coalesce bursts (imports emit many events)
       burst = setTimeout(() => {
@@ -187,7 +198,7 @@ export default function StoreProvider({ children }) {
     const connect = () => {
       if (closed) return;
       es = new EventSource(eventsUrl());
-      es.onopen = () => { delay = 1000; };
+      es.onopen = () => { opened = true; delay = 1000; };
       es.onmessage = (e) => {
         let ev;
         try { ev = JSON.parse(e.data); } catch { return; }
@@ -196,7 +207,8 @@ export default function StoreProvider({ children }) {
       };
       es.onerror = () => {
         es.close();
-        if (closed) return;
+        // never connected (401/403 look like this: EventSource can't see the status): give up instead of retrying forever
+        if (closed || !opened) return;
         retry = setTimeout(connect, delay);
         delay = Math.min(delay * 2, 30000);
       };
