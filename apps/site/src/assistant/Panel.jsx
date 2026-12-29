@@ -190,8 +190,17 @@ export default function Panel({ open, onClose }) {
   }
 
   const inFlowNow = () => step !== "chat" && step !== "done";
+  // "how to create", "sign me up", "create my store"… should begin the flow, not fetch a canned answer
+  function wantsToStart(text) {
+    const t = text.trim();
+    if (!t || t.length > 48) return false;
+    if (/^(create|sign\s?up|signup|get\s?started|start|begin|register)\b/i.test(t)) return true;
+    if (/how (do i|to|can i|would i)\s+(create|sign\s?up|start|register|get\s?started|make|open|build)/i.test(t)) return true;
+    if (/\b(create|make|open|start|set\s?up|build|launch|sign\s?up|register)\b/i.test(t) && /\b(shop|store|account|dukaan|site|website)\b/i.test(t)) return true;
+    return false;
+  }
   function sendChat(text) {
-    if (/^(create|open|make|start)\b.*\b(shop|store|dukaan)\b/i.test(text.trim()) && text.trim().length < 40) { startFlow(); return; }
+    if (!busy && wantsToStart(text)) { startFlow(text.trim().slice(0, 60)); return; }
     const t = text.trim().slice(0, MAX_LEN);
     if (!t || busy) return;
     if (looksSensitive(t)) {
@@ -227,10 +236,17 @@ export default function Panel({ open, onClose }) {
     otp: "Type the 6-digit code from the email here.",
   };
   const back = (st, f = flow) => (st === "confirmSub" ? `Shall I use ${f.subdomain}.looqstore.com for your shop?` : ASK[st]);
-  const go = (st, text, extra) => { setStep(st); if (text) say(text, extra); };
+  // show the typing dots for a short, natural beat before each reply, so it reads like a person, not an instant script
+  const TYPING_MS = 480;
+  const go = (st, text, extra) => {
+    setStep(st);
+    if (!text) return;
+    setBusy(true);
+    window.setTimeout(() => { setBusy(false); say(text, extra); }, TYPING_MS);
+  };
 
-  function startFlow() {
-    userSays(CREATE);
+  function startFlow(label) {
+    userSays(label || CREATE);
     setFlow({ ...INITIAL_FLOW });
     setCode("");
     setPrice(undefined);
