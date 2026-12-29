@@ -7,8 +7,8 @@ import { GoogleButton, SIGNUP_ERRORS } from "./GoogleButton";
 const MIN_PASSWORD = 10; // matches the server's rule
 const NETWORK_ERROR = "Couldn't reach looq store. Try again in a minute.";
 
-const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 40);
-const cleanSlug = (s) => slugify(s).replace(/-+$/, "");
+export const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 40);
+export const cleanSlug = (s) => slugify(s).replace(/-+$/, "");
 
 /** The API answers with the payload itself; tolerate a `{ data }` envelope too. */
 export const unwrap = (j) => (j && typeof j === "object" && "data" in j && j.data && typeof j.data === "object" ? j.data : j);
