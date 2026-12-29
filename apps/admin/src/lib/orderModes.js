@@ -181,8 +181,8 @@ export function parseTemplate(template) {
 }
 
 /* ---------- Orders page helpers ---------- */
-export const OFF_PLATFORM_METHODS = ["chat", "upi", "link"];
-export const PAYMENT_LABELS = { cod: "COD", mock: "Card (demo)", razorpay: "Razorpay", chat: "Chat order", upi: "UPI", link: "Payment link", stripe: "Stripe" };
+export const OFF_PLATFORM_METHODS = ["chat", "upi", "link", "own_razorpay", "own_stripe"];
+export const PAYMENT_LABELS = { cod: "COD", mock: "Card (demo)", razorpay: "Razorpay", chat: "Chat order", upi: "UPI", link: "Payment link", stripe: "Stripe", own_razorpay: "Razorpay (own account)", own_stripe: "Stripe (own account)" };
 export const paymentLabel = (m) => PAYMENT_LABELS[m] || String(m || "").toUpperCase();
 export const isOffPlatform = (o) => OFF_PLATFORM_METHODS.includes(o?.paymentMethod);
 

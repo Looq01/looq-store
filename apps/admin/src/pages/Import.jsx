@@ -8,7 +8,7 @@ import { errMsg, fmtNum } from "../lib/util";
 import { Card, Notice, PageHeader } from "../components/common";
 import ValidationReport from "../components/ValidationReport";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = 5 * 1024 * 1024;
 const okName = (n) => /\.(csv|xlsx)$/i.test(n);
 const size = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
@@ -31,7 +31,7 @@ export default function Import() {
   const pick = async (f) => {
     if (!f) return;
     if (!okName(f.name)) { toast.error("Please choose a .csv or .xlsx file."); return; }
-    if (f.size > MAX_BYTES) { toast.error("That file is over 10 MB."); return; }
+    if (f.size > MAX_BYTES) { toast.error("That file is over 5 MB."); return; }
     setFile(f); setReport(null); setDone(null); setError("");
     setChecking(true);
     try {
@@ -94,7 +94,7 @@ export default function Import() {
             </motion.span>
             <div>
               <p className="text-title text-ink">{drag ? "Drop it here" : "Drag a file here, or click to browse"}</p>
-              <p className="mt-1 text-body text-ink-muted">CSV or Excel (.xlsx), up to 10 MB</p>
+              <p className="mt-1 text-body text-ink-muted">CSV or Excel (.xlsx), up to 5 MB</p>
             </div>
             <input ref={inputRef} type="file" accept=".csv,.xlsx" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
           </div>

@@ -22,6 +22,16 @@ const stepIndex = (status) => STEPS.findIndex((s) => s.statuses.includes(status)
 const FILTER_STATUSES = [...ORDER_STATUSES];
 const PAY_FILTERS = [{ value: "", label: "All payments" }, { value: "cod", label: "COD" }, { value: "chat", label: "Chat" }, { value: "upi", label: "UPI" }, { value: "link", label: "Link" }, { value: "other", label: "Card / other" }];
 const payFilterOf = (m) => (["cod", "chat", "upi", "link"].includes(m) ? m : "other");
+/** Payment filters worth showing: the ways of paying this shop has switched on, plus any method present in the orders on screen. */
+const payFiltersFor = (modes, orders) => {
+  const seen = new Set((orders || []).map((o) => payFilterOf(o.paymentMethod)));
+  if (!modes) return PAY_FILTERS;
+  const on = new Set();
+  if (modes.hosted?.enabled) { on.add("cod"); on.add("other"); }
+  if (modes.chat?.enabled) on.add("chat");
+  if (modes.ownPayment?.enabled) { on.add("upi"); on.add("link"); on.add("other"); }
+  return PAY_FILTERS.filter((p) => !p.value || on.has(p.value) || seen.has(p.value));
+};
 /** Statuses offered in the dropdown. Chat / UPI / link orders use the owner list; the current status is always included. */
 const statusOptions = (o) => {
   const base = isOffPlatform(o) ? OWNER_STATUSES : ORDER_STATUSES;
@@ -69,7 +79,7 @@ function Row({ label, children }) {
   );
 }
 
-function OrderDrawer({ order, onClose, onStatus, canWrite, sourceLabel, storeName }) {
+function OrderDrawer({ order, onClose, onStatus, canWrite, busy = false, sourceLabel, storeName }) {
   const open = !!order;
   const last = useRef(order);
   if (order) last.current = order;
@@ -99,7 +109,7 @@ function OrderDrawer({ order, onClose, onStatus, canWrite, sourceLabel, storeNam
             )}
             <div className="flex flex-col gap-1.5">
               <span className="text-label text-ink">Change status</span>
-              <Select value={o.status} onChange={(v) => v !== o.status && onStatus(o, v)} options={statusOptions(o)} disabled={!canWrite} label="Order status" />
+              <Select value={o.status} onChange={(v) => v !== o.status && onStatus(o, v)} options={statusOptions(o)} disabled={!canWrite || busy} label="Order status" />
             </div>
             {isOffPlatform(o) && (
               <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
@@ -108,7 +118,7 @@ function OrderDrawer({ order, onClose, onStatus, canWrite, sourceLabel, storeNam
                 </p>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Quick status">
                   {OWNER_STATUSES.map((st) => (
-                    <Button key={st} size="sm" variant={st === "cancelled" ? "ghost" : "secondary"} disabled={!canWrite || o.status === st} onClick={() => onStatus(o, st)}>
+                    <Button key={st} size="sm" variant={st === "cancelled" ? "ghost" : "secondary"} disabled={!canWrite || busy || o.status === st} onClick={() => onStatus(o, st)}>
                       {st === "paid" ? "Mark paid" : st === "cancelled" ? "Cancel order" : `Mark ${st}`}
                     </Button>
                   ))}
@@ -193,6 +203,7 @@ export default function Orders() {
   const [page, setPage] = useState(1);
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState(null);
+  const [busyIds, setBusyIds] = useState({});
 
   useEffect(() => { setPage(1); }, [status]);
   const list = useAsync(() => api.orders({ status, page, limit: LIMIT }), [status, page]);
@@ -215,6 +226,9 @@ export default function Orders() {
   }, [data, q, payFilter]);
 
   const changeStatus = async (order, next) => {
+    if (busyIds[order.id]) return; // one change at a time per order
+    if ((next === "cancelled" || next === "refunded") && !window.confirm(`${next === "cancelled" ? "Cancel" : "Refund"} order #${order.number}? This tells the customer and can't be undone from here.`)) return;
+    setBusyIds((b) => ({ ...b, [order.id]: true }));
     const prev = order.status;
     const patch = (st) => {
       setSelected((s) => (s && s.id === order.id ? { ...s, status: st } : s));
@@ -231,6 +245,8 @@ export default function Orders() {
     } catch (e) {
       patch(prev);
       toast.error(errMsg(e, "Couldn't update the order"));
+    } finally {
+      setBusyIds((b) => { const { [order.id]: _, ...rest } = b; return rest; });
     }
   };
 
@@ -279,7 +295,7 @@ export default function Orders() {
             {FILTER_STATUSES.map((s) => <Chip key={s} label={statusLabel(s)} selected={status === s} onClick={() => setStatus(s)} />)}
           </div>
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5" role="group" aria-label="Filter by payment method">
-            {PAY_FILTERS.map((p) => <Chip key={p.value || "all"} label={p.label} selected={payFilter === p.value} onClick={() => setPayFilter(p.value)} />)}
+            {payFiltersFor(storefront?.orderModes, data?.items).map((p) => <Chip key={p.value || "all"} label={p.label} selected={payFilter === p.value} onClick={() => setPayFilter(p.value)} />)}
           </div>
         </div>
 
@@ -297,7 +313,7 @@ export default function Orders() {
         )}
       </Card>
 
-      <OrderDrawer order={selected} onClose={() => setSelected(null)} onStatus={changeStatus} canWrite={canWrite} sourceLabel={info?.label || "This source"} storeName={storefront?.storeName} />
+      <OrderDrawer order={selected} onClose={() => setSelected(null)} onStatus={changeStatus} canWrite={canWrite} busy={!!(selected && busyIds[selected.id])} sourceLabel={info?.label || "This source"} storeName={storefront?.storeName} />
     </>
   );
 }
