@@ -5,6 +5,7 @@ import { API_BASE } from "../lib/api";
 import { Brand } from "../components/Shell";
 import { Card, Notice, Pill } from "../components/common";
 import { Frame } from "../components/auth/AuthFrame";
+import { httpMessage, logFailure } from "../lib/httpError";
 
 /**
  * The platform owner's private dashboard, shown on admin.looqstore.com only (see isOwnerDashboard in App.jsx).
@@ -21,7 +22,8 @@ export async function sys(path, { method = "GET", json } = {}) {
   let data = null;
   try { data = await res.json(); } catch { /* empty */ }
   if (!res.ok) {
-    const e = new Error(data?.error?.message || `Request failed (${res.status})`);
+    logFailure(method, `/api/system${path}`, res.status, data?.error?.code);
+    const e = new Error(data?.error?.message || httpMessage(res.status));
     e.status = res.status; e.code = data?.error?.code;
     e.retryAfter = Number(data?.error?.details?.retryAfterSeconds ?? res.headers.get("retry-after")) || 0;
     throw e;

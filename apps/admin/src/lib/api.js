@@ -1,4 +1,5 @@
 import { toast } from "@looq-store/shared/ui";
+import { httpMessage, logFailure } from "./httpError";
 
 /** Base URL of the platform API. Empty = same origin (Vite dev proxy / reverse proxy). Set at BUILD time. */
 export const API_BASE = (import.meta.env.VITE_STORE_API_URL || "").replace(/\/+$/, "");
@@ -85,10 +86,11 @@ async function request(path, { method = "GET", json, raw, headers = {}, auth = t
       lastRateToast = Date.now();
       toast.warning("Too many requests — please wait a moment and try again.");
     }
+    logFailure(method, path, res.status, err.code);
     throw new ApiError(
       res.status,
       err.code || (res.status === 401 ? "unauthorized" : res.status === 403 ? "forbidden" : res.status === 429 ? "rate_limited" : "error"),
-      err.message || (res.status === 401 ? "Please sign in again." : res.status === 403 ? "You don't have access to this." : res.status === 429 ? "Too many requests, wait a bit." : `Request failed (${res.status})`),
+      err.message || httpMessage(res.status),
       err.details,
       Number.isFinite(retry) && retry > 0 ? retry : undefined
     );
@@ -191,7 +193,10 @@ export const api = {
 /* ---- ads, sponsored products, public catalogue helpers (pickers/preview) ---- */
 const publicGet = async (path, signal) => {
   const res = await fetch(`${API_BASE}${path}`, { headers: { Accept: "application/json" }, signal, credentials: "omit" });
-  if (!res.ok) throw new ApiError(res.status, "error", `Request failed (${res.status})`);
+  if (!res.ok) {
+    logFailure("GET", path, res.status);
+    throw new ApiError(res.status, "error", httpMessage(res.status));
+  }
   return res.json();
 };
 
