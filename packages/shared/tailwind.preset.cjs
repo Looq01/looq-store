@@ -27,6 +27,7 @@ module.exports = {
         border: mix("border"),
         accent: mix("accent"),
         "accent-ink": mix("accent-ink"),
+        "accent-strong": mix("accent-strong"),
         "accent-soft": mix("accent-soft"),
         success: "#2F7D4F",
         warning: "#B7791F",

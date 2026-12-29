@@ -12,9 +12,10 @@
   --ls-ink: #111111;
   --ls-ink-muted: #6b6b6b;
   --ls-border: #e7e7e4;
-  --ls-accent: #d6001c;
-  --ls-accent-ink: #ffffff;
-  --ls-accent-soft: color-mix(in srgb, var(--ls-accent) 12%, transparent);
+  --ls-accent: #FFCC00; /* fills only: yellow blocks with black text */
+  --ls-accent-ink: #111111;
+  --ls-accent-strong: #8A6000; /* dark amber: readable as text/icons on white */
+  --ls-accent-soft: color-mix(in srgb, var(--ls-accent) 22%, transparent);
   color-scheme: light;
 }
 
