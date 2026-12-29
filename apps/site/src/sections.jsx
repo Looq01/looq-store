@@ -43,33 +43,33 @@ export function Hero() {
       <Container className="relative grid items-center gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-14">
         <div className="min-w-0">
           <Reveal>
-            <a href="/#open-source" className="inline-flex items-center gap-2 rounded-pill border border-border bg-white px-3 py-1.5 text-label font-semibold text-ink hover:border-ink">
-              <span className="rounded-pill bg-ink px-2 py-0.5 text-[11px] font-bold text-white">New</span> Open source under AGPL-3.0 <ArrowRight size={13} weight="bold" />
+            <a href="/#how" className="inline-flex items-center gap-2 rounded-pill border border-border bg-white px-3 py-1.5 text-label font-semibold text-ink hover:border-ink">
+              <span className="rounded-pill bg-ink px-2 py-0.5 text-[11px] font-bold text-white">New</span> For Instagram and WhatsApp sellers <ArrowRight size={13} weight="bold" />
             </a>
           </Reveal>
           <Reveal delay={0.05}>
             <h1 className="mt-6 text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] text-ink sm:text-[64px] lg:text-[54px] xl:text-[68px]">
-              <span className="sr-only">Your {SOURCES_PHRASE} is now your store.</span>
+              <span className="sr-only">Turn your {SOURCES_PHRASE} into an online shop.</span>
               <span aria-hidden="true">
-                Your
+                Turn your
                 <br />
                 <RotatingWord />
-                <br />is now your store.
+                <br />into a shop.
               </span>
             </h1>
           </Reveal>
           <Reveal delay={0.12}>
             <p className="mt-6 max-w-[520px] text-[18px] leading-8 text-ink-muted sm:text-[20px]">
-              Start from a Google Sheet, an Excel or CSV file, your Medusa backend, or products you add by hand. Get a fast shop on <span className="font-semibold text-ink">yourname.looqstore.com</span> in minutes, and orders land in your WhatsApp. No code, no payment gateway needed.
+              Get your own shop website at <span className="font-semibold text-ink">yourname.looqstore.com</span>. Add products from a Google Sheet or Excel file, or type them in. Share the link on Instagram or WhatsApp, and every order comes straight to your WhatsApp. No coding, no payment gateway to set up.
             </p>
           </Reveal>
           <Reveal delay={0.18} className="mt-8 flex flex-wrap items-center gap-3">
-            <CtaButton href={SIGNUP_URL} icon={ArrowRight}>Get started</CtaButton>
+            <CtaButton href={SIGNUP_URL} icon={ArrowRight}>Create my shop</CtaButton>
             <CtaButton href="/#tour" variant="ghost" icon={Play}>Watch the tour</CtaButton>
           </Reveal>
           <Reveal delay={0.24}>
             <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-ink-muted">
-              {["Your products stay where you keep them", "Orders on WhatsApp or Telegram", "Self-host on your own domain"].map((t) => (
+              {["No coding needed", "Orders come on WhatsApp", "One link for your Instagram bio"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5"><Check size={15} weight="bold" className="text-success" />{t}</li>
               ))}
             </ul>
@@ -209,7 +209,7 @@ export function HowItWorks() {
   return (
     <section id="how" className="scroll-mt-24 bg-tile/50 py-20 sm:py-28">
       <Container>
-        <SectionHead align="center" eyebrow="How it works" title="Live in three steps" sub="Most stores go from sheet to first order in an afternoon." />
+        <SectionHead align="center" eyebrow="How it works" title="Your shop in three steps" sub="Most sellers go from product list to first order in an afternoon." />
         <div ref={rail} className="relative mt-14 space-y-16 pl-12 sm:space-y-24 lg:pl-0">
           <span aria-hidden="true" className="absolute bottom-0 left-4 top-0 w-[2px] -translate-x-1/2 rounded-full bg-border lg:left-1/2" />
           <motion.span aria-hidden="true" style={{ scaleY: scrollYProgress }} className="absolute bottom-0 left-4 top-0 w-[2px] origin-top -translate-x-1/2 rounded-full bg-accent lg:left-1/2" />

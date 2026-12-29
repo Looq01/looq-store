@@ -127,7 +127,7 @@ export function routeHead(route) {
     case "home":
       return {
         ...base,
-        title: `${SITE_NAME}: turn a Google Sheet, Excel or CSV into an online store`,
+        title: `${SITE_NAME}: make your own online store from a Google Sheet, with WhatsApp orders`,
         description: HOME_DESCRIPTION,
         jsonLd: [organization(), website(), software(), sourceCode(ID.front, "looq-store", GITHUB_URL, "Storefront and admin of looq store."), sourceCode(ID.server, "looq-store-server", GITHUB_SERVER_URL, "Platform server of looq store."), faqPage(FAQ.map((f) => [f.q, f.a]))],
       };

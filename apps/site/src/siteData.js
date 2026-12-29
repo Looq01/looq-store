@@ -29,12 +29,12 @@ export const DEFINITION =
 export const SUMMARY =
   "Open-source shop builder for small sellers in India. Turn a Google Sheet, Excel file, CSV or Medusa store into an online store at yourshop.looqstore.com. Orders go to WhatsApp or Telegram, or to your own UPI QR or payment gateway. Includes an AI shopping assistant.";
 
-export const HOME_DESCRIPTION = "Turn a Google Sheet, Excel file, CSV or Medusa store into an online shop with WhatsApp orders and an AI assistant. Open source. ₹199/month, or self-host free.";
+export const HOME_DESCRIPTION = "Create an online store for your Instagram or WhatsApp business in minutes. Add products from a Google Sheet or Excel, get orders on WhatsApp. No coding. ₹199/month + GST.";
 
 export const HOW_STEPS = [
-  { n: "01", title: "Bring your products", text: "Pick your Google Sheet, upload an Excel or CSV file, connect your Medusa store, or add products in the admin. looq maps your columns, cleans prices and sizes, and never edits your own product tabs." },
-  { n: "02", title: "Make it yours", text: "Add your name, logo and colour, pick a home layout, and claim yourname.looqstore.com. HTTPS is on from the first minute." },
-  { n: "03", title: "Start taking orders", text: "Shoppers browse, ask the AI, tap Buy now and send the order to your WhatsApp or Telegram. Orders can be saved back to your sheet too." },
+  { n: "01", title: "Add your products", text: "Use your Google Sheet or Excel file, or type products in one by one. Prices and sizes are tidied up for you, and your own sheet is never changed." },
+  { n: "02", title: "Set up your shop", text: "Add your shop name, logo and colour. Your shop gets its own secure link: yourname.looqstore.com." },
+  { n: "03", title: "Get orders on WhatsApp", text: "Customers browse your shop and tap Buy now. The order and their address come straight to your WhatsApp or Telegram, and can be saved to your sheet too." },
 ];
 
 export const AI_INTRO = "Shoppers ask in plain words. It answers with real products from your catalogue, filters, compares and adds to the bag.";
