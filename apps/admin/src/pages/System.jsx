@@ -82,6 +82,57 @@ function DailyBars({ title, data, field, unit }) {
   );
 }
 
+const toLocalInput = (iso) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
+const fromLocalInput = (v) => (v ? new Date(v).toISOString() : null);
+
+/** Seasonal offer + standard price shown on looqstore.com. The amount charged never changes here. */
+function PricingPanel() {
+  const [data, setData] = useState(null);
+  const [f, setF] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const load = useCallback(async () => {
+    try { const d = await sys("/pricing"); setData(d); const c = d.config; setF({ priceUsd: String(c.priceUsd), compareAtUsd: c.compareAtUsd == null ? "" : String(c.compareAtUsd), compareAtInr: c.compareAtInr == null ? "" : String(c.compareAtInr), active: c.promo.active, label: c.promo.label, endsAt: toLocalInput(c.promo.endsAt) }); }
+    catch (e) { setMsg({ tone: "error", text: e.message }); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  if (!f) return <Card title="Pricing & offer" className="mt-6">{msg ? <Notice tone="error">{msg.text}</Notice> : <p className="text-ink-muted">Loading…</p>}</Card>;
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
+  const save = async (e) => {
+    e.preventDefault(); setBusy(true); setMsg(null);
+    try {
+      await sys("/pricing", { method: "PUT", json: {
+        priceUsd: Number(f.priceUsd), compareAtUsd: f.compareAtUsd === "" ? null : Number(f.compareAtUsd), compareAtInr: f.compareAtInr === "" ? null : Math.round(Number(f.compareAtInr)),
+        promo: { active: f.active, label: f.label.trim(), endsAt: fromLocalInput(f.endsAt) },
+      } });
+      setMsg({ tone: "success", text: "Saved. looqstore.com shows it within 5 minutes." }); await load();
+    } catch (err) { setMsg({ tone: "error", text: err.message }); }
+    finally { setBusy(false); }
+  };
+  const pv = data?.preview || {};
+  const show = (p) => p ? <span>{p.compareAt ? <s className="mr-1.5 text-ink-muted">{p.symbol}{p.compareAt}</s> : null}<b className="text-ink">{p.symbol}{p.price}</b> /month</span> : "—";
+  return (
+    <Card title="Pricing & offer" description={`What looqstore.com shows. Every shop is charged ₹${data.chargedInr} a month; this doesn't change that.`} className="mt-6">
+      <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
+        <label className="flex items-center gap-3 md:col-span-2"><input type="checkbox" className="h-5 w-5" checked={f.active} onChange={set("active")} /> <span className="text-label font-semibold text-ink">Show a seasonal offer</span></label>
+        <Input label="Offer label" value={f.label} onChange={set("label")} maxLength={60} hint="Shown as a badge, e.g. Christmas & New Year offer" />
+        <Input label="Offer ends" type="datetime-local" value={f.endsAt} onChange={set("endsAt")} hint="The offer disappears on its own after this" />
+        <Input label="Regular price in India (₹, struck through)" inputMode="numeric" value={f.compareAtInr} onChange={set("compareAtInr")} hint={`Must be above ₹${data.chargedInr}. Leave empty for none.`} />
+        <Input label="Standard price outside India (US$)" inputMode="decimal" value={f.priceUsd} onChange={set("priceUsd")} hint="Converted to the visitor's currency" />
+        <Input label="Regular price outside India (US$, struck through)" inputMode="decimal" value={f.compareAtUsd} onChange={set("compareAtUsd")} hint="Leave empty for none" />
+        <div className="rounded-card border border-border bg-tile p-4 text-label md:col-span-2">
+          <p className="mb-2 font-semibold text-ink">Live preview (saved values)</p>
+          <ul className="space-y-1 text-ink-muted"><li>India: {show(pv.IN)}</li><li>United States: {show(pv.US)}</li><li>United Kingdom: {show(pv.GB)}</li></ul>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 md:col-span-2">
+          <Button type="submit" loading={busy}>Save pricing</Button>
+          <span aria-live="polite">{msg && <span className={msg.tone === "error" ? "text-danger" : "text-success"}>{msg.text}</span>}</span>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
 function SignIn({ onDone }) {
   const [username, setUsername] = useState("system_admin");
   const [password, setPassword] = useState("");
@@ -158,6 +209,7 @@ function Dashboard({ onSignOut }) {
               <DailyBars title="Sign-ins per day" data={s.daily} field="logins" unit="sign-ins" />
               <DailyBars title="Sign-ups per day" data={s.daily} field="signups" unit="sign-ups" />
             </section>
+            <PricingPanel />
             <Card title="Shops" description={`${num(shops.length)} in total`} className="mt-6" bodyClassName="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left text-label">
