@@ -3,3 +3,5 @@ html { scroll-behavior: smooth; }
 body { overflow-x: hidden; }
 ::selection { background: color-mix(in srgb, var(--ls-accent) 22%, transparent); }
 html { scrollbar-gutter: stable; }
+/* One continuous, very light yellow wash down the whole page so sections never look cut apart. Text stays on near-white. */
+.page-wash { background-image: linear-gradient(180deg, #fff8d6 0%, #fffbe6 7%, #ffffff 15%, #fffbe8 28%, #ffffff 42%, #fff8d6 56%, #ffffff 68%, #fffae0 82%, #fff8d6 100%); }
