@@ -1,0 +1,8 @@
+/* Admin-only accessibility rules. The storefront never imports this file. */
+
+/* Status colours, AA (4.5:1) as text on their own 10% tint over both white and the grey tile. */
+html:root {
+  --ls-danger: #AE2E1D;
+  --ls-success: #256A42;
+  --ls-warning: #9A4D00;
+}

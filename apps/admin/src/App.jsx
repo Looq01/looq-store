@@ -8,6 +8,7 @@ import Shell from "./components/Shell";
 import { PageFallback } from "./components/common";
 import { PlanGate } from "./components/billing/Plan";
 import { useBilling } from "./lib/billing";
+import "./a11y.css";
 
 const Login = lazy(() => import("./pages/auth/Login"));
 const Forgot = lazy(() => import("./pages/auth/Forgot"));

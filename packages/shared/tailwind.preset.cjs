@@ -1,5 +1,7 @@
 // looq design tokens as a Tailwind preset. CSS-variable colours keep opacity modifiers working (bg-surface/90).
 const mix = (name) => `color-mix(in srgb, var(--ls-${name}) calc(<alpha-value> * 100%), transparent)`;
+// Status colours: the fallback is what every app gets; one that needs more contrast sets --ls-<name> (the admin does).
+const status = (name, fallback) => `color-mix(in srgb, var(--ls-${name}, ${fallback}) calc(<alpha-value> * 100%), transparent)`;
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -29,9 +31,9 @@ module.exports = {
         "accent-ink": mix("accent-ink"),
         "accent-strong": mix("accent-strong"),
         "accent-soft": mix("accent-soft"),
-        success: "#2F7D4F",
-        warning: "#B7791F",
-        danger: "#C0392B",
+        success: status("success", "#2F7D4F"),
+        warning: status("warning", "#B7791F"),
+        danger: status("danger", "#C0392B"),
       },
       keyframes: {
         shimmer: { "0%": { backgroundPosition: "-1000px 0" }, "100%": { backgroundPosition: "1000px 0" } },
