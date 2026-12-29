@@ -21,7 +21,7 @@ const readDraft = () => { try { const d = JSON.parse(window.sessionStorage.getIt
 const writeDraft = (d) => { try { if (d) window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d)); else window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ } };
 const STEPS = ["Contact", "Address", "Delivery", "Payment", "Review"];
 const CONTACT_FIELDS = ["phone", "email"];
-const ADDRESS_FIELDS = ["fullName", "line1", "city", "state", "pincode"];
+const ADDRESS_FIELDS = ["fullName", "line1", "city", "state", "pincode", "country"];
 
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k]).map((k) => [k, o[k]]));
 const digits = (s) => String(s || "").replace(/\D/g, "");
@@ -104,11 +104,13 @@ export default function HostedCheckout() {
   const currency = cart.currency || source.currency;
   const emailRequired = !!caps?.emailRequired;
   const manualPay = !!caps?.localOrders; // Medusa's manual provider: "pay later" rather than cash-on-delivery
+  const inr = currency === "INR"; // only rupee shops get an Indian address form by default
 
   const draft = useRef(readDraft()).current;
   const [step, setStep] = useState(() => (Number.isInteger(draft?.step) && draft.step >= 0 && draft.step <= 4 ? draft.step : 0));
   const [contact, setContact] = useState(() => ({ phone: "", email: "", ...(draft?.contact || {}) }));
-  const [addr, setAddr] = useState(() => ({ fullName: "", line1: "", line2: "", city: "", state: "", pincode: "", country: "India", ...(draft?.addr || {}) }));
+  const [addr, setAddr] = useState(() => ({ fullName: "", line1: "", line2: "", city: "", state: "", pincode: "", country: inr ? "India" : "", ...(draft?.addr || {}) }));
+  const india = /^(in|india)$/i.test(addr.country.trim()) || (inr && !addr.country.trim());
   const [delivery, setDelivery] = useState(draft?.delivery || "standard");
   const [opts, setOpts] = useState(null); // delivery options: null = loading
   const [optsError, setOptsError] = useState("");
@@ -152,10 +154,12 @@ export default function HostedCheckout() {
   }, [step >= 2, cart.id, cart.itemCount, cart.shipping, optsTry]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const errors = useMemo(() => {
-    const e = validateAddress({ ...addr, phone: contact.phone, email: contact.email });
+    // the validator reads a blank country as India; a non-rupee shop has to ask for it instead
+    const e = validateAddress({ ...addr, country: india ? addr.country : addr.country.trim() || "unknown", phone: contact.phone, email: contact.email });
+    if (!inr && !addr.country.trim()) e.country = "Enter your country";
     if (emailRequired && !contact.email.trim()) e.email = "Enter your email for the order confirmation";
     return e;
-  }, [addr, contact, emailRequired]);
+  }, [addr, contact, emailRequired, inr, india]);
   const cardErrors = useMemo(() => validateCard(card), [card]);
   const contactErrs = pick(errors, CONTACT_FIELDS);
   const addrErrs = pick(errors, ADDRESS_FIELDS);
@@ -200,7 +204,7 @@ export default function HostedCheckout() {
     setError(null);
     const body = {
       address: {
-        fullName: addr.fullName.trim(), phone: contact.phone.trim(), line1: addr.line1.trim(), city: addr.city.trim(), state: addr.state.trim(), pincode: addr.pincode.trim(), country: addr.country.trim() || "India",
+        fullName: addr.fullName.trim(), phone: contact.phone.trim(), line1: addr.line1.trim(), city: addr.city.trim(), state: addr.state.trim(), pincode: addr.pincode.trim(), country: addr.country.trim() || (inr ? "India" : ""),
         ...(contact.email.trim() ? { email: contact.email.trim() } : {}),
         ...(addr.line2.trim() ? { line2: addr.line2.trim() } : {}),
       },
@@ -268,7 +272,7 @@ export default function HostedCheckout() {
 
           <Step index={0} title="Contact" active={step === 0} done={step > 0} onEdit={() => setStep(0)} summary={`${contact.phone}${contact.email ? ` · ${contact.email}` : ""}`}>
             <form noValidate className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); next(0, Object.keys(contactErrs).length === 0); }}>
-              <Input label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" {...bind(contact, setContact, "phone", 0, errors)} />
+              <Input label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder={inr ? "98765 43210" : "555 012 3456"} {...bind(contact, setContact, "phone", 0, errors)} />
               <Input label={emailRequired ? "Email" : "Email (optional)"} type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" hint="For your order confirmation" {...bind(contact, setContact, "email", 0, errors)} />
               <div className="sm:col-span-2"><Button type="submit" size="lg">Continue</Button></div>
             </form>
@@ -277,11 +281,11 @@ export default function HostedCheckout() {
           <Step index={1} title="Shipping address" active={step === 1} done={step > 1} onEdit={() => setStep(1)} summary={addrSummary}>
             <form noValidate className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); next(1, Object.keys(addrErrs).length === 0); }}>
               <Input className="sm:col-span-2" label="Full name" autoComplete="name" {...bind(addr, setAddr, "fullName", 1, errors)} />
-              <Input className="sm:col-span-2" label="Address" autoComplete="address-line1" placeholder="House no., street, area" {...bind(addr, setAddr, "line1", 1, errors)} />
+              <Input className="sm:col-span-2" label="Address" autoComplete="address-line1" placeholder={inr ? "House no., street, area" : "Street address"} {...bind(addr, setAddr, "line1", 1, errors)} />
               <Input className="sm:col-span-2" label="Apartment, landmark (optional)" autoComplete="address-line2" {...bind(addr, setAddr, "line2", 1, errors)} />
               <Input label="City" autoComplete="address-level2" {...bind(addr, setAddr, "city", 1, errors)} />
-              <Input label="State" autoComplete="address-level1" {...bind(addr, setAddr, "state", 1, errors)} />
-              <Input label="PIN code" inputMode="numeric" autoComplete="postal-code" maxLength={6} {...bind(addr, setAddr, "pincode", 1, errors, digits)} />
+              <Input label={india ? "State" : "State / province"} autoComplete="address-level1" {...bind(addr, setAddr, "state", 1, errors)} />
+              <Input label={india ? "PIN code" : "Postal code"} inputMode={india ? "numeric" : "text"} autoComplete="postal-code" maxLength={india ? 6 : 10} {...bind(addr, setAddr, "pincode", 1, errors, india ? digits : undefined)} />
               <Input label="Country" autoComplete="country-name" {...bind(addr, setAddr, "country", 1, errors)} />
               <div className="sm:col-span-2"><Button type="submit" size="lg">Continue</Button></div>
             </form>

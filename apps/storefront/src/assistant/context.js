@@ -82,12 +82,12 @@ export function describeFilters(p = {}, money) {
 }
 
 /** Page the shopper is looking at → starter questions. */
-export function starters(page, money) {
+export function starters(page, money, budget) {
   switch (page) {
     case "product": return ["Is this a good buy?", "What goes with this?", "Compare with similar products", "Any size or fit tips?"];
-    case "category": case "search": return ["Show me the best rated ones", `Anything under ${money(1000)}?`, "Help me choose"];
+    case "category": case "search": return ["Show me the best rated ones", `Anything under ${money(Math.round(budget * 0.6))}?`, "Help me choose"];
     case "cart": return ["Anything I might be missing?", "Are there better deals on these?"];
     case "order": return ["Where is my order?", "How do returns work?"];
-    default: return [`Gift ideas under ${money(2000)}`, "What's popular right now?", "Help me find a good deal"];
+    default: return [`Gift ideas under ${money(budget)}`, "What's popular right now?", "Help me find a good deal"];
   }
 }

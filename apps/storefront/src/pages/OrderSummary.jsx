@@ -10,7 +10,7 @@ import PoweredBy from "../components/PoweredBy";
 
 const when = (ts) => {
   if (!ts) return "";
-  try { return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(ts)); } catch { return ""; }
+  try { return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(ts)); } catch { return ""; }
 };
 
 /**

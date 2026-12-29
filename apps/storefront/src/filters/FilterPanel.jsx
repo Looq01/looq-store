@@ -12,7 +12,7 @@ import CategoryFacet from "./CategoryFacet";
 
 const hasValues = (a) => Array.isArray(a) && a.length > 0;
 const cnt = (a) => (Array.isArray(a) ? a.length : 0);
-const fmt = (n) => n.toLocaleString("en-IN");
+const fmt = (n) => n.toLocaleString();
 
 /** The facet groups themselves. Groups the backend can't serve (no facets for that field) simply don't render. */
 function Groups({ filters: f, facets, onChange, money, categoryInfo, categoryHref, onNavigate, loading }) {

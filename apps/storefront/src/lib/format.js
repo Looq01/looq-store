@@ -55,18 +55,21 @@ export const available = (variant) => variant.stock === null || variant.stock ==
 
 export function formatDate(iso) {
   try {
-    return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+    return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
   } catch {
     return "";
   }
 }
 export function formatDateTime(iso) {
   try {
-    return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+    return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
   } catch {
     return "";
   }
 }
+
+/** A sensible round budget for "gifts under …" examples in the store's currency. */
+export const exampleBudget = (currency) => (currency === "INR" ? 2000 : 50);
 
 export const newKey = () =>
   (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);

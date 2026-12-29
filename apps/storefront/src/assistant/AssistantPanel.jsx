@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUp, Package, Sparkle, Stop, Trash, X } from "@phosphor-icons/react";
 import { toast } from "@looq-store/shared/ui";
 import { api } from "../lib/api";
-import { available } from "../lib/format";
+import { available, exampleBudget } from "../lib/format";
 import { useStore } from "../store/StoreProvider";
 import useMediaQuery from "../hooks/useMediaQuery";
 import { closeAssistant, clearAssistant, sendAssistant, stopAssistant, takePrompt, useAssistant } from "./store";
@@ -144,7 +144,8 @@ export default function AssistantPanel() {
   const reduced = useReducedMotion();
   const desktop = useMediaQuery("(min-width: 768px)");
   const loc = useLocation();
-  const { money, cart } = useStore();
+  const { money, cart, source } = useStore();
+  const budget = exampleBudget(source.currency);
   const [text, setText] = useState("");
   const panel = useRef(null);
   const input = useRef(null);
@@ -196,7 +197,7 @@ export default function AssistantPanel() {
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant" && m.mode);
   const demo = lastAssistant?.mode === "demo";
   const page = useMemo(() => buildContext({ pathname: loc.pathname, search: loc.search, cart }).page, [loc.pathname, loc.search, cart]);
-  const chips = useMemo(() => starters(page, money), [page, money]);
+  const chips = useMemo(() => starters(page, money, budget), [page, money, budget]);
 
   const from = desktop ? { x: "100%" } : { y: "100%" };
   const panelEl = (
@@ -249,7 +250,7 @@ export default function AssistantPanel() {
                   value={text}
                   maxLength={500}
                   aria-label="Message the shopping assistant"
-                  placeholder="Ask: gifts under ₹2000 for dad"
+                  placeholder={`Ask: gifts under ${money(budget)} for dad`}
                   onChange={(e) => { setText(e.target.value); grow(e.target); }}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }}
                   className="max-h-28 min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted"

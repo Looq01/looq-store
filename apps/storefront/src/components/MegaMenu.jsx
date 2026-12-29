@@ -37,7 +37,7 @@ function Panel({ c, onNavigate }) {
         ))}
       </div>
       <Link to={categoryHref(c.handle)} onClick={onNavigate} className="mt-5 inline-block rounded-[4px] text-label font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
-        Shop all {c.name}{c.productCount ? ` (${c.productCount.toLocaleString("en-IN")})` : ""} →
+        Shop all {c.name}{c.productCount ? ` (${c.productCount.toLocaleString()})` : ""} →
       </Link>
     </Container>
   );

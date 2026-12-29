@@ -166,6 +166,7 @@ function Detail({ product }) {
   const lowStock = variant && stock !== null && stock !== undefined && stock > 0 && stock <= 5;
   const off = variant ? percentOff(variant.price, variant.compareAtPrice) : 0;
   const currency = product.currency;
+  const inr = (currency || source.currency) === "INR"; // MRP, "inclusive of all taxes" and PIN codes are India-only
   const wished = has(product.id);
   const attrs = Object.entries(product.attributes || {}).filter(([, v]) => v);
   const cod = (source.paymentMethods || []).includes("cod");
@@ -253,11 +254,11 @@ function Detail({ product }) {
               {variant ? (
                 <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                   <span className="text-[24px] font-bold leading-8 text-ink">{money(variant.price, currency)}</span>
-                  {off > 0 && <span className="text-[16px] text-ink-muted line-through">MRP {money(variant.compareAtPrice, currency)}</span>}
+                  {off > 0 && <span className="text-[16px] text-ink-muted line-through">{inr && "MRP "}{money(variant.compareAtPrice, currency)}</span>}
                   {off > 0 && <span className="text-[16px] font-semibold text-accent">({off}% OFF)</span>}
                 </p>
               ) : <p className="text-body text-ink-muted">Unavailable</p>}
-              <p className="mt-1 text-caption font-medium text-success">inclusive of all taxes</p>
+              {inr && <p className="mt-1 text-caption font-medium text-success">inclusive of all taxes</p>}
             </div>
 
             <div className="mt-5 space-y-5">
@@ -297,7 +298,7 @@ function Detail({ product }) {
                 <CheckoutBanner compact />
               </div>
 
-              <DeliveryCheck cod={cod} />
+              {inr && <DeliveryCheck cod={cod} />}
 
               <SoldBy product={product} fallbackName={config.storeName} />
             </div>
@@ -326,7 +327,7 @@ function Detail({ product }) {
                 </Accordion>
               )}
               <Accordion title="Returns &amp; exchange">
-                <p>Unused items can be returned or exchanged within 7 days of delivery. See our <Link to="/p/returns" className="font-medium text-ink underline underline-offset-2">returns policy</Link> for the details.</p>
+                <p>{!config.pages?.returns && "Unused items can be returned or exchanged within 7 days of delivery. "}See our <Link to="/p/returns" className="font-medium text-ink underline underline-offset-2">returns policy</Link> for the details.</p>
                 <p className="mt-2">
                   {source.freeShippingOver > 0 ? `Free shipping on orders over ${money(source.freeShippingOver)}; otherwise a flat ${money(source.shippingFlat)}.` : `Flat shipping of ${money(source.shippingFlat)}.`} Express delivery is available at checkout.
                 </p>

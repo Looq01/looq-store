@@ -89,7 +89,7 @@ export default function Categories() {
         <Link to={categoryHref(c.handle)} className="min-w-0 flex-1 truncate rounded-[4px] text-body font-medium text-ink hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
           {c.name}{r.path?.length > 1 && <span className="ml-1.5 text-caption font-normal text-ink-muted">in {r.path.slice(0, -1).join(" › ")}</span>}
         </Link>
-        {c.productCount != null && <span className="shrink-0 text-caption tabular-nums text-ink-muted">{c.productCount.toLocaleString("en-IN")}</span>}
+        {c.productCount != null && <span className="shrink-0 text-caption tabular-nums text-ink-muted">{c.productCount.toLocaleString()}</span>}
       </div>
     );
   };

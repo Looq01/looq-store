@@ -197,7 +197,7 @@ export default function Footer() {
                 <li><Pay title="Mastercard"><MastercardMark /></Pay></li>
               </>
             )}
-            {methods.includes("razorpay") && <li><Pay title="UPI">UPI</Pay></li>}
+            {methods.includes("razorpay") && source.currency === "INR" && <li><Pay title="UPI">UPI</Pay></li>}
           </ul>
         </div>
         <div className="mt-5 flex justify-center md:justify-end"><PoweredBy /></div>

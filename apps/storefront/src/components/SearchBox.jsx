@@ -6,14 +6,15 @@ import StoreImg from "./StoreImg";
 import { api } from "../lib/api";
 import useDebounced from "../hooks/useDebounced";
 import { useStore } from "../store/StoreProvider";
+import { exampleBudget } from "../lib/format";
 import { openAssistant } from "../assistant/store";
 
-const AI_EXAMPLE = "gifts under ₹2000 for dad";
 
 /** Search with live suggestions. Keyboard: ↑/↓ move, Enter opens, Esc closes. */
 export default function SearchBox({ autoFocus = false, onDone, className = "", inputClassName = "" }) {
   const navigate = useNavigate();
-  const { money } = useStore();
+  const { money, source } = useStore();
+  const aiExample = `gifts under ${money(exampleBudget(source.currency))} for dad`;
   const id = useId();
   const [q, setQ] = useState("");
   const [items, setItems] = useState([]);
@@ -45,7 +46,7 @@ export default function SearchBox({ autoFocus = false, onDone, className = "", i
   const aiAt = empty ? 0 : items.length; // the "Ask AI" row is the last option
   const submit = () => {
     const t = q.trim();
-    if (active === aiAt) { ask(empty ? AI_EXAMPLE : t); return; }
+    if (active === aiAt) { ask(empty ? aiExample : t); return; }
     if (active >= 0 && items[active]) { navigate(`/product/${encodeURIComponent(items[active].handle)}`); finish(); return; }
     if (!t) return;
     navigate(`/search?q=${encodeURIComponent(t)}`);
@@ -121,11 +122,11 @@ export default function SearchBox({ autoFocus = false, onDone, className = "", i
             aria-selected={active === aiAt}
             onMouseMove={() => setActive(aiAt)}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => ask(empty ? AI_EXAMPLE : q.trim())}
+            onClick={() => ask(empty ? aiExample : q.trim())}
             className={`mt-1 flex cursor-pointer items-center gap-3 rounded-tile p-2 ${active === aiAt ? "bg-tile" : ""}`}
           >
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-pill bg-ink text-bg" aria-hidden="true"><Sparkle size={16} weight="fill" /></span>
-            <span className="min-w-0 flex-1 truncate text-body text-ink">{empty ? <>Ask AI — try “{AI_EXAMPLE}”</> : <>Ask AI: “{q.trim()}”</>}</span>
+            <span className="min-w-0 flex-1 truncate text-body text-ink">{empty ? <>Ask AI — try “{aiExample}”</> : <>Ask AI: “{q.trim()}”</>}</span>
           </li>
         </ul>
       )}
