@@ -57,7 +57,7 @@ export default function SourceBadge({ info, size = "md", interactive = true, cla
   return (
     <>
       <button ref={ref} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} title={h.text}
-        className={`${cls} transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink`}>
+        className={`ls-hit ${cls} transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink`}>
         {body}
       </button>
       <Popover open={open} onClose={() => setOpen(false)} anchorRef={ref} align="start" className="w-[300px] max-w-[calc(100vw-16px)] p-4">

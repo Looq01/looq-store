@@ -1,8 +1,38 @@
-/* Admin-only accessibility rules. The storefront never imports this file. */
+/* Admin-only accessibility rules. The storefront never imports this file, so the `ls-*` marker classes
+ * on the shared components do nothing there. */
 
 /* Status colours, AA (4.5:1) as text on their own 10% tint over both white and the grey tile. */
 html:root {
   --ls-danger: #AE2E1D;
   --ls-success: #256A42;
   --ls-warning: #9A4D00;
+}
+
+/* Touch screens: every control answers to at least 44x44. The control looks the same; an invisible
+ * ::after centred on it takes the extra taps. */
+@media (pointer: coarse) {
+  :where(.ls-hit) { position: relative; }
+  .ls-hit::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+
+  /* neighbours that would otherwise share part of the extra area */
+  .ls-hit.ls-apart { margin-inline-start: 6px; }
+  .ls-hit.ls-apart-end { margin-inline-end: 4px; }
+  [role="radiogroup"] > .ls-hit { min-width: 44px; }
+
+  /* a sideways-scrolling row clips whatever sticks out of it, so give its chips the room inside */
+  .no-scrollbar:has(> .ls-hit) { padding-block: 4px; margin-block: -2px; }
+
+  /* a checkbox is a native input and cannot take ::after, so the (invisible) input itself grows */
+  input.ls-check { left: -12px; top: -12px; width: 44px; height: 44px; }
+
+  /* text fields and selects cannot take ::after either */
+  .ls-field { min-height: 44px; }
 }

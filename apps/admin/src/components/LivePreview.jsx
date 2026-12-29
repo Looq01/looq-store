@@ -138,7 +138,7 @@ export default function LivePreview({ config, ads, routes: extraRoutes, defaultR
         <MiniSelect aria-label="Preview page" value={route} onChange={setRoute} options={routes.some((r) => r.value === route) ? routes : [...routes, { value: route, label: route }]} className="!w-auto min-w-[9rem] max-w-[14rem] flex-1" />
         <div className="ml-auto flex items-center">
           <IconButton icon={ArrowClockwise} label="Reload preview" size="sm" onClick={() => setNonce((n) => n + 1)} />
-          {base && <a href={src || base} target="_blank" rel="noopener noreferrer" aria-label="Open in a new tab" className="grid h-8 w-8 place-items-center rounded-pill text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"><ArrowSquareOut size={18} aria-hidden="true" /></a>}
+          {base && <a href={src || base} target="_blank" rel="noopener noreferrer" aria-label="Open in a new tab" className="ls-hit ls-apart grid h-8 w-8 place-items-center rounded-pill text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"><ArrowSquareOut size={18} aria-hidden="true" /></a>}
         </div>
       </div>
 

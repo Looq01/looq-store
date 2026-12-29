@@ -110,7 +110,7 @@ export default function Button({
       className={`inline-flex min-w-0 select-none items-center justify-center gap-2 rounded-[12px] font-inter text-label font-semibold transition-colors
         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg
         ${isDisabled ? "cursor-not-allowed opacity-45" : loading ? "cursor-progress" : showOk ? "cursor-default" : "cursor-pointer"}
-        ${variants[variant] || variants.primary} ${sizes[size]} ${fullWidth ? "w-full" : ""} ${className}`}
+        ${variants[variant] || variants.primary} ${sizes[size]} ${size === "sm" ? "ls-hit" : ""} ${fullWidth ? "w-full" : ""} ${className}`}
       {...rest}
     >
       {leading}

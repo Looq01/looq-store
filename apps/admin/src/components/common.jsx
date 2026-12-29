@@ -127,7 +127,7 @@ export function CodeBlock({ code, label }) {
 export function MiniInput({ className = "", ...rest }) {
   return (
     <input
-      className={`h-9 w-full min-w-0 rounded-tile border border-border bg-surface px-2.5 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted
+      className={`ls-field h-9 w-full min-w-0 rounded-tile border border-border bg-surface px-2.5 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted
         hover:border-ink/40 focus:border-ink focus:ring-2 focus:ring-ink/20 read-only:bg-tile/60 disabled:cursor-not-allowed disabled:bg-tile disabled:opacity-70 ${className}`}
       {...rest}
     />
@@ -144,7 +144,7 @@ export function Segmented({ value, onChange, options, label }) {
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`h-8 rounded-pill px-3.5 text-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink
+          className={`ls-hit h-8 rounded-pill px-3.5 text-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink
             ${value === o.value ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"}`}
         >
           {o.label}
@@ -381,7 +381,7 @@ export function MiniSelect({ value, onChange, options, className = "", ...rest }
     <select
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
-      className={`h-9 w-full min-w-0 cursor-pointer rounded-tile border border-border bg-surface px-2 text-[14px] text-ink outline-none transition-colors hover:border-ink/40 focus:border-ink focus:ring-2 focus:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`ls-field h-9 w-full min-w-0 cursor-pointer rounded-tile border border-border bg-surface px-2 text-[14px] text-ink outline-none transition-colors hover:border-ink/40 focus:border-ink focus:ring-2 focus:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       {...rest}
     >
       {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

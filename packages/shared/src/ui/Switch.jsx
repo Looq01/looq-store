@@ -19,7 +19,7 @@ export default function Switch({ checked, onChange, label, description, disabled
         aria-checked={!!checked}
         disabled={disabled}
         onClick={(e) => onChange?.(!checked, e)}
-        className={`relative h-6 w-11 shrink-0 rounded-pill transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/80 focus-visible:ring-offset-2 focus-visible:ring-offset-bg
+        className={`ls-hit relative h-6 w-11 shrink-0 rounded-pill transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/80 focus-visible:ring-offset-2 focus-visible:ring-offset-bg
           ${checked ? "bg-ink" : "bg-border"} ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
         {...rest}
       >

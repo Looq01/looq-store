@@ -206,13 +206,13 @@ export default function Shell() {
           <AskAIButton />
           {href ? (
             <a href={href} target="_blank" rel="noopener noreferrer"
-              className="hidden h-9 items-center gap-1.5 rounded-pill px-3 text-label text-ink transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:inline-flex">
+              className="ls-hit hidden h-9 items-center gap-1.5 rounded-pill px-3 text-label text-ink transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:inline-flex">
               Open storefront <ArrowSquareOut size={15} aria-hidden="true" />
             </a>
           ) : null}
           {href && (
             <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Open storefront"
-              className="grid h-9 w-9 place-items-center rounded-pill text-ink transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:hidden">
+              className="ls-hit ls-apart-end grid h-9 w-9 place-items-center rounded-pill text-ink transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:hidden">
               <ArrowSquareOut size={20} aria-hidden="true" />
             </a>
           )}

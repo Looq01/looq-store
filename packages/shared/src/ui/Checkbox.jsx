@@ -16,7 +16,7 @@ export default function Checkbox({ checked, indeterminate = false, onChange, lab
           checked={!!checked}
           disabled={disabled}
           onChange={(e) => onChange?.(e.target.checked, e)}
-          className="peer absolute inset-0 m-0 h-full w-full cursor-[inherit] opacity-0"
+          className="ls-check peer absolute inset-0 m-0 h-full w-full cursor-[inherit] opacity-0"
           {...rest}
         />
         <span

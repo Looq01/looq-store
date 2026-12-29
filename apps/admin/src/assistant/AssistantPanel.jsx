@@ -312,7 +312,7 @@ export function AskAIButton() {
   return (
     <button
       type="button" onClick={toggle} aria-pressed={open} aria-label="Ask AI" title="Ask AI (Ctrl/⌘+J)"
-      className={`inline-flex h-9 items-center gap-1.5 rounded-pill px-3 text-label outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ink ${open ? "bg-ink text-bg" : "text-ink hover:bg-tile"}`}
+      className={`ls-hit inline-flex h-9 items-center gap-1.5 rounded-pill px-3 text-label outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ink ${open ? "bg-ink text-bg" : "text-ink hover:bg-tile"}`}
     >
       <Sparkle size={17} weight="fill" aria-hidden="true" /><span className="hidden sm:inline">Ask AI</span>
       {mode === "demo" && !open && <span className="hidden rounded-pill bg-warning/15 px-1.5 text-[10px] font-semibold text-warning md:inline">Demo</span>}
