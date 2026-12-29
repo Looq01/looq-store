@@ -2,17 +2,20 @@ import { Check } from "@phosphor-icons/react";
 import Container from "../../components/Container";
 import StoreImg from "../../components/StoreImg";
 import { useStore } from "../../store/StoreProvider";
+import { api } from "../../lib/api";
+import { useSWR } from "../../lib/swr";
 
-/** The shop's own banner photo: first hero slide with an image, else the legacy hero image. */
+/** The shop's own banner photo: first hero slide with an image, else the legacy hero image, else its newest product. */
 function useBannerImage() {
   const { config } = useStore();
   const sections = Array.isArray(config.home?.sections) ? config.home.sections : [];
-  for (const s of sections) {
-    if (s?.type !== "hero" || s.enabled === false) continue;
-    const slide = (s.props?.slides || []).find((x) => x?.media?.kind !== "video" && x?.media?.url);
-    if (slide) return slide.media.url;
-  }
-  return config.hero?.imageUrl || "";
+  const slide = sections
+    .filter((s) => s?.type === "hero" && s.enabled !== false)
+    .flatMap((s) => s.props?.slides || [])
+    .find((x) => x?.media?.kind !== "video" && x?.media?.url);
+  const own = slide?.media.url || config.hero?.imageUrl || "";
+  const { data } = useSWR(own ? null : "auth:banner", () => api.products({ sort: "newest", limit: 4 }), { ttl: 60000, enabled: !own });
+  return own || (data?.items || []).find((p) => p.images?.[0])?.images[0] || "";
 }
 
 export const ACCOUNT_PERKS = ["All your orders in one place", "Faster checkout with your saved address", "Your wishlist on every device"];
