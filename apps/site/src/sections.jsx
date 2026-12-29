@@ -433,9 +433,9 @@ export function Footer() {
         <nav aria-label="Open source"><p className="text-label font-semibold">Open source</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["Frontend on GitHub", GITHUB_URL], ["Server on GitHub", GITHUB_SERVER_URL], ["Licence (AGPL-3.0)", `${GITHUB_URL}/blob/main/LICENSE`], ["Self-host guide", SELF_HOST_GUIDE_URL]].map(([l, h]) => <li key={l}><a href={h} target="_blank" rel="noopener noreferrer" className="hover:text-ink">{l}</a></li>)}</ul></nav>
       </Container>
       <Container className="mt-10 flex flex-wrap justify-between gap-2 text-caption text-ink-muted"><span>© {new Date().getFullYear()} looq</span><span>Made for small brands</span></Container>
-      <Reveal y={60}>
-        <p aria-hidden="true" className="mt-6 select-none whitespace-nowrap text-center text-[25vw] font-extrabold leading-[0.78] tracking-[-0.07em] text-ink">looq<span className="text-accent">.</span></p>
-      </Reveal>
+      {/* the page ends here, so the usual -80px reveal margin is never reached on short phones: reveal as soon as any of it shows */}
+      <motion.p aria-hidden="true" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.01 }} transition={{ duration: 0.7, ease }}
+        className="mt-6 select-none whitespace-nowrap text-center text-[25vw] font-extrabold leading-[0.78] tracking-[-0.07em] text-ink">looq<span className="text-accent">.</span></motion.p>
     </footer>
   );
 }
