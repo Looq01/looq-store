@@ -6,7 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import StoreFilm from "./StoreFilm";
 import { AiStore, BrandPlayground, BrandVisual, ConnectVisual, DmFlood, MessySheet, OrderModes, SellVisual, Terminal } from "./demos";
-import { GITHUB_SERVER_URL, GITHUB_URL, SIGNUP_URL, SUPPORT_EMAIL } from "./lib";
+import { API_URL, GITHUB_SERVER_URL, GITHUB_URL, SIGNUP_URL, SUPPORT_EMAIL } from "./lib";
 import { AI_INTRO, AI_POINTS, DEFINITION, HOW_STEPS, INTEGRATIONS, OSS_POINTS, PLANS, SELF_HOST_GUIDE_URL, SOURCES, SOURCES_PHRASE } from "./siteData";
 import { openLogin } from "./signupStore";
 import { Container, CtaButton, Eyebrow, Item, Parallax, Reveal, SectionHead, Stagger, WordsIn, ease, useOnScreen } from "./ui";
@@ -355,7 +355,22 @@ export function OpenSource() {
 
 /* ---------- pricing ---------- */
 
+/** Live price for the visitor's country plus any seasonal offer (set from the owner dashboard). Falls back to the static plan. */
+function useLivePricing() {
+  const [p, setP] = useState(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(`${API_URL}/api/platform/pricing`, { signal: ctrl.signal, credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null)).then((j) => { const d = j?.data ?? j; if (d && typeof d.price === "number") setP(d); }).catch(() => {});
+    return () => ctrl.abort();
+  }, []);
+  return p;
+}
+const money = (sym, v) => `${sym}${Number.isInteger(v) ? v.toLocaleString("en-IN") : v.toFixed(2)}`;
+const endDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long" }) : "");
+
 export function Pricing() {
+  const live = useLivePricing();
   return (
     <section id="pricing" className="scroll-mt-24 py-20 sm:py-28">
       <Container>
@@ -363,10 +378,16 @@ export function Pricing() {
         <Stagger className="mx-auto mt-12 grid max-w-[880px] gap-5 md:grid-cols-2">
           {PLANS.map((p) => (
             <Item key={p.name} className={`relative flex flex-col rounded-[24px] border p-7 ${p.featured ? "border-ink bg-ink text-white" : "border-border bg-white"}`}>
-              {p.featured && <span className="absolute -top-3 left-7 rounded-pill bg-accent px-3 py-1 text-caption font-bold text-white">Most stores pick this</span>}
+              {p.featured && <span className="absolute -top-3 left-7 rounded-pill bg-accent px-3 py-1 text-caption font-bold text-white">{p.featured && live?.offer ? `\u{1F384} ${live.offer.label}` : "Most stores pick this"}</span>}
               <h3 className="text-title">{p.name}</h3>
-              <p className="mt-4 flex flex-wrap items-baseline gap-x-2"><span className="whitespace-nowrap text-[44px] font-extrabold tracking-[-0.04em]">{p.price}</span><span className={p.featured ? "text-white/60" : "text-ink-muted"}>{p.per}</span></p>
-              <p className={`text-[14px] ${p.featured ? "text-white/60" : "text-ink-muted"}`}>{p.note}</p>
+              <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
+                {p.featured && live?.compareAt ? <s className="text-[24px] font-bold text-white/50" aria-label={`Regular price ${money(live.symbol, live.compareAt)}`}>{money(live.symbol, live.compareAt)}</s> : null}
+                <span className="whitespace-nowrap text-[44px] font-extrabold tracking-[-0.04em]">{p.featured && live ? money(live.symbol, live.price) : p.price}</span>
+                <span className={p.featured ? "text-white/60" : "text-ink-muted"}>{p.per}</span>
+              </p>
+              <p className={`text-[14px] ${p.featured ? "text-white/60" : "text-ink-muted"}`}>{p.featured && live ? `${live.taxNote}. Billed monthly in advance. No free trial. Cancel any time.` : p.note}</p>
+              {p.featured && live?.offer?.endsAt && <p className="mt-1 text-[14px] font-semibold text-[#4ade80]">Offer ends {endDate(live.offer.endsAt)}</p>}
+              {p.featured && live?.chargedNote && <p className="mt-1 text-[13px] text-white/50">{live.chargedNote}</p>}
               <ul className="mt-6 flex-1 space-y-2.5">
                 {p.items.map((x) => <li key={x} className="flex gap-2 text-[15px]"><Check size={18} weight="bold" className={`mt-0.5 shrink-0 ${p.featured ? "text-[#4ade80]" : "text-success"}`} />{x}</li>)}
               </ul>
