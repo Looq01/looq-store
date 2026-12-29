@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowClockwise, SignOut, LockKey, User, EnvelopeSimple, PencilSimple, CaretUp, CaretDown, CaretUpDown, MagnifyingGlass, Storefront, UserPlus, ShoppingBag, CreditCard } from "@phosphor-icons/react";
+import { ArrowClockwise, SignOut, LockKey, EnvelopeSimple, PencilSimple, CaretUp, CaretDown, CaretUpDown, MagnifyingGlass, Storefront, UserPlus, ShoppingBag, CreditCard } from "@phosphor-icons/react";
 import { Button, Input } from "@looq-store/shared/ui";
 import { API_BASE } from "../lib/api";
 import { Brand } from "../components/Shell";
@@ -8,8 +8,8 @@ import { Frame } from "../components/auth/AuthFrame";
 
 /**
  * The platform owner's private dashboard, shown on admin.looqstore.com only (see isOwnerDashboard in App.jsx).
- * Sign in with an owner account (email + password, or Google); the old "system_admin" password sign-in still works
- * and can be retired once an owner account is in use. Analytics are read-only; the pricing & offer editor saves.
+ * Sign in with an owner account: the owner's own email + password, or Google. There is no other way in.
+ * Analytics are read-only; the pricing & offer editor saves.
  */
 
 async function sys(path, { method = "GET", json } = {}) {
@@ -28,8 +28,7 @@ async function sys(path, { method = "GET", json } = {}) {
   }
   return data?.data ?? data;
 }
-/** Legacy sign-in (username "system_admin"). Kept so nothing breaks; the owner can retire it later. */
-export const systemLogin = (username, password) => sys("/login", { method: "POST", json: { username, password } });
+/** The only sign-in: an owner account created on the server. */
 const ownerLogin = (email, password) => sys("/owner/login", { method: "POST", json: { email, password } });
 
 const inr = (minor) => `\u20B9${(Number(minor || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
@@ -410,7 +409,6 @@ const OWNER_ERRORS = {
 function SignIn({ onDone }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [legacy, setLegacy] = useState({ user: "system_admin", pass: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(() => {
     const code = new URLSearchParams(window.location.search).get("owner_error");
@@ -422,10 +420,6 @@ function SignIn({ onDone }) {
   const submit = async (e) => {
     e.preventDefault(); setBusy(true); setError("");
     try { await ownerLogin(email.trim(), password); onDone(); } catch (err) { fail(err, "email and password"); } finally { setBusy(false); }
-  };
-  const submitLegacy = async (e) => {
-    e.preventDefault(); setBusy(true); setError("");
-    try { await systemLogin(legacy.user.trim(), legacy.pass); onDone(); } catch (err) { fail(err, "username and password"); } finally { setBusy(false); }
   };
   return (
     <Frame>
@@ -442,15 +436,6 @@ function SignIn({ onDone }) {
       <a href={`${API_BASE}/api/system/google/start`} className="flex h-12 w-full items-center justify-center gap-2.5 rounded-[12px] border border-border bg-surface text-label font-semibold text-ink transition-colors hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
         <GoogleG /> Sign in with Google
       </a>
-      {/* The original username + password sign-in, kept working. It can be retired once an owner account is in use. */}
-      <details className="mt-6 text-label">
-        <summary className="cursor-pointer rounded text-caption text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Use the older username sign-in</summary>
-        <form onSubmit={submitLegacy} className="mt-3 flex flex-col gap-3">
-          <Input label="Username" autoComplete="username" autoCapitalize="none" spellCheck={false} value={legacy.user} onChange={(e) => setLegacy((x) => ({ ...x, user: e.target.value }))} prefix={<User size={18} aria-hidden="true" />} />
-          <Input label="Password" type="password" autoComplete="current-password" value={legacy.pass} onChange={(e) => setLegacy((x) => ({ ...x, pass: e.target.value }))} prefix={<LockKey size={18} aria-hidden="true" />} />
-          <Button type="submit" variant="secondary" fullWidth loading={busy} disabled={!legacy.pass}>Sign in</Button>
-        </form>
-      </details>
     </Frame>
   );
 }
