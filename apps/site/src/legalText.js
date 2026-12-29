@@ -1,6 +1,6 @@
 /** Privacy policy and terms text. Plain data (no JSX) so scripts/prerender-legal.mjs can write them into static HTML too:
  * Google's OAuth verification reads the raw page and does not run our JavaScript. */
-export const UPDATED = "22 December 2026";
+export const UPDATED = "26 December 2026";
 export const CONTACT = "support@looqstore.com";
 
 export const PRIVACY = [
@@ -35,6 +35,10 @@ export const PRIVACY = [
   ]],
   ["Cookies", [
     "We use cookies needed for sign-in and for the cart. Partner ads, if a shop turns them on, only load after you agree in the cookie banner, and you can change your choice from Cookie settings at any time.",
+  ]],
+  ["Visit counts on looqstore.com", [
+    "We count visits to looqstore.com and clicks on its buttons ourselves, with no third-party analytics and no cookies, and we save nothing on your device for this. For each visit we record the page, the site you came from, your country and whether the visit looks automated.",
+    "To count a person once a day, we turn the IP address and browser type into a scrambled code using a random key that changes every day. The old key is deleted, so the code cannot be followed from one day to the next. The IP address itself is not saved with these records, which are deleted after 400 days.",
   ]],
   ["Who we share data with", [
     "The shop you buy from (it needs your order details to deliver). The services that run looq store, only for that purpose: Cloudflare (hosting and storage), Google (sign-in and Sheets, if you use them) and the AI provider behind the assistant (shopper chat messages only). We do not sell personal data to anyone.",

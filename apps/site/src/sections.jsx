@@ -64,8 +64,8 @@ export function Hero() {
             </p>
           </Reveal>
           <Reveal delay={0.18} className="mt-8 flex flex-wrap items-center gap-3">
-            <CtaButton href={SIGNUP_URL} icon={ArrowRight}>Create my shop</CtaButton>
-            <CtaButton href="/#tour" variant="ghost" icon={Play}>Watch the tour</CtaButton>
+            <CtaButton href={SIGNUP_URL} icon={ArrowRight} data-cta="hero-signup">Create my shop</CtaButton>
+            <CtaButton href="/#tour" variant="ghost" icon={Play} data-cta="hero-tour">Watch the tour</CtaButton>
           </Reveal>
           <Reveal delay={0.24}>
             <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-ink-muted">
@@ -355,8 +355,8 @@ export function OpenSource() {
             ))}
           </Stagger>
           <Reveal delay={0.15} className="mt-8 flex flex-wrap gap-3">
-            <CtaButton href={GITHUB_URL} target="_blank" rel="noopener noreferrer" icon={GithubLogo}>Storefront and admin</CtaButton>
-            <CtaButton href={GITHUB_SERVER_URL} target="_blank" rel="noopener noreferrer" variant="ghost" icon={GithubLogo} className="!border-white/30 !bg-transparent !text-white hover:!border-white">Server</CtaButton>
+            <CtaButton href={GITHUB_URL} target="_blank" rel="noopener noreferrer" icon={GithubLogo} data-cta="oss-github">Storefront and admin</CtaButton>
+            <CtaButton href={GITHUB_SERVER_URL} target="_blank" rel="noopener noreferrer" variant="ghost" icon={GithubLogo} className="!border-white/30 !bg-transparent !text-white hover:!border-white" data-cta="oss-github-server">Server</CtaButton>
           </Reveal>
         </div>
         <Parallax amount={40} tilt={5}><Terminal /></Parallax>
@@ -403,12 +403,12 @@ export function Pricing() {
               <ul className="mt-6 flex-1 space-y-2.5">
                 {p.items.map((x) => <li key={x} className="flex gap-2 text-[15px]"><Check size={18} weight="bold" className={`mt-0.5 shrink-0 ${p.featured ? "text-[#4ade80]" : "text-success"}`} />{x}</li>)}
               </ul>
-              <CtaButton href={p.href} variant={p.featured ? "primary" : "ghost"} className="mt-7 w-full" {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{p.cta}</CtaButton>
+              <CtaButton href={p.href} data-cta={p.external ? "pricing-selfhost" : "pricing-hosted"} variant={p.featured ? "primary" : "ghost"} className="mt-7 w-full" {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{p.cta}</CtaButton>
             </Item>
           ))}
         </Stagger>
         <Reveal delay={0.1}>
-          <p className="mt-8 text-center text-[14px] text-ink-muted">Need more AI replies, several shops or help setting up? <a href={`mailto:${SUPPORT_EMAIL}`} data-contact="" className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Contact us</a></p>
+          <p className="mt-8 text-center text-[14px] text-ink-muted">Need more AI replies, several shops or help setting up? <a href={`mailto:${SUPPORT_EMAIL}`} data-contact="" data-cta="pricing-contact" className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Contact us</a></p>
         </Reveal>
       </Container>
     </section>
@@ -427,8 +427,8 @@ export function FinalCta() {
           <h2 className="mx-auto mt-4 max-w-[760px] text-[36px] font-extrabold leading-[1.03] tracking-[-0.04em] sm:text-[56px]">Your products. Your store. Live in minutes.</h2>
           <p className="mx-auto mt-4 max-w-[520px] text-[17px] text-ink/80">Bring a sheet, a file or your Medusa store, pick a colour, share your link. Orders arrive on WhatsApp.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CtaButton href={SIGNUP_URL} icon={ArrowRight} className="!bg-ink !text-white hover:!bg-ink/85">Get started</CtaButton>
-            <CtaButton href={GITHUB_URL} target="_blank" rel="noopener noreferrer" variant="ghost" icon={GithubLogo} className="!border-ink/40 !bg-transparent !text-ink hover:!border-ink">Self-host it</CtaButton>
+            <CtaButton href={SIGNUP_URL} icon={ArrowRight} className="!bg-ink !text-white hover:!bg-ink/85" data-cta="final-signup">Get started</CtaButton>
+            <CtaButton href={GITHUB_URL} target="_blank" rel="noopener noreferrer" variant="ghost" icon={GithubLogo} className="!border-ink/40 !bg-transparent !text-ink hover:!border-ink" data-cta="final-selfhost">Self-host it</CtaButton>
           </div>
         </Reveal>
       </Container>
@@ -441,7 +441,7 @@ export function Footer() {
     <footer className="overflow-hidden border-t border-border pt-14">
       <Container className="grid gap-8 sm:grid-cols-[1.5fr_1fr_1fr]">
         <div><Wordmark /><p className="mt-2 max-w-[320px] text-[14px] text-ink-muted">Turn a Google Sheet, Excel file or CSV into a store. Open source under AGPL-3.0.</p></div>
-        <nav aria-label="Product"><p className="text-label font-semibold">Product</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["How it works", "/#how"], ["Getting paid", "/#orders"], ["AI assistant", "/#ai"], ["Pricing", "/#pricing"], ["Blog", "/blog"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"]].map(([l, h]) => <li key={h}><a href={h} className="hover:text-ink">{l}</a></li>)}<li><a href={`mailto:${SUPPORT_EMAIL}`} data-contact="" className="hover:text-ink">Contact</a></li><li><a href="/?login=1" onClick={(e) => { e.preventDefault(); openLogin(e.currentTarget); }} className="hover:text-ink">Shop owner log in</a></li></ul></nav>
+        <nav aria-label="Product"><p className="text-label font-semibold">Product</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["How it works", "/#how"], ["Getting paid", "/#orders"], ["AI assistant", "/#ai"], ["Pricing", "/#pricing"], ["Blog", "/blog"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"]].map(([l, h]) => <li key={h}><a href={h} className="hover:text-ink">{l}</a></li>)}<li><a href={`mailto:${SUPPORT_EMAIL}`} data-contact="" data-cta="footer-contact" className="hover:text-ink">Contact</a></li><li><a href="/?login=1" onClick={(e) => { e.preventDefault(); openLogin(e.currentTarget); }} data-cta="footer-login" className="hover:text-ink">Shop owner log in</a></li></ul></nav>
         <nav aria-label="Open source"><p className="text-label font-semibold">Open source</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["Frontend on GitHub", GITHUB_URL], ["Server on GitHub", GITHUB_SERVER_URL], ["Licence (AGPL-3.0)", `${GITHUB_URL}/blob/main/LICENSE`], ["Self-host guide", SELF_HOST_GUIDE_URL]].map(([l, h]) => <li key={l}><a href={h} target="_blank" rel="noopener noreferrer" className="hover:text-ink">{l}</a></li>)}</ul></nav>
       </Container>
       <Container className="mt-10 flex flex-wrap justify-between gap-2 text-caption text-ink-muted"><span>© {new Date().getFullYear()} looq</span><span>Made for small brands</span></Container>

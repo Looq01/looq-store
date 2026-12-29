@@ -62,7 +62,7 @@ export default function AssistantLauncher({ hidden = false }) {
             transition={{ duration: 0.25 }}
             className="relative mb-3 flex max-w-[260px] items-center rounded-[18px] rounded-br-md border border-border bg-white pl-4 text-[14px] font-semibold shadow-float"
           >
-            <button type="button" onClick={openPanel} className="min-h-[44px] py-2 pr-1 text-left leading-5 focus-visible:outline-none focus-visible:underline">Hi! Want help opening your shop?</button>
+            <button type="button" onClick={openPanel} data-cta="helper-bubble" className="min-h-[44px] py-2 pr-1 text-left leading-5 focus-visible:outline-none focus-visible:underline">Hi! Want help opening your shop?</button>
             <button type="button" onClick={dismissBubble} aria-label="Dismiss" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"><X size={16} weight="bold" aria-hidden="true" /></button>
           </motion.div>
         )}
@@ -70,6 +70,7 @@ export default function AssistantLauncher({ hidden = false }) {
           ref={btn}
           type="button"
           onClick={toggle}
+          data-cta={open ? undefined : "helper-open"}
           onPointerEnter={() => { warm(); setWave((w) => w + 1); }}
           onFocus={warm}
           onTouchStart={warm}

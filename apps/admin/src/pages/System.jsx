@@ -12,7 +12,7 @@ import { Frame } from "../components/auth/AuthFrame";
  * Analytics are read-only; the pricing & offer editor saves.
  */
 
-async function sys(path, { method = "GET", json } = {}) {
+export async function sys(path, { method = "GET", json } = {}) {
   const res = await fetch(`${API_BASE}/api/system${path}`, {
     method, credentials: "include", cache: "no-store",
     headers: { Accept: "application/json", ...(json ? { "Content-Type": "application/json" } : {}) },
@@ -52,7 +52,7 @@ const STATE_ORDER = { paying: 0, past_due: 1, ending: 2, unpaid: 3, ended: 4, fr
 
 /* ------------------------------------------------------------------ small pieces */
 
-function Stat({ label, value, sub, empty }) {
+export function Stat({ label, value, sub, empty }) {
   return (
     <div className="rounded-card border border-border bg-surface p-4">
       <p className="text-caption text-ink-muted">{label}</p>
@@ -85,7 +85,7 @@ function niceMax(m) {
  * tooltip, a label on the peak only, and a table version of the same numbers for screen readers and anyone who prefers one.
  * Zero is drawn as a tiny stub, so an empty chart reads as "nothing happened" and not as "broken".
  */
-function DailyChart({ title, data, series, unit, emptyHint }) {
+export function DailyChart({ title, data, series, unit, emptyHint, period = "last 30 days", endLabel = "Today" }) {
   const totals = data.map((d) => series.reduce((n, s) => n + (d[s.key] || 0), 0));
   const total = totals.reduce((n, x) => n + x, 0);
   const peak = Math.max(0, ...totals);
@@ -105,7 +105,7 @@ function DailyChart({ title, data, series, unit, emptyHint }) {
   const h = hover !== null ? data[hover] : null;
   const tipLeft = hover === null ? 0 : Math.min(82, Math.max(18, ((hover + 0.5) / data.length) * 100));
   return (
-    <Card title={title} description={total ? `Total in the last 30 days: ${num(total)} \u00B7 busiest day ${num(peak)} (${dayShort(data[peakAt].date)})` : `No ${unit} in the last 30 days`}>
+    <Card title={title} description={total ? `Total in the ${period}: ${num(total)} \u00B7 busiest day ${num(peak)} (${dayShort(data[peakAt].date)})` : `No ${unit} in the ${period}`}>
       {series.length > 1 && (
         <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-muted" aria-label="Legend">
           {series.map((s) => <li key={s.key} className="flex items-center gap-1.5"><span aria-hidden="true" className={`h-2.5 w-2.5 rounded-[3px] ${s.swatch}`} />{s.label}</li>)}
@@ -118,7 +118,7 @@ function DailyChart({ title, data, series, unit, emptyHint }) {
         <div className="min-w-0 flex-1">
           <div
             ref={ref} tabIndex={0} role="group" onKeyDown={onKey} onFocus={() => hover === null && setHover(last)} onBlur={() => setHover(null)} onMouseLeave={() => setHover(null)}
-            aria-label={`${title}, last 30 days. ${num(total)} ${unit} in total. Use the left and right arrow keys to read each day, or open the table below.`}
+            aria-label={`${title}, ${period}. ${num(total)} ${unit} in total. Use the left and right arrow keys to read each day, or open the table below.`}
             className="relative h-40 rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
           >
             {[0, 50, 100].map((p) => <div key={p} aria-hidden="true" className="pointer-events-none absolute inset-x-0 border-t border-border/70" style={{ bottom: `${p}%` }} />)}
@@ -153,7 +153,7 @@ function DailyChart({ title, data, series, unit, emptyHint }) {
           <div className="relative mt-1.5 h-4 text-caption text-ink-muted" aria-hidden="true">
             {ticks.map((i, n) => (
               <span key={i} className="absolute whitespace-nowrap" style={n === 0 ? { left: 0 } : n === ticks.length - 1 ? { right: 0 } : { left: `${((i + 0.5) / data.length) * 100}%`, transform: "translateX(-50%)" }}>
-                {n === ticks.length - 1 ? "Today" : dayShort(data[i].date)}
+                {n === ticks.length - 1 && endLabel ? endLabel : dayShort(data[i].date)}
               </span>
             ))}
           </div>
@@ -164,7 +164,7 @@ function DailyChart({ title, data, series, unit, emptyHint }) {
         <summary className="cursor-pointer rounded text-caption font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Show as a table</summary>
         <div className="mt-2 max-h-64 overflow-auto rounded-[8px] border border-border">
           <table className="w-full text-left text-label">
-            <caption className="sr-only">{title}, last 30 days, newest first</caption>
+            <caption className="sr-only">{title}, {period}, newest first</caption>
             <thead className="sticky top-0 bg-tile text-caption text-ink-muted"><tr><th scope="col" className="px-3 py-1.5 font-medium">Day</th>{series.map((s) => <th key={s.key} scope="col" className="px-3 py-1.5 text-right font-medium">{s.label}</th>)}</tr></thead>
             <tbody>{[...data].reverse().map((d) => <tr key={d.date} className="border-t border-border"><th scope="row" className="px-3 py-1.5 font-normal text-ink-muted">{dayLong(d.date)}</th>{series.map((s) => <td key={s.key} className="px-3 py-1.5 text-right tabular-nums">{num(d[s.key])}</td>)}</tr>)}</tbody>
           </table>
@@ -468,6 +468,7 @@ function Dashboard({ who, onSignOut }) {
             </nav>
           </div>
           <div className="flex items-center gap-2">
+            <a href={`${window.location.pathname.replace(/\/+$/, "")}/traffic`} className="rounded text-label font-semibold text-ink underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Site traffic</a>
             {who && <span className="hidden max-w-[16rem] truncate text-caption text-ink-muted lg:inline" title={who}>{who}</span>}
             <Button variant="secondary" size="sm" onClick={() => load(true)} loading={loading} icon={ArrowClockwise}>Refresh</Button>
             <Button variant="ghost" size="sm" onClick={signOut} icon={SignOut}>Sign out</Button>

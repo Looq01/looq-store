@@ -29,6 +29,7 @@ const StoreSettings = lazy(() => import("./pages/settings/StoreSettings"));
 const OrderModes = lazy(() => import("./pages/settings/OrderModes"));
 const Integrations = lazy(() => import("./pages/settings/Integrations"));
 const System = lazy(() => import("./pages/System"));
+const Traffic = lazy(() => import("./pages/Traffic"));
 const PlanPage = lazy(() => import("./components/billing/Plan").then((m) => ({ default: m.PlanPage })));
 
 function AdminOnly({ children }) {
@@ -107,7 +108,11 @@ function SignedIn() {
 
 export default function App() {
   // the owner dashboard is its own world: no shop session, no shop screens, no shop boot requests
-  if (isOwnerDashboard()) return <Suspense fallback={<BootScreen />}><System /></Suspense>;
+  if (isOwnerDashboard()) {
+    // two owner pages, no router needed: the overview, and looqstore.com's visitor numbers at /traffic
+    const Page = /\/traffic\/?$/.test(window.location.pathname) ? Traffic : System;
+    return <Suspense fallback={<BootScreen />}><Page /></Suspense>;
+  }
   return (
     <BrowserRouter>
       <AdminProvider>

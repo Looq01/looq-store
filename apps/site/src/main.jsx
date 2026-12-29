@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import "@looq-store/shared/styles.css";
 import "./site.css";
 import App from "./App";
+import { startBeacon } from "./beacon";
 
 const root = document.getElementById("root");
 const app = <StrictMode><App url={window.location.pathname} /></StrictMode>;
@@ -11,3 +12,4 @@ const app = <StrictMode><App url={window.location.pathname} /></StrictMode>;
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (root.hasChildNodes() && !reduce) hydrateRoot(root, app);
 else createRoot(root).render(app);
+startBeacon();

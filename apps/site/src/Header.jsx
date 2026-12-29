@@ -28,19 +28,19 @@ export default function Header() {
         <nav aria-label="Main" className="mx-auto hidden items-center gap-1 lg:flex">
           {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-pill px-3 py-2 text-[14px] font-medium text-ink-muted transition-colors hover:bg-tile hover:text-ink">{l}</a>)}
         </nav>
-        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="looq store on GitHub" className="ml-auto hidden h-10 items-center gap-1.5 rounded-pill border border-border px-3.5 text-[14px] font-semibold text-ink hover:border-ink sm:inline-flex lg:ml-0"><GithubLogo size={18} weight="bold" aria-hidden="true" /> GitHub</a>
-        <a href="/?login=1" onClick={(e) => { e.preventDefault(); openLogin(e.currentTarget); }} className="hidden h-10 items-center rounded-pill px-3.5 text-[14px] font-semibold text-ink transition-colors hover:bg-tile sm:inline-flex lg:ml-0">Log in</a>
-        <a href={SIGNUP_URL} className="hidden h-10 items-center rounded-pill bg-accent px-5 text-[14px] font-semibold text-ink hover:bg-accent/80 sm:inline-flex lg:ml-0">Get started</a>
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="looq store on GitHub" data-cta="header-github" className="ml-auto hidden h-10 items-center gap-1.5 rounded-pill border border-border px-3.5 text-[14px] font-semibold text-ink hover:border-ink sm:inline-flex lg:ml-0"><GithubLogo size={18} weight="bold" aria-hidden="true" /> GitHub</a>
+        <a href="/?login=1" onClick={(e) => { e.preventDefault(); openLogin(e.currentTarget); }} data-cta="header-login" className="hidden h-10 items-center rounded-pill px-3.5 text-[14px] font-semibold text-ink transition-colors hover:bg-tile sm:inline-flex lg:ml-0">Log in</a>
+        <a href={SIGNUP_URL} data-cta="header-signup" className="hidden h-10 items-center rounded-pill bg-accent px-5 text-[14px] font-semibold text-ink hover:bg-accent/80 sm:inline-flex lg:ml-0">Get started</a>
         <button ref={menuBtn} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mnav" aria-label={open ? "Close menu" : "Open menu"} className="ml-auto grid h-10 w-10 place-items-center rounded-full hover:bg-tile sm:ml-0 lg:hidden">{open ? <X size={22} /> : <List size={22} />}</button>
       </div>
       <AnimatePresence>
         {open && (
           <motion.nav id="mnav" aria-label="Menu" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="mx-auto mt-2 max-w-[1240px] rounded-[24px] border border-border bg-white p-3 shadow-float lg:hidden">
             {NAV.map(([l, h]) => <a key={h} href={h} onClick={() => setOpen(false)} className="block rounded-tile px-4 py-3 text-[16px] font-semibold text-ink hover:bg-tile">{l}</a>)}
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-tile px-4 py-3 text-[16px] font-semibold text-ink hover:bg-tile"><GithubLogo size={20} weight="bold" aria-hidden="true" /> GitHub</a>
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" data-cta="menu-github" className="flex items-center gap-2 rounded-tile px-4 py-3 text-[16px] font-semibold text-ink hover:bg-tile"><GithubLogo size={20} weight="bold" aria-hidden="true" /> GitHub</a>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => { setOpen(false); openLogin(menuBtn.current); }} className="flex h-12 items-center justify-center rounded-pill border border-border text-[15px] font-semibold text-ink hover:border-ink">Log in</button>
-              <a href={SIGNUP_URL} onClick={(e) => { if (e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); setOpen(false); openSignup(menuBtn.current); } }} className="flex h-12 items-center justify-center rounded-pill bg-accent text-[15px] font-semibold text-ink">Get started</a>
+              <button type="button" onClick={() => { setOpen(false); openLogin(menuBtn.current); }} data-cta="menu-login" className="flex h-12 items-center justify-center rounded-pill border border-border text-[15px] font-semibold text-ink hover:border-ink">Log in</button>
+              <a href={SIGNUP_URL} onClick={(e) => { if (e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); setOpen(false); openSignup(menuBtn.current); } }} data-cta="menu-signup" className="flex h-12 items-center justify-center rounded-pill bg-accent text-[15px] font-semibold text-ink">Get started</a>
             </div>
           </motion.nav>
         )}
