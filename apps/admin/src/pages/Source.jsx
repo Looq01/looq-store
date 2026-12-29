@@ -27,6 +27,10 @@ export default function Source() {
   const live = d?.info || info;
   const doc = SOURCES[live?.source];
   const health = sourceHealth(live);
+  // problems that lose the owner data without any error: surfaced above the fold, not only inside the report
+  const reportIssues = shownReport?.issues || [];
+  const cutShort = reportIssues.filter((i) => i.code === "rows_truncated" || i.code === "columns_truncated");
+  const oversold = reportIssues.filter((i) => i.code === "stock_oversold");
 
   const revalidate = async () => {
     setValidating(true);
@@ -77,6 +81,16 @@ export default function Source() {
             </div>
             {live && !live.catalogLive && (
               <Notice tone="error" title="Catalogue is not live" className="mt-4">Required columns are missing — see the report below for the exact headers to add.</Notice>
+            )}
+            {cutShort.length > 0 && (
+              <Notice tone="warning" title="Part of your data is not in your shop" className="mt-4">
+                <ul className="flex flex-col gap-1">{cutShort.map((i) => <li key={i.code}>{i.message}</li>)}</ul>
+              </Notice>
+            )}
+            {oversold.length > 0 && (
+              <Notice tone="warning" title="You have sold more than you had in stock" className="mt-4">
+                <ul className="flex flex-col gap-1">{oversold.map((i, n) => <li key={n}>{i.message}</li>)}</ul>
+              </Notice>
             )}
           </Card>
 
