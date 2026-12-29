@@ -19,6 +19,22 @@ import { ConnectionDetails } from "../components/SourceParts";
 const STEPS = ["Name", "Logo", "Connect", "Map columns", "Validate", "Footer", "Done"];
 const EASE = [0.22, 1, 0.36, 1];
 
+// Unsaved answers, kept for this tab only. "Connect Google Sheet" (like a Google sign-in) leaves the page
+// and comes back, which would otherwise throw away everything typed so far. Nothing here is secret.
+const DRAFT_KEY = "looq.onboardingDraft";
+function readDraft(email) {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
+    return d && d.email === email ? d : null;
+  } catch { return null; }
+}
+function writeDraft(draft) {
+  try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage blocked or full */ }
+}
+function dropDraft() {
+  try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ }
+}
+
 function StepHead({ eyebrow, title, text }) {
   return (
     <div className="mb-6">
@@ -86,13 +102,15 @@ function MapColumnsStep({ onState }) {
 }
 
 export default function Onboarding() {
-  const { info, storefront, setStorefront, refreshInfo } = useAdmin();
+  const { user, info, storefront, setStorefront, refreshInfo } = useAdmin();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
   // back from Google's consent screen (?google=connected|error): resume at the Connect step, where the picker opens
-  const [step, setStep] = useState(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("google") ? 2 : 0));
+  const [draft] = useState(() => readDraft(user?.email)); // what was typed before the page was last left
+  const [step, setStep] = useState(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("google") ? 2 : draft?.step ?? 0));
   const [dir, setDir] = useState(1);
-  const [form, setForm] = useState(() => mergeConfig(storefront));
+  const [edits, setEdits] = useState(() => draft?.edits || {}); // only what the owner changed, not the saved config
+  const [form, setForm] = useState(() => ({ ...mergeConfig(storefront), ...edits }));
   const [seeded, setSeeded] = useState(!!storefront);
   const [report, setReport] = useState(null);
   const [validating, setValidating] = useState(false);
@@ -105,11 +123,18 @@ export default function Onboarding() {
   const live = src.data?.info || info;
 
   useEffect(() => {
-    if (!seeded && storefront) { setForm(mergeConfig(storefront)); setSeeded(true); }
-  }, [storefront, seeded]);
+    if (!seeded && storefront) { setForm({ ...mergeConfig(storefront), ...edits }); setSeeded(true); }
+  }, [storefront, seeded, edits]);
   useEffect(() => { if (!report && src.data?.report) setReport(src.data.report); }, [src.data, report]);
 
-  const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+  const set = (patch) => { setForm((f) => ({ ...f, ...patch })); setEdits((e) => ({ ...e, ...patch })); };
+  useEffect(() => {
+    if (step === STEPS.length - 1) dropDraft(); // saved: nothing left to keep
+    else writeDraft({ email: user?.email, step, edits });
+  }, [step, edits, user?.email]);
+  // Leaving the wizard inside the app (skip, dashboard, sign out) unmounts it: forget the answers. A redirect
+  // or a reload does not unmount, so they are still there on the way back.
+  useEffect(() => dropDraft, []);
   const go = (n) => { setDir(n > step ? 1 : -1); setStep(n); };
 
   const validate = async (advance) => {
