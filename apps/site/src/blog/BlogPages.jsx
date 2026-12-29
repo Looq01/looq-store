@@ -74,10 +74,10 @@ function Blocks({ post }) {
       case "h2": return <h2 key={i} id={heads[h++].id} className="mt-14 scroll-mt-24 text-[28px] font-extrabold leading-[1.12] tracking-[-0.03em] sm:text-[34px]">{I(v)}</h2>;
       case "h3": return <h3 key={i} className="mt-9 scroll-mt-24 text-[22px] font-bold leading-[1.25] tracking-[-0.02em]">{I(v)}</h3>;
       case "p": return <p key={i} className={`mt-5 ${prose}`}>{I(v)}</p>;
-      case "ul": return <ul key={i} className={`mt-5 list-disc space-y-2.5 pl-6 marker:text-accent ${prose}`}>{v.map((x, j) => <li key={j} className="pl-1">{I(x)}</li>)}</ul>;
-      case "ol": return <ol key={i} className={`mt-5 list-decimal space-y-2.5 pl-6 marker:font-semibold marker:text-accent ${prose}`}>{v.map((x, j) => <li key={j} className="pl-1">{I(x)}</li>)}</ol>;
+      case "ul": return <ul key={i} className={`mt-5 list-disc space-y-2.5 pl-6 marker:text-accent-strong ${prose}`}>{v.map((x, j) => <li key={j} className="pl-1">{I(x)}</li>)}</ul>;
+      case "ol": return <ol key={i} className={`mt-5 list-decimal space-y-2.5 pl-6 marker:font-semibold marker:text-accent-strong ${prose}`}>{v.map((x, j) => <li key={j} className="pl-1">{I(x)}</li>)}</ol>;
       case "quote": return <blockquote key={i} className="mt-8 border-l-4 border-accent pl-5 text-[21px] font-medium italic leading-[1.5] tracking-[-0.01em] text-ink">{I(v)}</blockquote>;
-      case "callout": return <aside key={i} className="mt-8 rounded-card border border-border border-l-4 border-l-accent bg-tile p-5 text-[17px] leading-[1.7]"><p className="mb-1 text-label font-bold uppercase tracking-[0.12em] text-accent">Note</p>{I(v)}</aside>;
+      case "callout": return <aside key={i} className="mt-8 rounded-card border border-border border-l-4 border-l-accent bg-tile p-5 text-[17px] leading-[1.7]"><p className="mb-1 text-label font-bold uppercase tracking-[0.12em] text-accent-strong">Note</p>{I(v)}</aside>;
       case "table": return (
         <div key={i} role="region" aria-label={v.caption ? inlineText(v.caption) : "Table"} tabIndex={0} className="mt-8 overflow-x-auto rounded-card border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
           <table className="w-full min-w-[540px] border-collapse text-left text-[15px] leading-6">

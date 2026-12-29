@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { ArrowLeft } from "@phosphor-icons/react";
 
 import { PRIVACY, TERMS, UPDATED } from "./legalText";
+import { Wordmark } from "./ui";
 
 export default function Legal({ page }) {
   const privacy = page === "privacy";
@@ -12,12 +13,12 @@ export default function Legal({ page }) {
     <div className="min-h-screen bg-bg font-inter text-ink">
       <header className="border-b border-border">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
-          <a href="/" className="text-[20px] font-extrabold tracking-[-0.04em] text-ink">looq<span className="text-accent">.</span> <span className="font-semibold text-ink-muted">store</span></a>
+          <Wordmark />
           <a href="/" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink"><ArrowLeft size={16} /> Back to home</a>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 py-12 sm:py-16">
-        <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">Legal</p>
+        <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Legal</p>
         <h1 className="mt-2 text-[36px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[44px]">{title}</h1>
         <p className="mt-3 text-[15px] text-ink-muted">Last updated {UPDATED}. Written in plain words on purpose.</p>
         <nav aria-label="On this page" className="mt-8 rounded-[16px] border border-border bg-white p-5">

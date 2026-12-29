@@ -8,7 +8,7 @@ export default function Inline({ text, sources = [] }) {
     if (k.t === "cite") {
       const s = sources[k.n - 1];
       if (!s) return <span key={i}>[{k.n}]</span>;
-      return <sup key={i} className="ml-0.5 text-[0.7em] font-semibold"><a href={`#source-${k.n}`} aria-label={`Source ${k.n}: ${s.label}`} className="text-accent no-underline hover:underline">[{k.n}]</a></sup>;
+      return <sup key={i} className="ml-0.5 text-[0.7em] font-semibold"><a href={`#source-${k.n}`} aria-label={`Source ${k.n}: ${s.label}`} className="text-accent-strong no-underline hover:underline">[{k.n}]</a></sup>;
     }
     if (k.t === "link") {
       const url = safeUrl(k.url);

@@ -126,11 +126,11 @@ function LoginForm() {
 
   return (
     <div>
-      <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">Shop owners</p>
+      <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Shop owners</p>
       <h2 id="overlay-title" tabIndex={-1} className="mt-1 pr-10 text-[28px] font-extrabold leading-tight tracking-[-0.03em] outline-none sm:text-[32px]">Go to your shop admin</h2>
       <p className="mt-2 text-[15px] leading-6 text-ink-muted">Enter your shop address and we'll take you to your admin sign-in.</p>
       <form onSubmit={submit} noValidate className="mt-6">
-        <label htmlFor="login-shop" className="mb-1.5 block text-[14px] font-semibold text-ink">Your shop address<span className="text-accent" aria-hidden="true"> *</span></label>
+        <label htmlFor="login-shop" className="mb-1.5 block text-[14px] font-semibold text-ink">Your shop address<span className="text-accent-strong" aria-hidden="true"> *</span></label>
         <div className={`flex h-12 items-center rounded-tile border bg-white transition-colors focus-within:border-ink ${error ? "border-danger" : "border-border"}`}>
           <input id="login-shop" data-autofocus value={value} onChange={(e) => { setValue(typedSlug(e.target.value)); setError(""); setMissing(false); }} placeholder="mira-studio" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" aria-invalid={!!error} aria-describedby="login-hint" className="h-full min-w-0 flex-1 rounded-l-tile bg-transparent pl-4 text-[16px] text-ink outline-none placeholder:text-ink-muted/60" />
           <span className="shrink-0 select-none pr-4 text-[15px] text-ink-muted">.looqstore.com</span>
@@ -140,14 +140,14 @@ function LoginForm() {
             <span className="text-danger">{error}{missing && <> <button type="button" onClick={(e) => openSignup(e.currentTarget)} className="font-semibold underline underline-offset-2 hover:text-ink">get started</button>.</>}</span>
           ) : valid ? <span className="text-ink-muted">Opens {slug}-admin.looqstore.com</span> : null}
         </p>
-        <button type="submit" disabled={pending} className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" disabled={pending} className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-accent px-6 text-[15px] font-semibold text-ink transition hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
           {pending ? <><SpinnerGap size={18} className="animate-spin" aria-hidden="true" /> Checking…</> : <>Go to admin <ArrowRight size={18} weight="bold" aria-hidden="true" /></>}
         </button>
         <div className="mt-4 space-y-4">
           <OrDivider />
           <GoogleButton onClick={() => submit(null, true)} disabled={pending}>Continue with Google</GoogleButton>
         </div>
-        <p className="mt-4 text-center text-[14px] text-ink-muted">New here? <button type="button" onClick={(e) => openSignup(e.currentTarget)} className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Get started</button></p>
+        <p className="mt-4 text-center text-[14px] text-ink-muted">New here? <button type="button" onClick={(e) => openSignup(e.currentTarget)} className="font-semibold text-ink underline underline-offset-2 hover:text-accent-strong">Get started</button></p>
       </form>
     </div>
   );
@@ -214,24 +214,24 @@ function ContactForm({ topic: initialTopic }) {
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/10 text-success"><CheckCircle size={32} weight="fill" aria-hidden="true" /></span>
         <h2 id="overlay-title" className="mt-4 text-[28px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[32px]">Message sent</h2>
         <p className="mt-3 text-[15px] leading-6 text-ink-muted">Thanks, {sent.name}. We'll reply to <span className="break-all font-semibold text-ink">{sent.email}</span>, usually within a day.</p>
-        <button type="button" data-autofocus onClick={closeOverlay} className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-pill bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Close</button>
+        <button type="button" data-autofocus onClick={closeOverlay} className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-pill bg-accent px-6 text-[15px] font-semibold text-ink transition hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Close</button>
       </div>
     );
   }
   return (
     <div>
-      <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">Contact us</p>
+      <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Contact us</p>
       <h2 id="overlay-title" tabIndex={-1} className="mt-1 pr-10 text-[28px] font-extrabold leading-tight tracking-[-0.03em] outline-none sm:text-[32px]">How can we help?</h2>
       <p className="mt-2 text-[15px] leading-6 text-ink-muted">Write to us and we'll reply by email.</p>
       <form onSubmit={submit} noValidate className="mt-5 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="c-name" className={cLabel}>Name<span className="text-accent" aria-hidden="true"> *</span></label>
+            <label htmlFor="c-name" className={cLabel}>Name<span className="text-accent-strong" aria-hidden="true"> *</span></label>
             <input id="c-name" data-autofocus className={`${cField} h-12 ${fe("name") ? "!border-danger" : "border-border"}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Asha Rao" autoComplete="name" maxLength={100} aria-invalid={!!fe("name")} aria-describedby={fe("name") ? "c-name-err" : undefined} />
             {fe("name") && <p id="c-name-err" className="mt-1 text-[13px] text-danger">{fe("name")}</p>}
           </div>
           <div>
-            <label htmlFor="c-email" className={cLabel}>Email<span className="text-accent" aria-hidden="true"> *</span></label>
+            <label htmlFor="c-email" className={cLabel}>Email<span className="text-accent-strong" aria-hidden="true"> *</span></label>
             <input id="c-email" type="email" className={`${cField} h-12 ${fe("email") ? "!border-danger" : "border-border"}`} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" aria-invalid={!!fe("email")} aria-describedby={fe("email") ? "c-email-err" : undefined} />
             {fe("email") && <p id="c-email-err" className="mt-1 text-[13px] text-danger">{fe("email")}</p>}
           </div>
@@ -243,7 +243,7 @@ function ContactForm({ topic: initialTopic }) {
           </select>
         </div>
         <div>
-          <label htmlFor="c-message" className={cLabel}>Message<span className="text-accent" aria-hidden="true"> *</span></label>
+          <label htmlFor="c-message" className={cLabel}>Message<span className="text-accent-strong" aria-hidden="true"> *</span></label>
           <textarea id="c-message" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="What would you like to know?" maxLength={MAX_MSG + 200} aria-invalid={!!fe("message")} aria-describedby="c-count" className={`${cField} resize-none py-3 leading-6 ${fe("message") ? "!border-danger" : "border-border"}`} />
           <p id="c-count" className={`mt-1 text-[13px] ${fe("message") || len > MAX_MSG ? "text-danger" : "text-ink-muted"}`}>
             {fe("message") || (len < MIN_MSG ? `${len}/${MAX_MSG} · at least ${MIN_MSG} characters` : `${len}/${MAX_MSG}`)}
@@ -256,7 +256,7 @@ function ContactForm({ topic: initialTopic }) {
         <div ref={errRef} tabIndex={-1} role="alert" aria-live="assertive" className="outline-none">
           {error && <p className="rounded-tile border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-5 text-danger">{error}</p>}
         </div>
-        <button type="submit" disabled={pending} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" disabled={pending} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-accent px-6 text-[15px] font-semibold text-ink transition hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
           {pending ? <><SpinnerGap size={18} className="animate-spin" aria-hidden="true" /> Sending…</> : <>Send message <ArrowRight size={18} weight="bold" aria-hidden="true" /></>}
         </button>
         <p className="text-center text-[13px] leading-5 text-ink-muted">Or email <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-ink underline underline-offset-2">{SUPPORT_EMAIL}</a></p>

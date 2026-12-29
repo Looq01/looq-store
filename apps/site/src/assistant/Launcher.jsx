@@ -76,7 +76,7 @@ export default function AssistantLauncher({ hidden = false }) {
           aria-label={open ? "Close looq helper" : "Open looq helper: get help opening your shop"}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="relative grid h-14 w-14 place-items-center rounded-full bg-ink text-white shadow-[0_8px_28px_rgba(0,0,0,.28)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 active:scale-95"
+          className="relative grid h-14 w-14 place-items-center rounded-full bg-accent text-ink shadow-[0_8px_28px_rgba(0,0,0,.28)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 active:scale-95"
         >
           {!everOpened && !reduced && (
             <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full border-2 border-accent"

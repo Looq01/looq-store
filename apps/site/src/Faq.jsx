@@ -56,7 +56,7 @@ function Row({ item, id, open, onToggle, showCat }) {
           className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink sm:px-5"
         >
           <span className="min-w-0">
-            {showCat && <span className="mb-0.5 block text-caption font-medium text-accent">{catLabel}</span>}
+            {showCat && <span className="mb-0.5 block text-caption font-medium text-accent-strong">{catLabel}</span>}
             <span className="text-[15px] font-semibold leading-6 text-ink sm:text-[16px]">{item.q}</span>
           </span>
           <motion.span animate={{ rotate: open ? 45 : 0 }} transition={pop} className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${open ? "bg-ink text-white" : "bg-tile text-ink"}`}>
@@ -99,7 +99,7 @@ export default function Faq() {
   const pick = (k) => { setCat(k); setOpen(null); };
 
   return (
-    <section id="faq" className="scroll-mt-24 bg-tile/50 py-20 sm:py-28">
+    <section id="faq" className="scroll-mt-24 py-20 sm:py-28">
       <Container className="grid gap-8 lg:grid-cols-[340px_1fr] lg:gap-16 xl:grid-cols-[380px_1fr]">
         <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
           <SectionHead eyebrow="FAQ" title="Questions, answered." sub="Sign-up, orders, the AI, pricing and open source." />
@@ -165,7 +165,7 @@ export default function Faq() {
           </AutoHeight>
           <Reveal delay={0.1} className="mt-6 flex flex-col items-start justify-between gap-4 rounded-card bg-tile p-5 sm:flex-row sm:items-center sm:p-6">
             <div className="flex items-start gap-3.5">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-tile bg-white text-accent"><EnvelopeSimple size={22} aria-hidden="true" /></span>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-tile bg-accent text-ink"><EnvelopeSimple size={22} aria-hidden="true" /></span>
               <div>
                 <p className="text-title text-ink">Still have questions?</p>
                 <p className="text-body text-ink-muted">Write to us and a human will reply, usually within a day.</p>

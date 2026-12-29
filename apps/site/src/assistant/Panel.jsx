@@ -19,8 +19,8 @@ const GREETING = "Hi! I'm the looq helper. Ask me anything about looq store, or 
 const NO_PASSWORD = "No password needed here. After paying you're signed in automatically, and you can set a password later.";
 
 const field = "h-11 w-full min-w-0 rounded-tile border border-border bg-white px-3.5 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-muted/60 focus:border-ink";
-const sendBtn = "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
-const bigBtn = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const sendBtn = "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-ink transition hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
+const bigBtn = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-accent px-6 text-[15px] font-semibold text-ink transition hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 const linkBtn = "inline-flex min-h-[44px] items-center px-1 text-[13px] font-semibold text-ink-muted underline underline-offset-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink disabled:opacity-50";
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
@@ -435,7 +435,7 @@ export default function Panel({ open, onClose }) {
       >
         <header className="flex shrink-0 items-center justify-between border-b border-border px-4 py-1.5">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-white" aria-hidden="true"><WavingHand size={18} /></span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-ink" aria-hidden="true"><WavingHand size={18} /></span>
             <div>
               <h2 className="text-[15px] font-extrabold leading-4 tracking-[-0.01em]">looq helper</h2>
               <p className="text-[12px] leading-4 text-ink-muted">Free · no password needed</p>
@@ -484,7 +484,7 @@ function Bubble({ m, price, pinned }) {
       <div className={`${base} ${mine ? "rounded-br-md bg-ink text-white" : "rounded-bl-md bg-tile text-ink"}`}>
         <span className="sr-only">{mine ? "You: " : "looq helper: "}</span>
         {m.kind === "done" ? <Done m={m} price={price} pinned={pinned} /> : m.content}
-        {m.link && <a href={m.link.href} className="mt-2 block min-h-[44px] rounded-pill bg-ink px-4 py-3 text-center text-[14px] font-semibold text-white hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">{m.link.label}</a>}
+        {m.link && <a href={m.link.href} className="mt-2 block min-h-[44px] rounded-pill bg-accent px-4 py-3 text-center text-[14px] font-semibold text-ink hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">{m.link.label}</a>}
       </div>
     </div>
   );
@@ -502,8 +502,8 @@ function Done({ m, price, pinned }) {
         ) : "the first month"}{" "}
         to open your shop — we create it the moment payment goes through.
       </p>
-      {price?.offer?.label && <p className="mt-1.5 inline-block rounded-pill bg-white px-2.5 py-0.5 text-[12px] font-semibold text-accent">{price.offer.label}</p>}
-      {!pinned && <a href={m.href} className="mt-3 flex h-12 items-center justify-center gap-2 rounded-pill bg-ink px-5 text-[15px] font-semibold text-white hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Pay and open my shop <ArrowRight size={18} weight="bold" aria-hidden="true" /></a>}
+      {price?.offer?.label && <p className="mt-1.5 inline-block rounded-pill bg-white px-2.5 py-0.5 text-[12px] font-semibold text-ink">{price.offer.label}</p>}
+      {!pinned && <a href={m.href} className="mt-3 flex h-12 items-center justify-center gap-2 rounded-pill bg-accent px-5 text-[15px] font-semibold text-ink hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Pay and open my shop <ArrowRight size={18} weight="bold" aria-hidden="true" /></a>}
     </>
   );
 }

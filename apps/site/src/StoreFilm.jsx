@@ -238,7 +238,7 @@ function Hook({ lt, W, H, portrait }) {
               return (
                 <Fragment key={i}>{i === 5 && <br />}<span className="relative mx-[0.13em] inline-block" style={{ opacity: p, transform: `translateY(${(1 - back(p)) * 30}px) scale(${lerp(1.4, 1, eo(p))})` }}>
                   {last && <span className="absolute inset-x-[-5px] bottom-1 top-1 origin-left rounded-md bg-accent" style={{ transform: `scaleX(${eo(seg(lt, 3.3, 3.6))})` }} />}
-                  <span className="relative">{w}</span>
+                  <span className={last ? "relative text-ink" : "relative"}>{w}</span>
                 </span></Fragment>
               );
             })}
@@ -283,9 +283,9 @@ function Problem({ lt, W, portrait }) {
       </SheetCard>
       <div style={box(portrait ? W / 2 - 110 : W * 0.66, portrait ? 330 : 110, { width: 220 })}>
         <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-[0_18px_40px_rgba(0,0,0,.3)]">
-          <ChatCircleDots size={24} weight="fill" className="text-accent" />
+          <ChatCircleDots size={24} weight="fill" className="text-accent-strong" />
           <span className="text-[14px] font-semibold text-ink">Unread DMs</span>
-          <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-[13px] font-bold tabular-nums text-white">{count}</span>
+          <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-[13px] font-bold tabular-nums text-ink">{count}</span>
         </div>
         {toasts.map((m, i) => {
           const p = eo(seg(lt, 1.0 + i * 0.8, 1.4 + i * 0.8));

@@ -36,10 +36,10 @@ function NotFound() {
   return (
     <Shell>
       <section className="px-5 pb-28 pt-[160px] text-center">
-        <p className="text-label font-bold uppercase tracking-[0.14em] text-accent">404</p>
+        <p className="text-label font-bold uppercase tracking-[0.14em] text-accent-strong">404</p>
         <h1 className="mt-3 text-[40px] font-extrabold tracking-[-0.04em]">We can't find that page.</h1>
         <p className="mt-3 text-[17px] text-ink-muted">The address may be old or mistyped.</p>
-        <a href="/" className="mt-8 inline-flex h-12 items-center rounded-pill bg-ink px-6 text-[15px] font-semibold text-white hover:bg-ink/85">Back to home</a>
+        <a href="/" className="mt-8 inline-flex h-12 items-center rounded-pill bg-accent px-6 text-[15px] font-semibold text-ink hover:bg-accent/80">Back to home</a>
       </section>
     </Shell>
   );

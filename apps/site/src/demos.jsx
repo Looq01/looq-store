@@ -50,14 +50,14 @@ export function DmFlood() {
     <div ref={ref} className="relative h-[300px] overflow-hidden rounded-card border border-border bg-tile p-4" aria-label="Messages piling up in a chat inbox" role="img">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-label font-semibold text-ink">Inbox</span>
-        <motion.span key={n} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="rounded-pill bg-accent px-2.5 py-0.5 text-caption font-bold text-white">{Math.min(99, 23 + n * 3)}{n > 25 ? "+" : ""} unread</motion.span>
+        <motion.span key={n} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="rounded-pill bg-accent px-2.5 py-0.5 text-caption font-bold text-ink">{Math.min(99, 23 + n * 3)}{n > 25 ? "+" : ""} unread</motion.span>
       </div>
       <div className="space-y-2">
         <AnimatePresence initial={false}>
           {shown.map((m, i) => (
             <motion.div key={`${n - i}`} layout initial={{ opacity: 0, y: -18, scale: 0.96 }} animate={{ opacity: 1 - i * 0.18, y: 0, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }}
               className="flex items-center gap-3 rounded-tile bg-white p-3 shadow-sm">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent-soft text-[12px] font-bold text-accent">{String.fromCharCode(65 + ((n - i) * 7) % 26)}</span>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent-soft text-[12px] font-bold text-ink">{String.fromCharCode(65 + ((n - i) * 7) % 26)}</span>
               <span className="min-w-0 truncate text-[14px] text-ink">{m}</span>
               <span className="ml-auto text-caption text-ink-muted">now</span>
             </motion.div>
@@ -523,7 +523,7 @@ function ShopPage({ phone, bag }) {
         <span className="relative grid h-8 w-8 place-items-center text-ink">
           <ShoppingBag size={phone ? 20 : 22} />
           <motion.span key={bag} initial={bag === BAG_START ? false : { scale: 1.9 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 12 }}
-            className={`absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold leading-none text-white ${bag === BAG_START ? "bg-ink" : "bg-accent"}`}>{bag}</motion.span>
+            className={`absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold leading-none ${bag === BAG_START ? "bg-ink text-white" : "bg-accent text-ink"}`}>{bag}</motion.span>
         </span>
       </div>
       <div className={phone ? "px-3 pt-3" : "px-5 pt-4"}>

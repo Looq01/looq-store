@@ -42,8 +42,13 @@ export function Container({ children, className = "" }) {
   return <div className={`mx-auto w-full max-w-[1240px] px-5 sm:px-8 ${className}`}>{children}</div>;
 }
 
+/** The brand wordmark: bold "looq." with "store" on a yellow block, so it reads at a glance on white. */
+export function Wordmark({ className = "" }) {
+  return (<a href="/" aria-label="looq store home" className={`inline-flex items-center text-[24px] font-extrabold leading-none tracking-[-0.045em] text-ink ${className}`}>looq<span className="text-accent-strong">.</span><span className="ml-1.5 rounded-[8px] bg-accent px-2 py-1 text-[19px] tracking-[-0.03em] text-ink">store</span></a>);
+}
+
 export function Eyebrow({ children, className = "" }) {
-  return <p className={`text-label font-bold uppercase tracking-[0.14em] text-accent ${className}`}>{children}</p>;
+  return <p className={`text-label font-bold uppercase tracking-[0.14em] text-accent-strong ${className}`}>{children}</p>;
 }
 
 /** A heading whose words rise out of a soft blur one after another as it scrolls into view. */
@@ -96,7 +101,7 @@ export function Parallax({ children, className = "", amount = 50, tilt = 4, scal
 
 export function CtaButton({ href, children, variant = "primary", icon: Icon, className = "", ...rest }) {
   const base = "inline-flex h-12 items-center justify-center gap-2 rounded-pill px-6 text-[15px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2";
-  const look = variant === "primary" ? "bg-ink text-white hover:bg-ink/85" : variant === "light" ? "bg-white text-ink hover:bg-white/90" : "border border-border bg-surface text-ink hover:border-ink";
+  const look = variant === "primary" ? "bg-accent text-ink hover:bg-accent/80" : variant === "light" ? "bg-white text-ink hover:bg-white/90" : "border border-border bg-surface text-ink hover:border-ink";
   return (
     <a href={href} className={`${base} ${look} ${className}`} {...rest}>
       {Icon && <Icon size={18} weight="bold" aria-hidden="true" />}

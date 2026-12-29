@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { GithubLogo, List, X } from "@phosphor-icons/react";
 import { GITHUB_URL, SIGNUP_URL } from "./lib";
 import { openLogin, openSignup } from "./signupStore";
+import { Wordmark } from "./ui";
 
 const NAV = [["How it works", "/#how"], ["Getting paid", "/#orders"], ["AI", "/#ai"], ["Open source", "/#open-source"], ["Pricing", "/#pricing"], ["FAQ", "/#faq"], ["Blog", "/blog"]];
 
@@ -23,13 +24,13 @@ export default function Header() {
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       {solid && <div className="absolute inset-x-0 top-0 h-[80px] bg-white/85 backdrop-blur-md sm:h-[88px]" aria-hidden="true" />}
       <div className={`mx-auto flex h-[60px] max-w-[1240px] items-center gap-4 rounded-pill border px-4 transition-[background,box-shadow,border-color] duration-300 sm:px-5 ${solid || open ? "border-border bg-white/90 shadow-float backdrop-blur-xl" : "border-transparent bg-white/0"}`}>
-        <a href="/" className="text-[20px] font-extrabold tracking-[-0.04em] text-ink">looq<span className="text-accent">.</span> <span className="font-semibold text-ink-muted">store</span></a>
+        <Wordmark />
         <nav aria-label="Main" className="mx-auto hidden items-center gap-1 lg:flex">
           {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-pill px-3 py-2 text-[14px] font-medium text-ink-muted transition-colors hover:bg-tile hover:text-ink">{l}</a>)}
         </nav>
         <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="looq store on GitHub" className="ml-auto hidden h-10 items-center gap-1.5 rounded-pill border border-border px-3.5 text-[14px] font-semibold text-ink hover:border-ink sm:inline-flex lg:ml-0"><GithubLogo size={18} weight="bold" aria-hidden="true" /> GitHub</a>
         <a href="/?login=1" onClick={(e) => { e.preventDefault(); openLogin(e.currentTarget); }} className="hidden h-10 items-center rounded-pill px-3.5 text-[14px] font-semibold text-ink transition-colors hover:bg-tile sm:inline-flex lg:ml-0">Log in</a>
-        <a href={SIGNUP_URL} className="hidden h-10 items-center rounded-pill bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink/85 sm:inline-flex lg:ml-0">Get started</a>
+        <a href={SIGNUP_URL} className="hidden h-10 items-center rounded-pill bg-accent px-5 text-[14px] font-semibold text-ink hover:bg-accent/80 sm:inline-flex lg:ml-0">Get started</a>
         <button ref={menuBtn} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mnav" aria-label={open ? "Close menu" : "Open menu"} className="ml-auto grid h-10 w-10 place-items-center rounded-full hover:bg-tile sm:ml-0 lg:hidden">{open ? <X size={22} /> : <List size={22} />}</button>
       </div>
       <AnimatePresence>
@@ -39,7 +40,7 @@ export default function Header() {
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-tile px-4 py-3 text-[16px] font-semibold text-ink hover:bg-tile"><GithubLogo size={20} weight="bold" aria-hidden="true" /> GitHub</a>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { setOpen(false); openLogin(menuBtn.current); }} className="flex h-12 items-center justify-center rounded-pill border border-border text-[15px] font-semibold text-ink hover:border-ink">Log in</button>
-              <a href={SIGNUP_URL} onClick={(e) => { if (e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); setOpen(false); openSignup(menuBtn.current); } }} className="flex h-12 items-center justify-center rounded-pill bg-ink text-[15px] font-semibold text-white">Get started</a>
+              <a href={SIGNUP_URL} onClick={(e) => { if (e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); setOpen(false); openSignup(menuBtn.current); } }} className="flex h-12 items-center justify-center rounded-pill bg-accent text-[15px] font-semibold text-ink">Get started</a>
             </div>
           </motion.nav>
         )}
