@@ -37,9 +37,19 @@ function AdminOnly({ children }) {
   return <EmptyState title="Admins only" description="Only store admins can change these settings." actionLabel="Go to dashboard" onAction={() => window.location.assign("/")} />;
 }
 
+/**
+ * The platform owner's dashboard lives on its own host, admin.looqstore.com (VITE_OWNER_HOST overrides it for other domains).
+ * It is never shown on a shop's admin address. For local development, localhost also shows it at /system.
+ */
+const OWNER_HOST = (import.meta.env.VITE_OWNER_HOST || "admin.looqstore.com").toLowerCase();
+export function isOwnerDashboard() {
+  if (typeof window === "undefined") return false;
+  const { hostname, pathname } = window.location;
+  if (hostname.toLowerCase() === OWNER_HOST) return true;
+  return (hostname === "localhost" || hostname === "127.0.0.1") && pathname.startsWith("/system");
+}
+
 function Gate() {
-  // the platform owner's dashboard is its own world: no shop session, no shop screens
-  if (typeof window !== "undefined" && window.location.pathname.startsWith("/system")) return <Suspense fallback={<BootScreen />}><System /></Suspense>;
   const { boot } = useAdmin();
   if (boot === "checking") return <BootScreen />;
   if (boot === "error") return <BootError />;
@@ -96,6 +106,8 @@ function SignedIn() {
 }
 
 export default function App() {
+  // the owner dashboard is its own world: no shop session, no shop screens, no shop boot requests
+  if (isOwnerDashboard()) return <Suspense fallback={<BootScreen />}><System /></Suspense>;
   return (
     <BrowserRouter>
       <AdminProvider>

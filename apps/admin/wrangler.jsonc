@@ -6,7 +6,12 @@
   "workers_dev": false,
   // Each shop's admin lives next to its storefront under its own name: acme-admin.looqstore.com.
   // The API is reached on the same address (/api/*), which is how the server knows which shop it is.
-  "routes": [{ "pattern": "*-admin.looqstore.com/*", "zone_name": "looqstore.com" }],
+  // admin.looqstore.com (no dash) is the platform owner's dashboard: the same app, shown by hostname (see Gate() in src/App.jsx).
+  // It must be listed on its own, because "*-admin.looqstore.com" does not match it. The API worker takes admin.looqstore.com/api/*.
+  "routes": [
+    { "pattern": "*-admin.looqstore.com/*", "zone_name": "looqstore.com" },
+    { "pattern": "admin.looqstore.com/*", "zone_name": "looqstore.com" }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
