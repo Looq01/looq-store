@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowSquareOut, PaperPlaneTilt, TelegramLogo } from "@phosphor-icons/react";
 import { Button, Switch, toast } from "@looq-store/shared/ui";
 import { api } from "../../lib/api";
+import { useBilling } from "../../lib/billing";
 import { errMsg, fmtClock, fmtDateTime, stable, useAsync, useCountdown } from "../../lib/util";
 import { Card, CopyButton, ErrorState, MiniSelect, Notice, Pill } from "../common";
 import { ConfirmButton, QrCode } from "./Parts";
@@ -24,6 +25,10 @@ const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `
 const tgLink = (u) => { try { const x = new URL(u); return x.protocol === "https:" && ["t.me", "telegram.me"].includes(x.hostname) ? x.toString() : ""; } catch { return ""; } };
 
 export default function TelegramCard() {
+  const { billing } = useBilling();
+  // hosted service (billed shops, and the free demo on the platform domain): owners never touch a server
+  const platformDomain = import.meta.env.VITE_PLATFORM_DOMAIN || "looqstore.com";
+  const hosted = !!billing?.enabled || (typeof location !== "undefined" && location.hostname.endsWith(`.${platformDomain}`));
   const q = useAsync(() => api.telegram(), []);
   const st = q.data;
   const [prefs, setPrefs] = useState(null);
@@ -42,8 +47,9 @@ export default function TelegramCard() {
   // while a link is showing, poll until the bot reports the connection
   const linkRef = useRef(link);
   linkRef.current = link;
+  const expired = !!link && until > 0 && left === 0;
   useEffect(() => {
-    if (!link || connected) return undefined;
+    if (!link || connected || expired) return undefined;
     const t = setInterval(() => {
       api.telegram().then((s) => {
         if (s?.mine?.connected && linkRef.current) {
@@ -53,7 +59,7 @@ export default function TelegramCard() {
       }).catch(() => {});
     }, 3000);
     return () => clearInterval(t);
-  }, [link, connected, setData]);
+  }, [link, connected, expired, setData]);
   useEffect(() => { if (link && connected) setLink(null); }, [link, connected]);
 
   const run = async (key, fn) => {
@@ -84,12 +90,16 @@ export default function TelegramCard() {
   if (q.loading && !st) return <Card {...header}><div role="status" aria-label="Loading" className="h-24 animate-pulse rounded-card bg-tile" /></Card>;
   if (q.error && !st) return <Card {...header}><ErrorState error={q.error} onRetry={q.reload} title="Couldn't load Telegram" /></Card>;
 
+  if (!st?.configured && hosted) {
+    // on the hosted service the platform runs the bot: owners have nothing to install or restart
+    return <Card {...header} action={<Pill>Coming soon</Pill>}><Notice tone="info" title="Telegram connection is coming soon on hosted shops">We'll let you know here as soon as you can connect your Telegram account.</Notice></Card>;
+  }
   if (!st?.configured) {
     const steps = [st?.setupSteps, st?.steps, st?.setup].find((x) => Array.isArray(x) && x.length) || DEFAULT_STEPS;
     return (
       <Card {...header} action={<Pill>Not set up</Pill>}>
         <Notice tone="info" title="Telegram isn't set up on this server yet">
-          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-ink">
+          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-ink [overflow-wrap:anywhere]">
             {steps.map((s, i) => <li key={i}>{String(s)}</li>)}
           </ol>
         </Notice>

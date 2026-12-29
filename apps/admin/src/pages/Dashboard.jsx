@@ -110,7 +110,7 @@ export default function Dashboard() {
         </Stagger>
       )}
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-6">
           <Card title="Needs attention" description={attention.length ? `${attention.length} thing${attention.length === 1 ? "" : "s"} worth a look` : undefined} bodyClassName="p-0">
             {(mapping.loading && !mapping.data && !attention.length) ? (

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Key, Lock, Plus, Robot, WebhooksLogo } from "@phosphor-icons/react";
 import { Button, Input, toast } from "@looq-store/shared/ui";
 import { api, listOf } from "../../lib/api";
+import { useBilling } from "../../lib/billing";
 import { errMsg, fmtDateTime, isHttpsUrl, useAsync } from "../../lib/util";
 import { Card, ErrorState, Notice, Pill } from "../common";
 import { ConfirmButton, OneTimeSecret } from "./Parts";
@@ -166,15 +167,31 @@ function McpCard() {
 }
 
 export default function Developer() {
+  const { billing } = useBilling();
+  const hosted = !!billing?.enabled || (typeof location !== "undefined" && location.hostname.endsWith(`.${import.meta.env.VITE_PLATFORM_DOMAIN || "looqstore.com"}`));
+  const body = (
+    <>
+      <RelayCard />
+      <WebhooksCard />
+      <McpCard />
+    </>
+  );
+  // hosted owners rarely need this: keep it folded away so the page stays about their shop
+  if (hosted) {
+    return (
+      <details className="group">
+        <summary className="cursor-pointer text-title text-ink">Developer <span className="text-label font-normal text-ink-muted">· only if you connect your own tools</span></summary>
+        <div className="mt-4 flex flex-col gap-6">{body}</div>
+      </details>
+    );
+  }
   return (
     <section aria-labelledby="dev-h" className="flex flex-col gap-6">
       <div>
         <h2 id="dev-h" className="text-title text-ink">Developer</h2>
         <p className="mt-0.5 text-label text-ink-muted">For people who connect their own tools. You can ignore this section.</p>
       </div>
-      <RelayCard />
-      <WebhooksCard />
-      <McpCard />
+      {body}
     </section>
   );
 }
