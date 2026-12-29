@@ -105,9 +105,8 @@ function DailyChart({ title, data, series, unit, emptyHint }) {
   };
   const h = hover !== null ? data[hover] : null;
   const tipLeft = hover === null ? 0 : Math.min(82, Math.max(18, ((hover + 0.5) / data.length) * 100));
-  const early = total > 0 && total < 10;
   return (
-    <Card title={title} description={total ? `${num(total)} ${unit} in the last 30 days \u00B7 busiest day ${num(peak)} (${dayShort(data[peakAt].date)})` : `No ${unit} in the last 30 days`}>
+    <Card title={title} description={total ? `Total in the last 30 days: ${num(total)} \u00B7 busiest day ${num(peak)} (${dayShort(data[peakAt].date)})` : `No ${unit} in the last 30 days`}>
       {series.length > 1 && (
         <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-muted" aria-label="Legend">
           {series.map((s) => <li key={s.key} className="flex items-center gap-1.5"><span aria-hidden="true" className={`h-2.5 w-2.5 rounded-[3px] ${s.swatch}`} />{s.label}</li>)}
@@ -146,7 +145,7 @@ function DailyChart({ title, data, series, unit, emptyHint }) {
               </div>
             )}
             {h && (
-              <div aria-hidden="true" className="pointer-events-none absolute z-10 rounded-[8px] border border-border bg-surface px-2.5 py-1.5 text-caption shadow-float" style={{ left: `${tipLeft}%`, top: -8, transform: "translate(-50%, -100%)" }}>
+              <div aria-hidden="true" className="pointer-events-none absolute z-10 whitespace-nowrap rounded-[8px] border border-border bg-surface px-2.5 py-1.5 text-caption shadow-float" style={{ left: `${tipLeft}%`, top: -8, transform: "translate(-50%, -100%)" }}>
                 <p className="font-semibold text-ink">{dayLong(h.date)}</p>
                 {series.map((s) => <p key={s.key} className="flex items-center gap-1.5 text-ink-muted"><span className={`h-2 w-2 rounded-[2px] ${s.swatch}`} />{s.label}: <b className="tabular-nums text-ink">{num(h[s.key])}</b></p>)}
               </div>
@@ -162,7 +161,6 @@ function DailyChart({ title, data, series, unit, emptyHint }) {
         </div>
       </div>
       <p className="sr-only" aria-live="polite">{h ? `${dayLong(h.date)}: ${series.map((s) => `${num(h[s.key])} ${s.label}`).join(", ")}` : ""}</p>
-      {early && <p className="mt-3 text-caption text-ink-muted">Early days: only a few so far, so the bars are short. The scale fills in as numbers grow.</p>}
       <details className="mt-3">
         <summary className="cursor-pointer rounded text-caption font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Show as a table</summary>
         <div className="mt-2 max-h-64 overflow-auto rounded-[8px] border border-border">
@@ -366,7 +364,7 @@ function PricingPanel() {
       className="border-t-4 border-t-accent"
     >
       <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
-        <label className="flex items-center gap-3 rounded-card border border-border bg-tile px-4 py-3 md:col-span-2">
+        <label className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card border border-border bg-tile px-4 py-3 md:col-span-2">
           <input type="checkbox" className="h-5 w-5 accent-ink" checked={f.active} onChange={set("active")} />
           <span className="text-label font-semibold text-ink">Show a seasonal offer</span>
           <span className="text-caption text-ink-muted">{f.active ? "On: visitors see the badge and the struck-through price." : "Off: only the standard price shows."}</span>
@@ -525,6 +523,9 @@ function Dashboard({ who, onSignOut }) {
             </div>
 
             <Section id="charts" title="Last 30 days" className="mt-8">
+              {s.daily.reduce((n, d) => n + d.signups + d.newShops + d.orders + d.ownerLogins + d.shopperLogins, 0) < 40 && (
+                <p className="-mt-1 mb-3 text-label text-ink-muted">Early days: there are only a few events so far, so the bars are short. The scale grows with the numbers.</p>
+              )}
               <div className="grid gap-3 lg:grid-cols-2">
                 <DailyChart title="Sign-ups per day" data={s.daily} series={[{ key: "signups", label: "Sign-ups", ...YELLOW }]} unit="sign-ups" emptyHint="Bars appear on the day someone starts a sign-up." />
                 <DailyChart title="New shops per day" data={s.daily} series={[{ key: "newShops", label: "New shops", ...YELLOW }]} unit="new shops" emptyHint="Bars appear on the day a shop opens." />
