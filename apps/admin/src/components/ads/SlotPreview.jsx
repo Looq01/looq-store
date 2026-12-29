@@ -7,7 +7,7 @@ import { Segmented } from "../common";
 const PROVIDER_TONE = {
   google: "bg-[#e8f0fe] text-[#1a56c4] border-[#aac4f5]",
   thirdparty: "bg-[#fff4e0] text-[#9a5b00] border-[#f0cf90]",
-  direct: "bg-accent-soft text-accent border-accent/30",
+  direct: "bg-accent-soft text-accent-strong border-accent/30",
   sponsored: "bg-tile text-ink border-border",
 };
 

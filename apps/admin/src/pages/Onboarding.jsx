@@ -22,7 +22,7 @@ const EASE = [0.22, 1, 0.36, 1];
 function StepHead({ eyebrow, title, text }) {
   return (
     <div className="mb-6">
-      <p className="text-label font-semibold uppercase tracking-widest text-accent">{eyebrow}</p>
+      <p className="text-label font-semibold uppercase tracking-widest text-accent-strong">{eyebrow}</p>
       <h1 className="mt-1 text-display text-ink">{title}</h1>
       {text && <p className="mt-2 text-body text-ink-muted">{text}</p>}
     </div>

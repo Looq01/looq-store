@@ -48,7 +48,7 @@ export function Brand({ className = "" }) {
         </span>
       </span>
       <div className="leading-tight">
-        <p className="text-[1.0625rem] font-extrabold tracking-tight text-ink">looq<span className="text-accent">.</span>admin</p>
+        <p className="text-[1.0625rem] font-extrabold tracking-tight text-ink">looq<span className="text-accent-strong">.</span>admin</p>
         <p className="text-caption text-ink-muted">Store management</p>
       </div>
     </div>

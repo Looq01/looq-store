@@ -79,7 +79,7 @@ function ProposalCard({ msg, p }) {
       className={`rounded-card border bg-surface p-3 ${anyApplied ? "border-success/40" : msg.kind === "promotion" ? "border-accent/40" : "border-border"}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          {msg.kind === "promotion" && <p className="mb-0.5 flex items-center gap-1 text-caption font-semibold uppercase tracking-wide text-accent"><Megaphone size={13} aria-hidden="true" /> Promotion draft</p>}
+          {msg.kind === "promotion" && <p className="mb-0.5 flex items-center gap-1 text-caption font-semibold uppercase tracking-wide text-accent-strong"><Megaphone size={13} aria-hidden="true" /> Promotion draft</p>}
           <h4 className="text-label font-semibold text-ink">{p.title}</h4>
         </div>
         {anyApplied && <Pill tone="success"><Check size={12} weight="bold" aria-hidden="true" /> Applied to draft</Pill>}

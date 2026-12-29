@@ -76,7 +76,7 @@ const PILL = {
   warning: "bg-warning/10 text-warning",
   danger: "bg-danger/10 text-danger",
   ink: "bg-ink text-bg",
-  accent: "bg-accent-soft text-accent",
+  accent: "bg-accent-soft text-accent-strong",
 };
 export function Pill({ tone = "neutral", children, className = "" }) {
   return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-pill px-2.5 py-0.5 text-caption font-medium ${PILL[tone]} ${className}`}>{children}</span>;

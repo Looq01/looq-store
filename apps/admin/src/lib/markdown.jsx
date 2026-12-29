@@ -59,7 +59,7 @@ function inline(text, keyBase = "i", depth = 0) {
       if (!href) out.push(m[0]);
       else {
         const external = /^https?:/i.test(href);
-        out.push(<a key={key} href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})} className="text-accent underline underline-offset-2">{inline(m[4], key, depth + 1)}</a>);
+        out.push(<a key={key} href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})} className="text-accent-strong underline underline-offset-2">{inline(m[4], key, depth + 1)}</a>);
       }
     }
     rest = rest.slice(m.index + m[0].length);
