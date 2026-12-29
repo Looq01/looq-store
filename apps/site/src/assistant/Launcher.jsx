@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { X } from "@phosphor-icons/react";
+import WavingHand from "./WavingHand";
 
 // The only part of the helper in the main bundle. The chat panel (and the whole create-my-shop flow) is a separate chunk,
 // fetched the first time someone opens it (or points at the button).
@@ -23,6 +24,13 @@ export default function AssistantLauncher({ hidden = false }) {
   const btn = useRef(null);
 
   useEffect(() => { setMounted(true); }, []);
+
+  // a single reminder wave now and then, until the visitor opens the helper
+  useEffect(() => {
+    if (!mounted || hidden || everOpened || reduced) return undefined;
+    const t = setInterval(() => { if (!document.hidden) setWave((w) => w + 1); }, 12000);
+    return () => clearInterval(t);
+  }, [mounted, hidden, everOpened, reduced]);
 
   // the speech bubble: once per tab session, ~3 s after the page is up
   useEffect(() => {
@@ -68,17 +76,14 @@ export default function AssistantLauncher({ hidden = false }) {
           aria-label={open ? "Close looq helper" : "Open looq helper: get help opening your shop"}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="grid h-14 w-14 place-items-center rounded-full bg-ink text-white shadow-[0_8px_28px_rgba(0,0,0,.28)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 active:scale-95"
+          className="relative grid h-14 w-14 place-items-center rounded-full bg-ink text-white shadow-[0_8px_28px_rgba(0,0,0,.28)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 active:scale-95"
         >
+          {!everOpened && !reduced && (
+            <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full border-2 border-accent"
+              initial={{ scale: 1, opacity: 0.6 }} animate={{ scale: 1.45, opacity: 0 }} transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 1.2, ease: "easeOut" }} />
+          )}
           {open ? <X size={24} weight="bold" aria-hidden="true" /> : (
-            <motion.span
-              key={wave}
-              aria-hidden="true"
-              className="inline-block text-[28px] leading-none"
-              style={{ transformOrigin: "70% 70%" }}
-              animate={reduced ? undefined : { rotate: [0, 18, -10, 18, -6, 12, 0] }}
-              transition={{ duration: 1.4, delay: wave === 0 ? 0.9 : 0, repeat: wave === 0 ? 2 : 0, repeatDelay: 0.4, ease: "easeInOut" }}
-            >👋</motion.span>
+            <WavingHand size={28} play={wave} loops={wave === 0 ? 3 : 1} delay={wave === 0 ? 0.9 : 0} />
           )}
         </button>
       </div>

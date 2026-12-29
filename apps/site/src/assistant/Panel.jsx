@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import WavingHand from "./WavingHand";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUp, SpinnerGap, X } from "@phosphor-icons/react";
 import { API_URL, SIGNUP_URL, useMedia } from "../lib";
@@ -329,7 +330,7 @@ export default function Panel({ open, onClose }) {
       >
         <header className="flex shrink-0 items-center justify-between border-b border-border px-4 py-1.5">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-[16px]" aria-hidden="true">👋</span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-white" aria-hidden="true"><WavingHand size={18} /></span>
             <div>
               <h2 className="text-[15px] font-extrabold leading-4 tracking-[-0.01em]">looq helper</h2>
               <p className="text-[12px] leading-4 text-ink-muted">Free · no password needed</p>
