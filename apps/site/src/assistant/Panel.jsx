@@ -51,15 +51,22 @@ function looksSensitive(t) {
   return false;
 }
 
+const SESSION_TTL = 15 * 60 * 1000; // after this long with no activity the chat starts fresh
+const greeting = () => [{ id: "greeting", role: "assistant", local: true, content: GREETING, suggestions: QUICK }];
+
 function load() {
   try {
     const j = JSON.parse(window.sessionStorage.getItem(KEY) || "null");
-    if (j && Array.isArray(j.messages) && j.messages.length) return j;
+    if (!j || !Array.isArray(j.messages) || !j.messages.length) return null;
+    if (Date.now() - (j.ts || 0) <= SESSION_TTL) return j;
+    // gone cold: keep only a shop that's reserved and still waiting to be paid for; otherwise start over
+    if (j.flow?.checkoutUrl && j.flow?.address && j.step === "done") return { stale: true, flow: j.flow };
+    return null;
   } catch { /* corrupt or blocked: start fresh */ }
   return null;
 }
 function save(data) {
-  try { window.sessionStorage.setItem(KEY, JSON.stringify(data)); } catch { /* storage blocked: fine */ }
+  try { window.sessionStorage.setItem(KEY, JSON.stringify({ ...data, ts: Date.now() })); } catch { /* storage blocked: fine */ }
 }
 
 async function post(path, body) {
@@ -85,14 +92,21 @@ export default function Panel({ open, onClose }) {
   const sheet = useMedia("(max-width: 640px)", window.matchMedia("(max-width: 640px)").matches);
   const saved = useRef(undefined);
   if (saved.current === undefined) saved.current = load();
-  const [messages, setMessages] = useState(() => saved.current?.messages || [{ id: "greeting", role: "assistant", local: true, content: GREETING, suggestions: QUICK }]);
-  const [step, setStep] = useState(saved.current?.step || "chat");
-  const [flow, setFlow] = useState(() => ({ ...INITIAL_FLOW, ...(saved.current?.flow || {}) }));
+  const s0 = saved.current;
+  // a cold session that still has a reserved shop: welcome the owner back straight to paying for it
+  const resume0 = s0?.stale
+    ? [{ id: "wb", role: "assistant", local: true, content: `Welcome back! Your shop ${s0.flow.address} is still reserved. Tap below to pay and open it, or ask me anything.`, kind: "done", address: s0.flow.address, href: s0.flow.checkoutUrl }]
+    : s0?.messages;
+  const [messages, setMessages] = useState(() => resume0 || greeting());
+  const [step, setStep] = useState(s0?.stale ? "done" : s0?.step || "chat");
+  const [flow, setFlow] = useState(() => ({ ...INITIAL_FLOW, ...(s0?.stale ? { address: s0.flow.address, checkoutUrl: s0.flow.checkoutUrl } : s0?.flow || {}) }));
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState(""); // never persisted
   const [price, setPrice] = useState(undefined); // undefined = loading, null = unavailable
   const ref = useRef(messages);
   const lastText = useRef("");
+  const activityAt = useRef(s0?.ts || Date.now()); // last time anything was said; drives the idle restart
+  const wasOpen = useRef(open);
   const panel = useRef(null);
   const log = useRef(null);
 
@@ -106,7 +120,20 @@ export default function Panel({ open, onClose }) {
   const patch = (p) => setFlow((f) => ({ ...f, ...p }));
 
   // keep the conversation and the flow step for a reload (the code is not in here, on purpose)
-  useEffect(() => { save({ messages: messages.slice(-MAX_STORED), step, flow }); }, [messages, step, flow]);
+  useEffect(() => { save({ messages: messages.slice(-MAX_STORED), step, flow }); activityAt.current = Date.now(); }, [messages, step, flow]);
+
+  // reopening after a long idle: don't resume a half-finished sign-up, start a clean chat
+  useEffect(() => {
+    if (open && !wasOpen.current && Date.now() - activityAt.current > SESSION_TTL && step !== "chat" && step !== "done") {
+      setFlow({ ...INITIAL_FLOW });
+      setCode("");
+      setStep("chat");
+      const g = [{ id: "greeting", role: "assistant", local: true, content: `It's been a while, so I've started fresh. ${GREETING}`, suggestions: QUICK }];
+      ref.current = g;
+      setMessages(g);
+    }
+    wasOpen.current = open;
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the pay-first screen needs the live price
   useEffect(() => {
