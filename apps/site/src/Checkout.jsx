@@ -1,8 +1,11 @@
 // looqstore.com/checkout#<token>: pay for the first month BEFORE any shop or subdomain exists.
+// The first month is a ONE-TIME payment (a Razorpay Order): card first, UPI and QR below it. Nothing recurring is set up here, because
+// UPI AutoPay mandates failed for most buyers. After paying, the owner is invited to set up automatic renewal (optional).
 // The shop is created on the server only once Razorpay confirms the payment (or its webhook does, if this tab closes).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle, CreditCard, LockKey, SpinnerGap, WarningCircle } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowsClockwise, CheckCircle, CreditCard, LockKey, SpinnerGap, WarningCircle } from "@phosphor-icons/react";
 import { API_URL } from "./lib";
+import { Wordmark } from "./ui";
 
 const KEY = "looq.checkout";
 const unwrap = (j) => (j && typeof j === "object" && "data" in j && j.data && typeof j.data === "object" ? j.data : j);
@@ -54,13 +57,13 @@ function readToken() {
 }
 
 function Brand() {
-  return <a href="/" className="text-[22px] font-extrabold tracking-[-0.04em] text-ink">looq<span className="text-accent">.</span> <span className="font-semibold text-ink-muted">store</span></a>;
+  return <Wordmark />;
 }
 
 function Steps({ email, address, paid }) {
   const steps = [
     ["Account confirmed", email ? `Signed up as ${email}` : "Your e-mail is confirmed", "done"],
-    [paid ? "Payment received" : "Pay for your first month", paid ? "Thank you" : "Card or UPI, by Razorpay", paid ? "done" : "now"],
+    [paid ? "Payment received" : "Pay for your first month", paid ? "Thank you" : "Card, UPI or QR, one time", paid ? "done" : "now"],
     ["Your shop goes live", address, paid ? "now" : "next"],
   ];
   return (
@@ -77,7 +80,14 @@ function Steps({ email, address, paid }) {
   );
 }
 
-const INCLUDED = ["Your shop on your own looqstore.com address", "Unlimited products from a Sheet, Excel, CSV or by hand", "1,000 AI assistant replies a month", "Orders on WhatsApp, Telegram or your payment link", "Cancel any time from Settings"];
+// Card first (the global default), UPI and QR right below it for Indian buyers. Razorpay keeps its other methods under these blocks.
+const PAY_DISPLAY = {
+  blocks: { cards: { name: "Pay by card", instruments: [{ method: "card" }] }, upi: { name: "UPI / QR", instruments: [{ method: "upi" }] } },
+  sequence: ["block.cards", "block.upi"],
+  preferences: { show_default_blocks: true },
+};
+
+const INCLUDED = ["Your shop on your own looqstore.com address", "Unlimited products from a Sheet, Excel, CSV or by hand", "1,000 AI assistant replies a month", "Orders on WhatsApp, Telegram or your payment link", "No auto-debit: you choose how to renew"];
 
 export default function Checkout() {
   const [token, setToken] = useState("");
@@ -139,16 +149,17 @@ export default function Checkout() {
       const start = await post("/api/platform/checkout/start", { token });
       const rp = new window.Razorpay({
         key: start.keyId,
-        subscription_id: start.subscriptionId,
+        order_id: start.orderId,
         name: "looq store",
-        description: `Hosted plan · ${rupees(start.priceMinor)} a month + GST`,
+        description: `Hosted plan · first month ${rupees(start.priceMinor)} + GST`,
         prefill: { name: start.name || "", email: start.email || "" },
         notes: { shop: info?.address || "" },
         theme: { color: "#111111" },
+        config: { display: PAY_DISPLAY },
         handler: async (r) => {
           setPhase("processing");
           try {
-            const v = await post("/api/platform/checkout/verify", { token, razorpay_payment_id: r.razorpay_payment_id, razorpay_subscription_id: r.razorpay_subscription_id, razorpay_signature: r.razorpay_signature });
+            const v = await post("/api/platform/checkout/verify", { token, razorpay_payment_id: r.razorpay_payment_id, razorpay_order_id: r.razorpay_order_id, razorpay_signature: r.razorpay_signature });
             if (v.state === "ready" && v.redirect) { dropToken(); window.location.assign(v.redirect); return; }
             waitForShop(token);
           } catch (e) {
@@ -174,7 +185,7 @@ export default function Checkout() {
         {phase === "retry" ? (
           <section className="mx-auto max-w-md text-center lg:col-span-2">
             <Brand />
-            <span className="mx-auto mt-8 grid size-14 place-items-center rounded-full bg-accent/10 text-accent"><WarningCircle size={30} weight="fill" aria-hidden="true" /></span>
+            <span className="mx-auto mt-8 grid size-14 place-items-center rounded-full bg-accent/10 text-accent-strong"><WarningCircle size={30} weight="fill" aria-hidden="true" /></span>
             <h1 className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em]">Temporary problem</h1>
             <p role="alert" className="mt-3 text-[16px] text-ink-muted">{error}</p>
             <button type="button" onClick={() => load(token)} className="mt-7 inline-flex h-12 items-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white hover:bg-ink/85">Try again <ArrowRight size={16} aria-hidden="true" /></button>
@@ -182,7 +193,7 @@ export default function Checkout() {
         ) : phase === "error" ? (
           <section className="mx-auto max-w-md text-center lg:col-span-2">
             <Brand />
-            <span className="mx-auto mt-8 grid size-14 place-items-center rounded-full bg-accent/10 text-accent"><WarningCircle size={30} weight="fill" aria-hidden="true" /></span>
+            <span className="mx-auto mt-8 grid size-14 place-items-center rounded-full bg-accent/10 text-accent-strong"><WarningCircle size={30} weight="fill" aria-hidden="true" /></span>
             <h1 className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em]">This link doesn't work</h1>
             <p className="mt-3 text-[16px] text-ink-muted">{fatal}</p>
             <a href="/signup" className="mt-7 inline-flex h-12 items-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white hover:bg-ink/85">Sign up again <ArrowRight size={16} /></a>
@@ -191,9 +202,9 @@ export default function Checkout() {
           <>
             <section>
               <Brand />
-              <p className="mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">{phase === "ready" ? "All done" : "One last step"}</p>
+              <p className="mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-strong">{phase === "ready" ? "All done" : "One last step"}</p>
               <h1 className="mt-2 text-[34px] font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-[44px]">
-                {phase === "ready" ? <>Your shop is <span className="text-accent">live</span></> : <>Pay {price} + GST and <span className="text-accent">{info?.storeName || "your shop"}</span> goes live</>}
+                {phase === "ready" ? <>Your shop is <span className="text-accent-strong">live</span></> : <>Pay {price} + GST and <span className="text-accent-strong">{info?.storeName || "your shop"}</span> goes live</>}
               </h1>
               <p className="mt-3 max-w-[470px] text-[16px] leading-7 text-ink-muted">
                 {phase === "ready"
@@ -211,7 +222,14 @@ export default function Checkout() {
                   <span className="mx-auto grid size-14 place-items-center rounded-full bg-success/10 text-success"><CheckCircle size={32} weight="fill" aria-hidden="true" /></span>
                   <p className="mt-4 text-[22px] font-extrabold tracking-[-0.02em]">Payment received</p>
                   <p className="mt-2 text-[15px] text-ink-muted">Your receipt is on its way to {info?.email}.</p>
-                  {info?.adminUrl && <a href={info.adminUrl} className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 text-[15px] font-semibold text-white hover:bg-ink/85">Go to my shop admin <ArrowRight size={16} /></a>}
+                  {info?.adminUrl && <a href={info.adminUrl} className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-accent px-6 text-[15px] font-semibold text-accent-ink hover:bg-accent/90">Go to my shop admin <ArrowRight size={16} /></a>}
+                  {info?.autoRenewUrl && (
+                    <div className="mt-6 rounded-tile border border-border bg-tile p-4 text-left">
+                      <p className="flex items-center gap-2 text-[15px] font-bold"><ArrowsClockwise size={18} aria-hidden="true" /> Renew automatically? <span className="font-medium text-ink-muted">(optional)</span></p>
+                      <p className="mt-1.5 text-[14px] leading-6 text-ink-muted">Save a card or set up UPI AutoPay and we renew each month for you. Nothing is charged now: the first automatic charge happens when this month ends. Skip it and we'll email you a one-click link to pay before then.</p>
+                      <a href={info.autoRenewUrl} className="mt-3 inline-flex h-11 items-center justify-center gap-2 rounded-pill border border-ink bg-white px-5 text-[14px] font-semibold text-ink hover:bg-tile">Set up automatic renewal</a>
+                    </div>
+                  )}
                 </div>
               ) : phase === "processing" ? (
                 <div className="py-10 text-center" role="status" aria-live="polite">
@@ -222,18 +240,19 @@ export default function Checkout() {
                 </div>
               ) : (
                 <>
-                  <p className="text-[14px] font-semibold text-ink-muted">Hosted plan</p>
-                  <p className="mt-1 flex items-baseline gap-1.5"><span className="text-[44px] font-extrabold tracking-[-0.04em]">{price}</span><span className="text-[15px] text-ink-muted">/ month + GST</span></p>
-                  <p className="mt-1 text-[13px] font-semibold text-ink-muted">Charged today · no free trial</p>
+                  <p className="text-[14px] font-semibold text-ink-muted">Hosted plan · first month</p>
+                  <p className="mt-1 flex items-baseline gap-1.5"><span className="text-[44px] font-extrabold tracking-[-0.04em]">{price}</span><span className="text-[15px] text-ink-muted">+ GST, one time</span></p>
+                  <p className="mt-1 text-[13px] font-semibold text-ink-muted">Pay by card, UPI or QR · no auto-debit, no mandate</p>
                   <div className="my-6 h-px bg-border" />
                   <ul className="space-y-2.5">
                     {INCLUDED.map((t) => <li key={t} className="flex items-start gap-2.5 text-[15px]"><CheckCircle size={20} weight="fill" className="mt-0.5 shrink-0 text-success" aria-hidden="true" />{t}</li>)}
                   </ul>
                   {error && <p role="alert" className="mt-5 rounded-tile border border-accent/30 bg-accent/5 px-4 py-3 text-[14px] text-ink">{error}</p>}
-                  <button type="button" onClick={pay} disabled={phase === "paying" || !token} className="mt-7 inline-flex h-14 w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-ink/85 disabled:opacity-60">
+                  <button type="button" onClick={pay} disabled={phase === "paying" || !token} className="mt-7 inline-flex h-14 w-full items-center justify-center gap-2 rounded-pill bg-accent px-6 py-3.5 text-[15px] font-semibold text-accent-ink transition hover:bg-accent/90 disabled:opacity-60">
                     {phase === "paying" ? <SpinnerGap size={18} className="animate-spin" aria-hidden="true" /> : <CreditCard size={18} aria-hidden="true" />}
                     Pay {price} + GST and open my shop
                   </button>
+                  <p className="mt-3 text-center text-[13px] text-ink-muted">Card is shown first; UPI and QR are right below it.</p>
                   <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[13px] text-ink-muted"><LockKey size={14} aria-hidden="true" /> Secure payment by Razorpay. We never see your card number.</p>
                   <a href="/" className="mx-auto mt-4 flex w-fit items-center gap-1.5 text-[13px] font-semibold text-ink-muted hover:text-ink"><ArrowLeft size={14} aria-hidden="true" /> Not now</a>
                 </>
