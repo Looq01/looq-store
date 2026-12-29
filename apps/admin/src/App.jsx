@@ -28,6 +28,7 @@ const Users = lazy(() => import("./pages/settings/Users"));
 const StoreSettings = lazy(() => import("./pages/settings/StoreSettings"));
 const OrderModes = lazy(() => import("./pages/settings/OrderModes"));
 const Integrations = lazy(() => import("./pages/settings/Integrations"));
+const System = lazy(() => import("./pages/System"));
 const PlanPage = lazy(() => import("./components/billing/Plan").then((m) => ({ default: m.PlanPage })));
 
 function AdminOnly({ children }) {
@@ -37,6 +38,8 @@ function AdminOnly({ children }) {
 }
 
 function Gate() {
+  // the platform owner's dashboard is its own world: no shop session, no shop screens
+  if (typeof window !== "undefined" && window.location.pathname.startsWith("/system")) return <Suspense fallback={<BootScreen />}><System /></Suspense>;
   const { boot } = useAdmin();
   if (boot === "checking") return <BootScreen />;
   if (boot === "error") return <BootError />;

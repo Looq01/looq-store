@@ -72,6 +72,15 @@ function SignIn({ login, notice, google, onSetup, storeName }) {
   const submit = async (e) => {
     e.preventDefault();
     if (locked) return;
+    // the platform owner signs in here too, with the username "system_admin", and only sees the owner dashboard
+    if (email.trim().toLowerCase() === "system_admin") {
+      if (!password) { setErrors({ password: "Enter your password." }); return; }
+      setBusy(true); setFormError(null);
+      try { const { systemLogin } = await import("../System"); await systemLogin("system_admin", password); window.location.assign("/system"); }
+      catch (err) { if (err.status === 429) setUntil(Date.now() + (err.retryAfter || 900) * 1000); else setFormError({ text: err.status === 401 ? "That username and password don't match." : "Couldn't sign you in. Please try again." }); }
+      finally { setBusy(false); }
+      return;
+    }
     const er = {};
     if (!EMAIL_RE.test(email.trim())) er.email = "Enter a valid email address.";
     if (!password) er.password = "Enter your password.";
