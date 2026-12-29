@@ -10,7 +10,7 @@ import { cleanSlug, slugify, unwrap } from "../Signup";
 const MAX_SENT = 16;      // the chat endpoint only ever sees the last 16 messages
 const MAX_STORED = 40;    // and the tab remembers at most 40 (sessionStorage)
 const MAX_LEN = 1000;
-const KEY = "looq-store:helper:v1";
+const KEY = "looq-store:helper:v2";
 
 const CREATE = "Create my shop";
 const RETRY = "Try again";
@@ -162,7 +162,9 @@ export default function Panel({ open, onClose }) {
     }
   }
 
+  const inFlowNow = () => step !== "chat" && step !== "done";
   function sendChat(text) {
+    if (/^(create|open|make|start)\b.*\b(shop|store|dukaan)\b/i.test(text.trim()) && text.trim().length < 40) { startFlow(); return; }
     const t = text.trim().slice(0, MAX_LEN);
     if (!t || busy) return;
     if (looksSensitive(t)) {
@@ -178,52 +180,121 @@ export default function Panel({ open, onClose }) {
     if (busy) return;
     if (s === RETRY) { askServer(); return; }
     if (/^create (my|a|your) shop$/i.test(s)) { startFlow(); return; }
-    setStep("chat");
+    if (s === "Resend code") { userSays(s); resend(); return; }
+    if (s === "Change email") { userSays(s); changeEmail(); return; }
+    if (inFlowNow()) { onAnswer(s); return; }
     sendChat(s);
   }
 
-  /* ----- the create-my-shop flow ----- */
+  /* ----- the create-my-shop flow: a normal conversation, answered in the same message box ----- */
+
+  const YES = /^(y|yes|yeah|yep|ok|okay|sure|haan?|ha|ji|done|go|use it|yes,? use it|perfect|great|fine)\b/i;
+  const NO = /^(n|no|nope|nah|nahi|another|change|choose another|something else)\b/i;
+  const QUESTION = /\?\s*$|^(what|how|why|when|where|which|who|can|could|is|are|do|does|will|should|kya|kaise|kitna|kitne|kab|kyun)\b/i;
+  const STOP = /^(cancel|stop|quit|exit|never ?mind|band karo|rehne do)\b/i;
+  const ASK = {
+    storeName: "What's the name of your store?",
+    subdomain: "What link would you like? Letters, numbers and dashes, like mira-studio.",
+    yourName: "And what's your name?",
+    email: "What's your email? I'll send a 6-digit code to confirm it.",
+    otp: "Type the 6-digit code from the email here.",
+  };
+  const back = (st, f = flow) => (st === "confirmSub" ? `Shall I use ${f.subdomain}.looqstore.com for your shop?` : ASK[st]);
+  const go = (st, text, extra) => { setStep(st); if (text) say(text, extra); };
 
   function startFlow() {
     userSays(CREATE);
     setFlow({ ...INITIAL_FLOW });
     setCode("");
     setPrice(undefined);
-    say("Great, let's open your shop. What's your store name?");
-    setStep("storeName");
+    go("storeName", `Great, let's open your shop! It takes about two minutes, and there's no password to set. ${ASK.storeName}`);
   }
   function cancelFlow() {
-    say("No problem. Ask me anything, or start again when you're ready.", { suggestions: [CREATE, "How much does it cost?"] });
-    setStep("chat");
+    go("chat", "No problem. Ask me anything, or say \"create my shop\" when you're ready.", { suggestions: [CREATE, "How much does it cost?"] });
   }
-  function onStoreName(v) {
-    const slug = cleanSlug(slugify(v));
-    userSays(v);
-    patch({ storeName: v, subdomain: slug });
-    say(slug.length >= 3 ? "Nice name. Here's the address I'd suggest. You can edit it:" : "Nice name. Pick an address for your shop (at least 3 letters or numbers):");
-    setStep("subdomain");
+
+  /** Checks a link and offers it (or a free alternative) for a yes/no. */
+  async function offerSlug(wanted, f) {
+    const slug = cleanSlug(slugify(wanted));
+    if (slug.length < 3) { go("subdomain", "That link needs at least 3 letters or numbers. What would you like?"); return; }
+    setBusy(true);
+    let res = null;
+    try {
+      const r = await fetch(`${API_URL}/api/platform/subdomain-check?name=${encodeURIComponent(slug)}`, { credentials: "omit" });
+      const d = unwrap(await r.json().catch(() => null));
+      if (r.ok && d && typeof d.available === "boolean") res = d;
+    } catch { /* checked again before the code is sent */ }
+    setBusy(false);
+    if (res && !res.available) {
+      const alt = res.suggestion ? cleanSlug(res.suggestion) : "";
+      if (alt) { patch({ subdomain: alt }); go("confirmSub", `${slug}.looqstore.com is already taken. How about ${alt}.looqstore.com?`, { suggestions: ["Yes, use it", "Choose another"] }); }
+      else go("subdomain", `${slug}.looqstore.com is already taken. What else would you like?`);
+      return;
+    }
+    const s2 = res?.slug ? cleanSlug(res.slug) : slug;
+    patch({ subdomain: s2 });
+    go("confirmSub", `${f.storeName ? "Lovely name! " : ""}Your shop link would be ${s2}.looqstore.com${res ? " and it's free" : ""}. Shall I use it?`, { suggestions: ["Yes, use it", "Choose another"] });
   }
-  function onSubdomain(slug) {
-    userSays(`${slug}.looqstore.com`);
-    patch({ subdomain: slug });
-    say("Good choice. And what's your name?");
-    setStep("yourName");
+
+  /** Every message typed while opening a shop comes here. */
+  async function onAnswer(raw) {
+    const t = raw.trim().slice(0, MAX_LEN);
+    if (!t || busy) return;
+    if (STOP.test(t)) { userSays(t); cancelFlow(); return; }
+    if (step === "otp") {
+      const digits = t.replace(/\D/g, "");
+      if (/^\d{6}$/.test(digits) && digits.length === t.replace(/\s/g, "").length) { userSays("••••••"); verify(digits); return; }
+      if (/resend|new code|again|nahi aaya|not (got|received)/i.test(t)) { userSays(t); resend(); return; }
+      if (/change|wrong|different/i.test(t) && /mail/i.test(t)) { userSays(t); changeEmail(); return; }
+    }
+    if (looksSensitive(t)) {
+      say("That looks like a password or card number, so I didn't send it. I will never ask for those, and you don't need a password to sign up.");
+      return;
+    }
+    // a question in the middle: answer it, then pick up where we were
+    if (QUESTION.test(t) && step !== "email") {
+      lastText.current = t;
+      add({ role: "user", content: t });
+      await askServer();
+      say(`Now, back to your shop: ${back(step).replace(/^./, (c) => c.toLowerCase())}`);
+      return;
+    }
+    userSays(t);
+    if (step === "storeName") {
+      if (t.length < 2 || t.length > 60) { say("Store names need 2 to 60 characters. What should I call your store?"); return; }
+      const f = { ...flow, storeName: t };
+      patch({ storeName: t });
+      await offerSlug(t, f);
+    } else if (step === "confirmSub") {
+      if (YES.test(t)) go("yourName", `${flow.subdomain}.looqstore.com it is. ${ASK.yourName}`);
+      else if (NO.test(t)) go("subdomain", ASK.subdomain);
+      else await offerSlug(t, flow);
+    } else if (step === "subdomain") {
+      await offerSlug(t, flow);
+    } else if (step === "yourName") {
+      const n = t.replace(/^(my name is|i am|i'm|mera naam|naam)\s+/i, "").replace(/\s+(hai|he)$/i, "").trim();
+      if (n.length < 1 || n.length > 80) { say("What name should I put on your account?"); return; }
+      patch({ name: n });
+      go("email", `Nice to meet you, ${n.split(/\s+/)[0]}! ${ASK.email} ${NO_PASSWORD}`);
+    } else if (step === "email") {
+      const e = (t.match(/[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}/i) || [""])[0].toLowerCase();
+      if (!EMAIL.test(e)) { say("That doesn't look like an email address. Could you type it again? Like you@example.com"); return; }
+      const f = { ...flow, email: e };
+      patch({ email: e });
+      send(f, false);
+    } else if (step === "otp") {
+      say("The code is the 6 digits in the email we sent. Type just those digits here, or say \"resend\" for a new one.", { suggestions: ["Resend code", "Change email"] });
+    }
   }
-  function onName(v) {
-    userSays(v);
-    patch({ name: v });
-    say(`Nice to meet you, ${v.split(/\s+/)[0]}! What's your email? We'll send a 6-digit code to confirm it. ${NO_PASSWORD}`);
-    setStep("email");
-  }
-  function onEmail(v) {
-    const last = [...ref.current].reverse().find((m) => m.role === "user");
-    if (last?.content !== v) userSays(v);
-    patch({ email: v });
-    send({ ...flow, email: v }, false);
+
+  function resend() {
+    const wait = Math.ceil((flow.resendAt - Date.now()) / 1000);
+    if (wait > 0) { say(`You can ask for a new code in ${wait} seconds.`); return; }
+    send(flow, true);
   }
 
   /** Asks the server to e-mail a code (the first time, or again for "Resend"). */
-  async function send(f, resend) {
+  async function send(f, again) {
     if (busy) return;
     setBusy(true);
     try {
@@ -232,24 +303,19 @@ export default function Panel({ open, onClose }) {
         const masked = typeof d.email === "string" && d.email ? d.email : f.email;
         patch({ masked, resendAt: Date.now() + (Number(d.resendAfter) > 0 ? Number(d.resendAfter) : 30) * 1000 });
         setCode("");
-        say(resend ? `A new code is on its way to ${masked}.` : `We sent a 6-digit code to ${masked}. Type it below. If you can't see it, check your spam folder.`);
-        setStep("otp");
+        go("otp", again ? `A new code is on its way to ${masked}.` : `I've sent a 6-digit code to ${masked}. Type it here when it arrives. If you can't see it, check your spam folder.`, { suggestions: ["Resend code", "Change email"] });
       } else if (res.status === 409 && err.code === "subdomain_taken") {
-        const s = err.details?.suggestion;
-        patch({ subdomain: s ? cleanSlug(s) : f.subdomain });
-        say(s ? `Someone just took that address. How about ${cleanSlug(s)}.looqstore.com? You can change it.` : "Someone just took that address. Please pick another one.");
-        setStep("subdomain");
+        const alt = err.details?.suggestion ? cleanSlug(err.details.suggestion) : "";
+        if (alt) { patch({ subdomain: alt }); go("confirmSub", `Someone just took that link. How about ${alt}.looqstore.com?`, { suggestions: ["Yes, use it", "Choose another"] }); }
+        else go("subdomain", "Someone just took that link. What else would you like?");
       } else if (res.status === 422) {
-        say(`Something in those details doesn't look right${typeof err.message === "string" && err.message.length < 140 ? `: ${err.message}` : ""}. Please check your email and try again.`);
-        setStep("email");
+        go("email", "Something in those details doesn't look right. Could you type your email again?");
       } else {
         const p = commonProblem(res, err, "attempts");
         say(p.text, p.link ? { link: p.link } : undefined);
-        if (!resend) setStep("email");
       }
     } catch {
       say(OFFLINE);
-      if (!resend) setStep("email");
     } finally {
       setBusy(false);
     }
@@ -269,17 +335,14 @@ export default function Panel({ open, onClose }) {
         setStep("done");
       } else if (res.status === 400 && err.code === "invalid_code") {
         const left = err.details?.attemptsLeft;
-        say(left === 0 ? "That code isn't right and you're out of tries. Request a new code." : typeof left === "number" ? `That code isn't right. You have ${left} ${left === 1 ? "try" : "tries"} left.` : "That code isn't right. Check it and try again.");
+        say(left === 0 ? "That code isn't right and you're out of tries. Say \"resend\" for a new one." : typeof left === "number" ? `That code isn't right. You have ${left} ${left === 1 ? "try" : "tries"} left.` : "That code isn't right. Check it and try again.", { suggestions: ["Resend code", "Change email"] });
         if (left === 0) patch({ resendAt: 0 });
-        setCode("");
       } else if (res.status === 410 || err.code === "code_expired") {
-        say("That code has expired. Tap Resend code and I'll send a fresh one.");
+        say("That code has expired. Say \"resend\" and I'll send a fresh one.", { suggestions: ["Resend code"] });
         patch({ resendAt: 0 });
-        setCode("");
       } else {
         const p = commonProblem(res, err, "tries");
         say(p.text, p.link ? { link: p.link } : undefined);
-        setCode("");
       }
     } catch {
       say(OFFLINE);
@@ -289,9 +352,8 @@ export default function Panel({ open, onClose }) {
   }
 
   function changeEmail() {
-    say("Sure. What's the right email?");
     setCode("");
-    setStep("email");
+    go("email", "Sure. What's the right email?");
   }
 
   /* ----- keyboard ----- */
@@ -326,7 +388,7 @@ export default function Panel({ open, onClose }) {
         animate={sheet ? { y: 0 } : { opacity: 1, y: 0, scale: 1 }}
         transition={reduced ? { duration: 0 } : sheet ? { type: "spring", stiffness: 380, damping: 38 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         style={sheet ? undefined : { right: "max(1.25rem, env(safe-area-inset-right))", bottom: "calc(max(1rem, env(safe-area-inset-bottom)) + 4.25rem)" }}
-        className="fixed inset-x-0 bottom-0 z-[70] flex h-[85dvh] flex-col overflow-hidden rounded-t-[24px] border border-border bg-white font-inter text-ink shadow-[0_-10px_50px_rgba(0,0,0,.18)] outline-none sm:inset-x-auto sm:h-[min(560px,calc(100dvh-6.5rem))] sm:w-[380px] sm:rounded-[22px] sm:shadow-[0_24px_70px_-12px_rgba(0,0,0,.35)]"
+        className="fixed inset-x-0 bottom-0 z-[70] flex h-[85dvh] flex-col overflow-hidden rounded-t-[24px] border border-border bg-white font-inter text-ink shadow-[0_-10px_50px_rgba(0,0,0,.18)] outline-none sm:inset-x-auto sm:h-[min(560px,calc(100dvh-6.5rem))] sm:w-[min(380px,calc(100vw-2.5rem))] sm:rounded-[22px] sm:shadow-[0_24px_70px_-12px_rgba(0,0,0,.35)]"
       >
         <header className="flex shrink-0 items-center justify-between border-b border-border px-4 py-1.5">
           <div className="flex items-center gap-2.5">
@@ -356,19 +418,13 @@ export default function Panel({ open, onClose }) {
         </div>
 
         <div className="shrink-0 border-t border-border bg-white px-3 pt-3" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 0.5rem)" }}>
-          {step === "chat" && <ChatInput onSend={sendChat} busy={busy} />}
-          {step === "storeName" && <TextStep key="sn" label="Store name" placeholder="Mira Studio" autoComplete="organization" initial={flow.storeName} maxLength={80} validate={(v) => (v.trim().length < 2 ? "Use at least 2 characters." : "")} onSubmit={(v) => onStoreName(v.trim())} busy={busy} />}
-          {step === "subdomain" && <SubdomainStep key="sd" initial={flow.subdomain} onSubmit={onSubdomain} busy={busy} />}
-          {step === "yourName" && <TextStep key="yn" label="Your name" placeholder="Asha Rao" autoComplete="name" initial={flow.name} maxLength={100} validate={(v) => (v.trim() ? "" : "Tell me your name.")} onSubmit={(v) => onName(v.trim())} busy={busy} />}
-          {step === "email" && <TextStep key="em" label="Your email" type="email" placeholder="you@example.com" autoComplete="email" inputMode="email" initial={flow.email} maxLength={254} validate={(v) => (EMAIL.test(v.trim()) ? "" : "That doesn't look like an email address.")} onSubmit={(v) => onEmail(v.trim())} busy={busy} />}
-          {step === "otp" && <OtpStep code={code} setCode={setCode} onVerify={verify} resendAt={flow.resendAt} masked={flow.masked} onResend={() => send(flow, true)} onChange={changeEmail} busy={busy} />}
+          {step !== "done" && <ChatInput key={step} onSend={inFlow ? onAnswer : sendChat} busy={busy} {...COMPOSER[step]} />}
           {step === "done" && (
             <div className="space-y-1">
               <a href={flow.checkoutUrl} data-focus className={bigBtn}>Pay and open my shop <ArrowRight size={18} weight="bold" aria-hidden="true" /></a>
               <button type="button" onClick={() => setStep("chat")} className={linkBtn}>Ask a question instead</button>
             </div>
           )}
-          {inFlow && <button type="button" onClick={cancelFlow} disabled={busy} className={linkBtn}>Cancel and ask a question</button>}
         </div>
       </motion.div>
     </>
@@ -411,125 +467,22 @@ function Done({ m, price, pinned }) {
 
 /* ---------- composers (the inline inputs at the bottom) ---------- */
 
-function ChatInput({ onSend, busy }) {
+const COMPOSER = {
+  storeName: { placeholder: "Your store name…", autoComplete: "organization" },
+  confirmSub: { placeholder: "Yes, or type another link…" },
+  subdomain: { placeholder: "e.g. mira-studio", autoCapitalize: "none" },
+  yourName: { placeholder: "Your name…", autoComplete: "name" },
+  email: { placeholder: "you@example.com", type: "email", inputMode: "email", autoComplete: "email", autoCapitalize: "none" },
+  otp: { placeholder: "6-digit code", inputMode: "numeric", autoComplete: "one-time-code" },
+};
+
+function ChatInput({ onSend, busy, placeholder = "Ask about looq store…", type = "text", inputMode, autoComplete = "off", autoCapitalize }) {
   const [v, setV] = useState("");
   const submit = (e) => { e.preventDefault(); if (!v.trim() || busy) return; onSend(v); setV(""); };
   return (
     <form onSubmit={submit} className="flex items-center gap-2">
-      <input data-focus value={v} onChange={(e) => setV(e.target.value)} maxLength={MAX_LEN} placeholder="Ask about looq store…" aria-label="Your message" autoComplete="off" enterKeyHint="send" className={field} />
+      <input data-focus type={type} inputMode={inputMode} value={v} onChange={(e) => setV(e.target.value)} maxLength={MAX_LEN} placeholder={placeholder} aria-label="Your message" autoComplete={autoComplete} autoCapitalize={autoCapitalize} spellCheck={type === "email" ? false : undefined} enterKeyHint="send" className={field} />
       <button type="submit" disabled={busy || !v.trim()} aria-label="Send" className={sendBtn}>{busy ? <SpinnerGap size={20} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={20} weight="bold" aria-hidden="true" />}</button>
-    </form>
-  );
-}
-
-function TextStep({ label, type = "text", placeholder, autoComplete, inputMode, initial, maxLength, validate, onSubmit, busy }) {
-  const [v, setV] = useState(initial || "");
-  const [err, setErr] = useState("");
-  const id = `helper-${label.replace(/\W+/g, "-").toLowerCase()}`;
-  const submit = (e) => {
-    e.preventDefault();
-    if (busy) return;
-    const msg = validate(v);
-    if (msg) { setErr(msg); return; }
-    onSubmit(v);
-  };
-  return (
-    <form onSubmit={submit} noValidate>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold">{label}</label>
-      <div className="flex items-center gap-2">
-        <input id={id} data-focus type={type} value={v} onChange={(e) => { setV(e.target.value); setErr(""); }} placeholder={placeholder} autoComplete={autoComplete} inputMode={inputMode} maxLength={maxLength} autoCapitalize={type === "email" ? "none" : undefined} spellCheck={false} aria-invalid={!!err} aria-describedby={err ? `${id}-err` : undefined} className={`${field} ${err ? "!border-danger" : ""}`} />
-        <button type="submit" disabled={busy} aria-label="Next" className={sendBtn}>{busy ? <SpinnerGap size={20} className="animate-spin" aria-hidden="true" /> : <ArrowRight size={20} weight="bold" aria-hidden="true" />}</button>
-      </div>
-      <p id={`${id}-err`} role="alert" className="min-h-[20px] pt-1 text-[13px] leading-5 text-danger">{err}</p>
-    </form>
-  );
-}
-
-function SubdomainStep({ initial, onSubmit, busy }) {
-  const [v, setV] = useState(initial || "");
-  const [check, setCheck] = useState({ state: "idle" }); // idle | checking | free | taken | error
-  const [err, setErr] = useState("");
-  const seq = useRef(0);
-  const slug = cleanSlug(v);
-
-  // debounced availability check, the same endpoint and answers as the sign-up form
-  useEffect(() => {
-    seq.current += 1;
-    const mine = seq.current;
-    if (slug.length < 3) { setCheck({ state: "idle" }); return undefined; }
-    setCheck({ state: "checking" });
-    const ctrl = new AbortController();
-    const t = setTimeout(async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/platform/subdomain-check?name=${encodeURIComponent(slug)}`, { signal: ctrl.signal, credentials: "omit" });
-        const d = unwrap(await res.json().catch(() => null));
-        if (mine !== seq.current) return;
-        if (!res.ok || !d || typeof d.available !== "boolean") { setCheck({ state: "error" }); return; }
-        setCheck(d.available ? { state: "free", slug: d.slug || slug } : { state: "taken", slug: d.slug || slug, suggestion: d.suggestion });
-      } catch (e) {
-        if (e?.name !== "AbortError" && mine === seq.current) setCheck({ state: "error" });
-      }
-    }, 400);
-    return () => { clearTimeout(t); ctrl.abort(); };
-  }, [slug]);
-
-  const submit = (e) => {
-    e.preventDefault();
-    if (busy) return;
-    if (slug.length < 3) { setErr("Use at least 3 letters or numbers."); return; }
-    if (check.state === "taken") { setErr("That address is taken. Pick another one."); return; }
-    onSubmit(slug);
-  };
-
-  let status = null;
-  if (check.state === "checking") status = <span className="text-ink-muted">Checking…</span>;
-  else if (check.state === "free") status = <span className="font-semibold text-success">✓ {check.slug}.looqstore.com is free</span>;
-  else if (check.state === "taken") status = <span className="text-danger">Taken{check.suggestion ? <> · try <button type="button" onClick={() => { setV(slugify(check.suggestion)); setErr(""); }} className="font-semibold underline underline-offset-2 hover:text-ink">{check.suggestion}</button></> : "."}</span>;
-  else if (check.state === "error") status = <span className="text-ink-muted">Couldn't check this right now. You can continue; we check again before sending your code.</span>;
-  else if (v && slug.length < 3) status = <span className="text-ink-muted">Use at least 3 letters or numbers.</span>;
-
-  return (
-    <form onSubmit={submit} noValidate>
-      <label htmlFor="helper-address" className="mb-1.5 block text-[13px] font-semibold">Shop address</label>
-      <div className="flex items-center gap-2">
-        <div className={`flex h-11 min-w-0 flex-1 items-center rounded-tile border bg-white transition-colors focus-within:border-ink ${check.state === "taken" || err ? "border-danger" : "border-border"}`}>
-          <input id="helper-address" data-focus value={v} onChange={(e) => { setV(slugify(e.target.value)); setErr(""); }} placeholder="mira-studio" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" aria-describedby="helper-address-status" className="h-full min-w-0 flex-1 rounded-l-tile bg-transparent pl-3.5 text-[16px] text-ink outline-none placeholder:text-ink-muted/60" />
-          <span className="shrink-0 select-none pr-3 text-[14px] text-ink-muted">.looqstore.com</span>
-        </div>
-        <button type="submit" disabled={busy} aria-label="Next" className={sendBtn}><ArrowRight size={20} weight="bold" aria-hidden="true" /></button>
-      </div>
-      <p id="helper-address-status" aria-live="polite" className="min-h-[20px] pt-1 text-[13px] leading-5">{err ? <span role="alert" className="text-danger">{err}</span> : status}</p>
-    </form>
-  );
-}
-
-function OtpStep({ code, setCode, onVerify, resendAt, masked, onResend, onChange, busy }) {
-  const [now, setNow] = useState(() => Date.now());
-  const left = Math.max(0, Math.ceil((resendAt - now) / 1000));
-  useEffect(() => {
-    if (left <= 0) return undefined;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [left > 0]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setNow(Date.now()); }, [resendAt]);
-
-  const onInput = (e) => {
-    const v = e.target.value.replace(/\D/g, "").slice(0, 6);
-    setCode(v);
-    if (v.length === 6) onVerify(v);
-  };
-  const submit = (e) => { e.preventDefault(); onVerify(code); };
-  return (
-    <form onSubmit={submit} noValidate>
-      <label htmlFor="helper-code" className="mb-1.5 block text-[13px] font-semibold">6-digit code{masked ? <span className="font-normal text-ink-muted"> sent to {masked}</span> : null}</label>
-      <div className="flex items-center gap-2">
-        <input id="helper-code" data-focus value={code} onChange={onInput} inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" maxLength={6} placeholder="••••••" spellCheck={false} aria-label="6-digit code" className={`${field} text-center font-mono text-[22px] tracking-[0.5em]`} />
-        <button type="submit" disabled={busy || code.length !== 6} aria-label="Verify code" className={sendBtn}>{busy ? <SpinnerGap size={20} className="animate-spin" aria-hidden="true" /> : <ArrowRight size={20} weight="bold" aria-hidden="true" />}</button>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <button type="button" onClick={onResend} disabled={busy || left > 0} className={linkBtn}>{left > 0 ? `Resend code in ${left}s` : "Resend code"}</button>
-        <button type="button" onClick={onChange} disabled={busy} className={linkBtn}>Change email</button>
-      </div>
     </form>
   );
 }
