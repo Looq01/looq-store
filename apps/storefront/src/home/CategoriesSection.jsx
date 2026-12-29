@@ -38,7 +38,7 @@ function Tile({ cat, variant, radius }) {
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-3.5 text-white sm:p-4">
           <div className="min-w-0">
             <p className="truncate text-[15px] font-bold leading-5 tracking-[-0.01em] sm:text-[17px] sm:leading-6">{cat.name}</p>
-            {cat.productCount != null && <p className="text-caption text-white/80">{cat.productCount.toLocaleString("en-IN")} {cat.productCount === 1 ? "item" : "items"}</p>}
+            {cat.productCount != null && <p className="text-caption text-white/80">{cat.productCount.toLocaleString()} {cat.productCount === 1 ? "item" : "items"}</p>}
           </div>
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-pill bg-white/90 text-ink transition-transform duration-300 group-hover:translate-x-0.5"><ArrowRight size={14} weight="bold" aria-hidden="true" /></span>
         </div>
@@ -72,8 +72,8 @@ export default function CategoriesSection({ section, radius }) {
   const manual = p.source === "manual";
   const handles = manual ? (Array.isArray(p.handles) ? p.handles : []).filter((h) => typeof h === "string" && h).slice(0, limit) : [];
   const cats = manual ? [] : top.items.slice(0, limit);
-  if (manual ? !handles.length : !top.loading && !cats.length) return null;
-  if (!manual && top.error && !cats.length) return null;
+  // the marker lets the section hide its heading and padding too
+  if (manual ? !handles.length : !top.loading && !cats.length) return <span data-empty-section hidden />;
 
   const wrap = (kids) => variant === "round"
     ? <ul className="no-scrollbar -mx-4 flex gap-3.5 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0 lg:gap-6" aria-label={section.title || "Categories"}>{kids}</ul>

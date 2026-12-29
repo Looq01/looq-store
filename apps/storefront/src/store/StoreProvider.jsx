@@ -23,7 +23,7 @@ const FALLBACK_SOURCE = {
   catalogLive: true,
   catalogIssues: 0,
   paymentMethods: ["cod"],
-  currency: "INR",
+  currency: "USD",
   freeShippingOver: 0,
   shippingFlat: 0,
 };
@@ -32,6 +32,9 @@ const emptyCart = (currency) => ({ id: "", lines: [], itemCount: 0, subtotal: 0,
 
 /** Neutral hero used when the owner hasn't written one (the shared defaults are written for one vertical; this is a general store). */
 const GENERIC_HERO = { eyebrow: "Just in", title: "Find something you'll love", subtitle: "Fresh arrivals and great prices, delivered to your door.", cta: "Shop now", imageUrl: "" };
+
+/** The old built-in banner. Shops created before the default was emptied have it saved as if the owner wrote it. */
+const LEGACY_ANNOUNCEMENT = "Free shipping on orders over ₹1,999";
 
 function mergeConfig(remote) {
   const d = DEFAULT_STOREFRONT;
@@ -45,6 +48,7 @@ function mergeConfig(remote) {
     ...d,
     ...r,
     hero,
+    announcement: typeof r.announcement === "string" && r.announcement !== LEGACY_ANNOUNCEMENT ? r.announcement : "",
     layout: { ...d.layout, ...(r.layout || {}), density: ["compact", "comfortable", "spacious"].includes(r.layout?.density) ? r.layout.density : d.layout.density },
     footer: { ...d.footer, ...(r.footer || {}), columns: r.footer?.columns ?? d.footer.columns, legalLinks: r.footer?.legalLinks ?? d.footer.legalLinks },
     home: { sections: Array.isArray(r.home?.sections) ? r.home.sections : [] },

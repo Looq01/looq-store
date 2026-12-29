@@ -65,7 +65,8 @@ function Section({ section, index }) {
   return (
     <motion.section
       aria-label={section.title || undefined}
-      className={`${pad} ${below ? "ls-cv" : ""}`}
+      // a section with nothing to show (no sponsored products, no ad) must not leave its padding behind as a blank band
+      className={`${pad} ${below ? "ls-cv" : ""} [&:has(>div:empty)]:hidden [&:has([data-empty-section])]:hidden`}
       style={{ background: bg, color: fg }}
       {...(reveal ? { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "0px 0px -60px 0px" }, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } } : {})}
     >
@@ -74,11 +75,14 @@ function Section({ section, index }) {
   );
 }
 
-/** Renders config.home.sections (or the defaults) in order; disabled and unknown sections are skipped. */
+/**
+ * Renders config.home.sections (or the defaults) in order; disabled and unknown sections are skipped. The default "usp"
+ * strip is left out: it promises fast delivery and 7-day returns, which a shop that configured nothing never agreed to.
+ */
 export default function HomeSections() {
   const { config } = useStore();
   const configured = Array.isArray(config.home?.sections) ? config.home.sections : [];
-  const list = (configured.length ? configured : DEFAULT_HOME_SECTIONS).filter((s) => s && typeof s === "object" && s.enabled !== false && KNOWN.has(s.type));
+  const list = (configured.length ? configured : DEFAULT_HOME_SECTIONS.filter((s) => s.type !== "usp")).filter((s) => s && typeof s === "object" && s.enabled !== false && KNOWN.has(s.type));
   return list.map((s, i) => (
     <Boundary key={s.id || `${s.type}-${i}`}>
       <Section section={s} index={i} />
