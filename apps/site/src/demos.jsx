@@ -818,7 +818,7 @@ export function BrandPlayground() {
               className="mx-auto w-full max-w-[340px] rounded-[44px] bg-[#111] p-[10px] shadow-[0_30px_80px_-30px_rgba(0,0,0,.45)]">
               <div className="relative overflow-hidden rounded-[34px] bg-white">
                 <div className="flex items-center justify-between bg-white px-6 pb-1 pt-2.5 text-[11px] font-semibold text-[#111]" aria-hidden="true"><span>9:41</span><span className="h-[18px] w-[86px] rounded-full bg-[#111]" /><span>5G</span></div>
-                <div className="h-[600px] overflow-y-auto overscroll-contain [scrollbar-width:none]"><MiniStore name={name} look={look} accent={accent} layout={layout} phone /></div>
+                <div className="h-[min(600px,70svh)] overflow-y-auto overscroll-auto [scrollbar-width:none]"><MiniStore name={name} look={look} accent={accent} layout={layout} phone /></div>
               </div>
             </motion.div>
           ) : (
