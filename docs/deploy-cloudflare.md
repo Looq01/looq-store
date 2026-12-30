@@ -70,6 +70,8 @@ Cloudflare → **Workers & Pages** lists `looq-site`, `looq-storefront`, `looq-a
 
 Change the code, run the same `npm run deploy:cf:<app>` again. Browsers get the new version on the next visit; the app's file names change on every build so nobody sees stale files.
 
+**IndexNow (marketing site only).** `deploy:cf:site` also tells Bing and the other [IndexNow](https://www.indexnow.org/) engines which pages changed (Google does not use IndexNow). `scripts/indexnow.mjs plan` compares the new build with the live pages before the upload, and `send` submits only the new, changed or removed URLs after it. A failed ping only prints a warning, never fails the deploy, and is retried on the next one. The key is the `<32 hex>.txt` file in `apps/site/public`; if you deploy the site on your own domain, replace it with your own. To see the list without sending: `node scripts/indexnow.mjs plan --dry-run`. To switch it off: set `INDEXNOW=0`.
+
 ## Known gaps
 
 * **Marketing site video:** `apps/site/public/media/looq-store-demo.mp4` is over 25 MiB, which Cloudflare static assets refuse. The deploy script leaves it out automatically (the page then plays the `.webm`, which Chrome, Edge, Firefox and current Safari play). To include it, re-encode it smaller, for example `ffmpeg -i looq-store-demo.mp4 -vcodec libx264 -crf 30 -preset slow -an looq-store-demo-small.mp4`, or upload it to R2.
