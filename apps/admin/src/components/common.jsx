@@ -60,22 +60,11 @@ export function Notice({ tone = "info", title, children, action, className = "" 
   );
 }
 
-/** An API error in plain words, with the status code underneath in small text. */
+/** An API error in plain words. Status codes go to the console (lib/httpError.js), never on screen. */
 export function ErrorText({ error, fallback = "Something went wrong.", className = "" }) {
-  const raw = error?.message || "";
-  // lib/api.js falls back to "Request failed (500)" when the server sends no message of its own
-  const generic = /^Request failed \((\d+)\)$/.exec(raw);
-  const status = error?.status || Number(generic?.[1]) || 0;
-  let message = raw || fallback;
-  if (generic) {
-    message = status >= 500 ? "Something went wrong on our side. Please wait a minute and try again."
-      : status === 404 ? "We couldn't find what you were looking for."
-      : "That didn't work. Please try again.";
-  }
   return (
     <div className={className}>
-      <p className="text-body text-ink-muted">{message}</p>
-      {status > 0 && <p className="mt-1 text-caption text-ink-muted">Error code {status}</p>}
+      <p className="text-body text-ink-muted">{error?.message || fallback}</p>
     </div>
   );
 }
@@ -331,7 +320,7 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, width
                 <h2 id={titleId} className="truncate text-title">{title}</h2>
                 {subtitle && <div className="mt-0.5 text-label font-normal text-ink-muted">{subtitle}</div>}
               </div>
-              {dismissable && <IconButton icon={X} label="Close" size="sm" onClick={onClose} className="-mr-1.5" />}
+              {dismissable && <IconButton icon={X} label="Close" size="sm" onClick={onClose} className="-mr-3 -mt-1.5 !h-11 !w-11" />}
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
             {footer && <footer className="shrink-0 border-t border-border bg-surface px-5 py-3 sm:px-6" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>{footer}</footer>}

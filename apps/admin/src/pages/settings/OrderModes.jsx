@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowSquareOut, CaretRight, ChatCircleText, CreditCard, ShieldCheck, Storefront } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { ArrowSquareOut, CaretRight, ChatCircleText, CreditCard, Storefront } from "@phosphor-icons/react";
 import { Button, Input, SkeletonBlock, Switch, toast } from "@looq-store/shared/ui";
 import { api } from "../../lib/api";
 import { useAdmin } from "../../lib/context";
 import { errMsg, isHttpsUrl, useAsync, useStorefrontUrl } from "../../lib/util";
 import {
-  CHAT_PLACEHOLDERS, COLLECT_FIELDS, CONFIRMATION_PLACEHOLDERS, FIELD_RULES, PROVIDERS,
-  cleanTelegramUsername, digitsOnly, isTelegramUsername, isUpiId, isWhatsappNumber, looksLikeSecretKey, renderTemplate, sampleChatData, waLink,
+  COLLECT_FIELDS, CONFIRMATION_PLACEHOLDERS, FIELD_RULES,
+  cleanTelegramUsername, digitsOnly, isTelegramUsername, isUpiId, isWhatsappNumber, looksLikeSecretKey, paymentWebhookUrl, renderTemplate, sampleChatData, waLink,
 } from "../../lib/orderModes";
 import { useStorefrontDraft } from "../../lib/useStorefrontDraft";
-import { Card, ErrorState, Labeled, MiniSelect, Notice, PageHeader, Pill, Segmented } from "../../components/common";
+import { Card, ErrorState, Notice, PageHeader, Pill, Segmented } from "../../components/common";
 import TemplateField from "../../components/orders/TemplateField";
 import MessageBuilder from "../../components/orders/MessageBuilder";
+import PaymentSetup from "../../components/payments/PaymentSetup";
 
 // demo included: the server allows chat orders there and the setup wizard can turn them on, so they must be editable here
 const SHEET_SOURCES = ["gsheet", "excel", "csv", "demo"];
@@ -47,8 +49,10 @@ const toPayload = (d) => {
   return { orderModes: { ...d.orderModes, chat: { ...chat, whatsapp: { ...chat.whatsapp, number } } } };
 };
 
-/** All blocking problems for the enabled modes. */
-export function modeErrors(om) {
+const KEY_ID = { razorpay: /^rzp_(test|live)_[A-Za-z0-9]{6,40}$/, stripe: /^pk_(test|live)_[A-Za-z0-9]{10,200}$/ };
+
+/** All blocking problems for the enabled modes. `ctx` adds what only the page knows: shop currency, saved keys, typed secrets. */
+export function modeErrors(om, { currency, configured, savedKeyId, typedSecret } = {}) {
   const e = {};
   const c = om.chat;
   if (c.enabled) {
@@ -63,7 +67,13 @@ export function modeErrors(om) {
     if (p.provider === "none") e.provider = "Choose a payment provider.";
     if (p.provider === "upi" && !isUpiId(p.upiId)) e.upiId = "Enter a valid UPI id such as shop@bank.";
     if (p.provider === "link" && !isHttpsUrl(p.paymentLink)) e.paymentLink = "Enter your payment link. It must start with https://";
-    if ((p.provider === "razorpay" || p.provider === "stripe") && !p.publishableKey.trim()) e.publishableKey = "Enter your publishable key.";
+    if (p.provider === "upi" && currency && currency !== "INR") e.upiId = `UPI only moves rupees and your shop prices in ${currency}. Choose another way to be paid.`;
+    if (p.provider === "razorpay" || p.provider === "stripe") {
+      if (!p.publishableKey.trim()) e.publishableKey = p.provider === "razorpay" ? "Enter your Key ID." : "Enter your Publishable key.";
+      else if (!KEY_ID[p.provider].test(p.publishableKey)) e.publishableKey = p.provider === "razorpay" ? "A Key ID starts with rzp_test_ or rzp_live_." : "A Publishable key starts with pk_test_ or pk_live_.";
+      if (configured === false && !typedSecret) e.secretKey = p.provider === "razorpay" ? "Paste your Key Secret." : "Paste your Secret key.";
+      else if (p.provider === "razorpay" && p.publishableKey && savedKeyId && savedKeyId !== p.publishableKey && !typedSecret) e.secretKey = "You changed the Key ID, so paste its Key Secret too.";
+    }
   }
   if (p.publishableKey && looksLikeSecretKey(p.publishableKey)) e.publishableKey = "That looks like a secret key. Only paste the publishable key here.";
   if (p.paymentLink && !isHttpsUrl(p.paymentLink)) e.paymentLink = "The payment link must start with https://";
@@ -71,7 +81,7 @@ export function modeErrors(om) {
   return e;
 }
 
-function ModeCard({ icon: Icon, title, description, enabled, onToggle, locked, lockedHint, children, badge }) {
+function ModeCard({ icon: Icon, title, description, enabled, onToggle, locked, lockedHint, children, badge, setup }) {
   return (
     <Card as="section">
       <div className="flex items-start gap-3">
@@ -88,12 +98,13 @@ function ModeCard({ icon: Icon, title, description, enabled, onToggle, locked, l
         </div>
       </div>
       {enabled && children && <div className="mt-5 flex flex-col gap-5 border-t border-border pt-5">{children}</div>}
+      {!enabled && setup && <div className="mt-4 sm:pl-[52px]">{setup}</div>}
     </Card>
   );
 }
 
-function ChatConfig({ chat, setChat, errors, storeName, siteUrl }) {
-  const data = useMemo(() => sampleChatData(storeName, siteUrl, chat.collect), [storeName, siteUrl, chat.collect]);
+function ChatConfig({ chat, setChat, errors, storeName, siteUrl, currency }) {
+  const data = useMemo(() => sampleChatData(storeName, siteUrl, chat.collect, currency), [storeName, siteUrl, chat.collect, currency]);
   const msg = renderTemplate(chat.template, data);
   const confirmation = renderTemplate(chat.confirmation, data);
   const number = chat.whatsapp.number;
@@ -204,45 +215,12 @@ function ChatConfig({ chat, setChat, errors, storeName, siteUrl }) {
   );
 }
 
-function PaymentConfig({ pay, setPay, errors, secrets, setSecrets, configured }) {
-  const needsKeys = pay.provider === "razorpay" || pay.provider === "stripe";
-  const keyLabel = pay.provider === "stripe" ? "Publishable key (pk_…)" : "Key id (rzp_…)";
-  return (
-    <>
-      <Labeled label="Payment provider" error={errors.provider}>
-        {(id) => <MiniSelect id={id} value={pay.provider} onChange={(provider) => setPay({ provider })} options={PROVIDERS} className="!h-11 max-w-xs" />}
-      </Labeled>
-
-      {pay.provider === "none" && <p className="text-body text-ink-muted">Pick a provider to continue.</p>}
-
-      {needsKeys && (
-        <>
-          <Input label={keyLabel} value={pay.publishableKey} onChange={(e) => setPay({ publishableKey: e.target.value.trim() })} autoComplete="off" spellCheck={false} error={errors.publishableKey} hint="Public key only. It is safe to show in the browser." />
-          <div className="rounded-card border border-border p-4">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <h3 className="text-label font-semibold text-ink">Secrets</h3>
-              <Pill tone={configured ? "success" : "warning"}>{configured ? "Configured" : "Not configured"}</Pill>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Secret key" type="password" autoComplete="new-password" spellCheck={false} value={secrets.secretKey} onChange={(e) => setSecrets((s) => ({ ...s, secretKey: e.target.value }))} placeholder={configured ? "Saved. Type to replace" : "Paste your secret key"} />
-              <Input label="Webhook secret" type="password" autoComplete="new-password" spellCheck={false} value={secrets.webhookSecret} onChange={(e) => setSecrets((s) => ({ ...s, webhookSecret: e.target.value }))} placeholder={configured ? "Saved. Type to replace" : "Paste your webhook secret"} hint="From your payment provider's dashboard, under Webhooks. It lets us confirm that a payment really happened." />
-            </div>
-            <p className="mt-3 text-caption text-ink-muted">Secrets are stored encrypted on the looq server, are write-only and are never shown again. Leave blank to keep what is saved. They are sent only when you press Save.</p>
-          </div>
-        </>
-      )}
-
-      {pay.provider === "upi" && <Input label="UPI id" placeholder="yourshop@bank" value={pay.upiId} onChange={(e) => setPay({ upiId: e.target.value.trim() })} autoComplete="off" spellCheck={false} error={errors.upiId} hint="Shoppers get a UPI payment request to this id. You confirm the money arrived and mark the order paid." />}
-      {pay.provider === "link" && <Input label="Payment link" type="url" inputMode="url" placeholder="https://rzp.io/l/yourshop" value={pay.paymentLink} onChange={(e) => setPay({ paymentLink: e.target.value.trim() })} error={errors.paymentLink} hint="A hosted payment page (Razorpay, Stripe or similar). Must be https." />}
-    </>
-  );
-}
-
 export default function OrderModes() {
   const { info, tenant } = useAdmin();
   const [siteUrl] = useStorefrontUrl();
   const f = useStorefrontDraft({ toPayload });
   const prov = useAsync(() => api.paymentsProvider().catch(() => null), []);
+  const bill = useAsync(() => api.billing().catch(() => null), []);
   const [secrets, setSecrets] = useState({ secretKey: "", webhookSecret: "" });
   const [busy, setBusy] = useState(false);
   const { draft, q } = f;
@@ -251,7 +229,32 @@ export default function OrderModes() {
   const secretsTyped = !!(secrets.secretKey || secrets.webhookSecret);
   const dirty = f.dirty || secretsTyped;
   const om = draft?.orderModes;
-  const errors = useMemo(() => (om ? modeErrors(om) : {}), [om]);
+  const currency = info?.currency || "USD";
+  const provider = om?.ownPayment.provider;
+  // secrets are kept per provider: a saved Razorpay secret says nothing about Stripe
+  const configured = prov.data ? prov.data.provider === provider && !!prov.data.secretConfigured : om?.ownPayment.secretConfigured;
+  const savedKeyId = prov.data && prov.data.provider === provider ? prov.data.publishableKey : "";
+  const errors = useMemo(() => (om ? modeErrors(om, { currency, configured, savedKeyId, typedSecret: !!secrets.secretKey }) : {}), [om, currency, configured, savedKeyId, secrets.secretKey]);
+
+  // a fresh form is not full of red: "you left this empty" waits until Save has been pressed once
+  const [attempted, setAttempted] = useState(false);
+  useEffect(() => { setAttempted(false); }, [provider]);
+  const payErrors = useMemo(() => {
+    if (attempted || !om) return errors;
+    const p = om.ownPayment;
+    const started = { publishableKey: !!p.publishableKey, secretKey: !!p.publishableKey && !!savedKeyId && savedKeyId !== p.publishableKey, upiId: !!p.upiId, paymentLink: !!p.paymentLink };
+    return Object.fromEntries(Object.entries(errors).filter(([k]) => started[k] !== false));
+  }, [attempted, errors, om, savedKeyId]);
+
+  // Integrations links here with #payments: bring the payment card into view once it exists
+  const payRef = useRef(null);
+  const { hash } = useLocation();
+  const loaded = !!draft;
+  useEffect(() => {
+    if (!loaded || hash !== "#payments") return undefined;
+    const t = setTimeout(() => payRef.current?.scrollIntoView({ block: "start" }), 250);
+    return () => clearTimeout(t);
+  }, [loaded, hash]);
 
   if (q.error && !draft) return (<><PageHeader title="Orders" /><Card><ErrorState error={q.error} onRetry={q.reload} title="Couldn't load order settings" /></Card></>);
   if (!draft) return <div role="status" aria-label="Loading" className="flex flex-col gap-4"><SkeletonBlock className="h-9 w-56" rounded="rounded-pill" /><SkeletonBlock className="h-40 w-full" rounded="rounded-card" /><SkeletonBlock className="h-40 w-full" rounded="rounded-card" /></div>;
@@ -260,17 +263,18 @@ export default function OrderModes() {
   const enabledCount = [om.hosted.enabled, om.chat.enabled, om.ownPayment.enabled].filter(Boolean).length;
   const lockHint = "At least one order mode must stay on.";
   const lastOn = (on) => on && enabledCount === 1;
-  const configured = prov.data?.secretConfigured ?? om.ownPayment.secretConfigured;
+  const onlineHere = info?.paymentMethods?.includes("razorpay");
 
   const save = async () => {
     const first = Object.values(errors)[0];
-    if (first) { toast.error(first); return; }
+    if (first) { setAttempted(true); toast.error(first); return; }
     if (enabledCount === 0) { toast.error(lockHint); return; }
     setBusy(true);
     try {
-      if (f.dirty) { const res = await f.save("Order settings saved"); if (!res) return; }
-      if (secretsTyped) {
-        const body = { provider: om.ownPayment.provider };
+      // secrets go first: if one is refused, the shop must not start offering a payment method that can't take money
+      const gateway = provider === "razorpay" || provider === "stripe";
+      if (secretsTyped && gateway) {
+        const body = { provider, publishableKey: om.ownPayment.publishableKey };
         if (secrets.secretKey) body.secretKey = secrets.secretKey;
         if (secrets.webhookSecret) body.webhookSecret = secrets.webhookSecret;
         try {
@@ -278,9 +282,10 @@ export default function OrderModes() {
           toast.success("Secrets saved");
         } catch (e) { toast.error(errMsg(e, "Couldn't save the secrets")); return; }
         setSecrets({ secretKey: "", webhookSecret: "" });
-        prov.reload();
-        f.reload().catch(() => {});
       }
+      if (f.dirty) { const res = await f.save("Order settings saved"); if (!res) return; }
+      else f.reload().catch(() => {});
+      prov.reload();
     } finally { setBusy(false); }
   };
 
@@ -288,7 +293,7 @@ export default function OrderModes() {
 
   return (
     <>
-      <PageHeader title="Orders" description="Choose how shoppers place orders in your store. You can turn on more than one way." />
+      <PageHeader title="Orders & payments" description="Choose how shoppers order from you and how you get paid. You can turn on more than one way." />
 
       {sheet && (
         <div className="sticky top-16 z-20 -mx-4 mb-5 border-b border-border bg-surface/90 px-4 py-2.5 backdrop-blur lg:-mx-8 lg:px-8">
@@ -307,8 +312,8 @@ export default function OrderModes() {
 
       <div className="flex max-w-4xl flex-col gap-6">
         {sheet && (
-          <Notice tone="info" title="looq never handles money for Google Sheet stores">
-            With chat orders and your own payment provider, money goes straight from your customer to you. looq only passes the order along, and you confirm payment and mark orders paid in the Orders page.
+          <Notice tone="info" title="Your money comes straight to you">
+            With chat orders and your own payment account, buyers pay you directly. looq store only passes the order along and never touches the money.
           </Notice>
         )}
 
@@ -319,24 +324,28 @@ export default function OrderModes() {
         )}
 
         <ModeCard icon={Storefront} title="Hosted checkout" badge={!sheet ? <Pill tone="success">Always on</Pill> : null}
-          description="The standard looq checkout: cash on delivery and the payment methods set up on the platform."
+          description={onlineHere
+            ? "The standard looq checkout. Online payments made here are collected by the account set up on this server, not by the keys you add below."
+            : "The standard looq checkout with cash on delivery. To take payment online, set up your own payment account below."}
           enabled={sheet ? om.hosted.enabled : true} onToggle={(v) => setMode("hosted", { enabled: v })} locked={!sheet || lastOn(om.hosted.enabled)} lockedHint={sheet ? lockHint : "Hosted checkout is the only order mode for this store."} />
 
         {sheet && (
           <>
             <ModeCard icon={ChatCircleText} title="Chat order" description="Shoppers send their order to you on WhatsApp or Telegram. You confirm it, collect payment your own way and fulfil it."
               enabled={om.chat.enabled} onToggle={(v) => setMode("chat", { enabled: v })} locked={lastOn(om.chat.enabled)} lockedHint={lockHint}>
-              <ChatConfig chat={om.chat} setChat={(patch) => setMode("chat", patch)} errors={errors} storeName={draft.storeName} siteUrl={siteUrl} />
+              <ChatConfig chat={om.chat} setChat={(patch) => setMode("chat", patch)} errors={errors} storeName={draft.storeName} siteUrl={siteUrl} currency={currency} />
             </ModeCard>
 
-            <ModeCard icon={CreditCard} title="Own payment provider" description="Shoppers pay on your own Razorpay, Stripe, UPI id or payment link. The money never touches looq."
-              enabled={om.ownPayment.enabled} onToggle={(v) => setMode("ownPayment", { enabled: v })} locked={lastOn(om.ownPayment.enabled)} lockedHint={lockHint}>
-              <PaymentConfig pay={om.ownPayment} setPay={(patch) => setMode("ownPayment", patch)} errors={errors} secrets={secrets} setSecrets={setSecrets} configured={configured} />
-              <div className="flex items-start gap-3 rounded-card bg-tile p-4 text-body text-ink">
-                <ShieldCheck size={22} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
-                <p><span className="font-semibold">looq never handles money for Google Sheet stores.</span> <span className="text-ink-muted">You handle refunds, disputes and settlement with your own provider. We only record the order so you can follow it up.</span></p>
-              </div>
-            </ModeCard>
+            <div id="payments" ref={payRef} className="scroll-mt-36">
+              <ModeCard icon={CreditCard} title="Online payments to you" description="Shoppers pay your own Razorpay, Stripe, UPI ID or payment link."
+                enabled={om.ownPayment.enabled} onToggle={(v) => setMode("ownPayment", { enabled: v })} locked={lastOn(om.ownPayment.enabled)} lockedHint={lockHint}
+                setup={<Button variant="secondary" onClick={() => setMode("ownPayment", { enabled: true })}>Set up online payments</Button>}>
+                <PaymentSetup pay={om.ownPayment} setPay={(patch) => setMode("ownPayment", patch)} errors={payErrors} secrets={secrets} setSecrets={setSecrets} savedKey={prov.data}
+                  configured={!!configured} webhookConfigured={prov.data && prov.data.provider === provider ? prov.data.webhookConfigured : undefined}
+                  webhookUrl={paymentWebhookUrl(provider, prov.data, bill.data)} webhookLoading={prov.loading || bill.loading}
+                  currency={currency} storeName={draft.storeName} siteUrl={siteUrl} dirty={dirty} saved={!!configured && !!om.ownPayment.publishableKey} />
+              </ModeCard>
+            </div>
           </>
         )}
       </div>

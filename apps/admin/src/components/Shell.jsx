@@ -28,7 +28,7 @@ const SETTINGS = [
   { to: "/settings/auth", label: "Sign-in & accounts", icon: LockKey },
   { to: "/settings/users", label: "Users", icon: UsersThree },
   { to: "/settings/store", label: "Store", icon: Gear },
-  { to: "/settings/orders", label: "Orders", icon: ShoppingBag },
+  { to: "/settings/orders", label: "Orders & payments", icon: ShoppingBag },
   { to: "/settings/integrations", label: "Integrations", icon: ShareNetwork },
   { to: "/settings/billing", label: "Plan & billing", icon: CreditCard },
 ];

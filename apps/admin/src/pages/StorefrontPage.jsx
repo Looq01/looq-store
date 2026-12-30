@@ -161,7 +161,7 @@ export default function StorefrontPage() {
             </div>
           </Card>
 
-          <Card title="Homepage hero" description="The big banner at the top of your shop.">
+          <Card title="Homepage hero" description="The top of your shop. Without a banner picture of your own, it shows your newest products with their prices. The preview shows what buyers get.">
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Eyebrow" value={draft.hero.eyebrow} onChange={(e) => setIn("hero", { eyebrow: e.target.value })} maxLength={40} />
               <Input label="Button text" value={draft.hero.cta} onChange={(e) => setIn("hero", { cta: e.target.value })} maxLength={30} />
@@ -172,7 +172,7 @@ export default function StorefrontPage() {
           </Card>
 
           <Card title="Announcement bar" description="A thin strip above the header. Leave empty to hide it.">
-            <Input label="Announcement" value={draft.announcement} onChange={(e) => set({ announcement: e.target.value })} maxLength={140} placeholder="Free shipping on orders over ₹1,999" />
+            <Input label="Announcement" value={draft.announcement} onChange={(e) => set({ announcement: e.target.value })} maxLength={140} placeholder="Free shipping on orders over $50" />
           </Card>
 
           <Card title="Product grid spacing" description="How much air sits between products in grids and rails. Row gaps are always larger than column gaps.">

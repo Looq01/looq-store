@@ -221,6 +221,11 @@ Object.assign(api, {
   paymentsProvider: () => request("/api/admin/payments/provider"),
   /** Secrets are write-only: only sent when the owner typed a new value. Never read back. */
   savePaymentsProvider: (body) => request("/api/admin/payments/provider", { method: "PUT", json: body }),
+  /** Asks the server to try the saved keys. Servers without this endpoint answer 404 (see components/payments/keyCheck.js). */
+  testPaymentKeys: () => request("/api/admin/payments/provider/test", { method: "POST", json: {} }),
+  /** The shop's own public checkout, used to try saved keys exactly as a buyer would. */
+  checkoutProducts: () => request("/api/products?limit=24", { auth: false }),
+  checkoutOwnPayment: (body) => request("/api/orders/own-payment", { method: "POST", json: body, auth: false, quiet429: true }),
 
   telegram: () => request("/api/admin/integrations/telegram"),
   telegramLink: () => request("/api/admin/integrations/telegram/link", { method: "POST" }),

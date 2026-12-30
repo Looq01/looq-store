@@ -1,4 +1,5 @@
 /* Helpers for the Order modes page and the Orders page (chat / UPI / link orders). Pure functions. */
+import { formatMoney } from "@looq-store/shared";
 
 export const CHAT_PLACEHOLDERS = [
   { key: "store_name", label: "Store name" },
@@ -46,17 +47,17 @@ export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "
 export const waLink = (number, text) => `https://wa.me/${digitsOnly(number)}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 
 /* ---------- template preview ---------- */
-export function sampleChatData(storeName, siteUrl, collect) {
+export function sampleChatData(storeName, siteUrl, collect, currency = "USD") {
   const base = (siteUrl || "https://yourstore.example").replace(/\/+$/, "");
   const on = (k, v) => (collect?.[k] === "off" ? "" : v);
   return {
     store_name: storeName || "Your Store",
     order_ref: "LQ-7K3M9P",
-    items: "2 x Cotton tee (M) - ₹1,598\n1 x Canvas cap - ₹499",
-    total: "₹2,097",
-    customer_name: on("name", "Asha Verma"),
-    customer_phone: on("phone", "+91 98765 43210"),
-    customer_address: on("address", "12 MG Road, Bengaluru 560001"),
+    items: `2 x Cotton tee (M) - ${formatMoney(48, currency)}\n1 x Canvas cap - ${formatMoney(18, currency)}`,
+    total: formatMoney(66, currency),
+    customer_name: on("name", "Maya Carter"),
+    customer_phone: on("phone", "+1 415 555 0142"),
+    customer_address: on("address", "221 Market Street, San Francisco"),
     note: on("note", "Please call before delivery"),
     order_link: `${base}/o#eyJsIjpb...`,
   };
@@ -186,9 +187,55 @@ export const PAYMENT_LABELS = { cod: "COD", mock: "Card (demo)", razorpay: "Razo
 export const paymentLabel = (m) => PAYMENT_LABELS[m] || String(m || "").toUpperCase();
 export const isOffPlatform = (o) => OFF_PLATFORM_METHODS.includes(o?.paymentMethod);
 
-/** Statuses an owner can set on chat / UPI / link orders. */
-export const OWNER_STATUSES = ["paid", "processing", "shipped", "delivered", "cancelled"];
 export const statusLabel = (s) => { const t = String(s || "").replace(/_/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
+
+/* Which status can follow which. A copy of the server's rules (looq-store-server src/commerce/orders.ts), so only moves that
+ * will be accepted are offered. Orders paid outside the platform checkout may skip steps. */
+const HOSTED_NEXT = {
+  pending: ["paid", "processing", "cancelled"],
+  paid: ["processing", "cancelled", "refunded"],
+  processing: ["shipped", "cancelled", "refunded"],
+  shipped: ["delivered", "cancelled"],
+  delivered: ["refunded"],
+};
+const OWNER_NEXT = {
+  pending: ["paid", "processing", "shipped", "delivered", "cancelled"],
+  paid: ["processing", "shipped", "delivered", "cancelled", "refunded"],
+  processing: ["shipped", "delivered", "cancelled", "refunded"],
+  shipped: ["delivered", "cancelled"],
+  delivered: ["refunded"],
+};
+export const nextStatuses = (order) => (isOffPlatform(order) ? OWNER_NEXT : HOSTED_NEXT)[order?.status] || [];
+
+/** What the buyer reads for each status on the shop's "Track order" page (storefront pages/OrderStatus.jsx). */
+export const BUYER_SEES = {
+  pending: "“Order placed. We've received your order.”",
+  paid: "“Order placed”, marked Paid.",
+  processing: "“Processing. Your items are being prepared.”",
+  shipped: "“Shipped. On its way to you.”",
+  delivered: "“Delivered.”",
+  cancelled: "“This order was cancelled.”",
+  refunded: "“Your payment has been refunded.”",
+};
+/** When to choose it, or what else it does. */
+export const STATUS_TIPS = {
+  paid: "Choose it once the money is in your account.",
+  processing: "Choose it when you start packing.",
+  shipped: "Choose it once the parcel has left you.",
+  delivered: "Choose it once it has arrived. Cash on delivery is then marked paid.",
+  cancelled: "Final. Money already paid is not sent back for you.",
+  refunded: "Final. Sends no money: refund your buyer first.",
+};
+
+/** Where the owner's Razorpay / Stripe dashboard must send payment updates, or "" when this server doesn't tell us. */
+export function paymentWebhookUrl(provider, providerView, billing) {
+  const direct = providerView?.webhookUrls?.[provider];
+  if (direct) return direct;
+  // The hosted platform's signed pay-again link already carries its public API address and this shop's id.
+  const link = billing?.payUrl || billing?.autoRenewUrl || "";
+  const m = /^(https?:\/\/[^/?#]+)\/api\/platform\/renew\?t=([A-Za-z0-9_-]{4,60})\./.exec(link);
+  return m ? `${m[1]}/webhooks/tenant-payments/${m[2]}/${provider}` : "";
+}
 
 const STATUS_TEXT = {
   awaiting_payment: "is waiting for your payment",

@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowSquareOut, Check, Envelope, MagnifyingGlass, MapPin, Phone, Receipt, WhatsappLogo, X } from "@phosphor-icons/react";
-import { Chip, EmptyState, Select, toast } from "@looq-store/shared/ui";
+import { Chip, EmptyState, toast } from "@looq-store/shared/ui";
 import { ORDER_STATUSES, formatMoney } from "@looq-store/shared";
 import { api } from "../lib/api";
 import { useAdmin } from "../lib/context";
 import { errMsg, fmtDateTime, useAsync } from "../lib/util";
 import { Card, CopyButton, DataTable, Drawer, ErrorState, Notice, PageHeader, Pagination, StatusPill, TableSkeleton, Thumb } from "../components/common";
 import { Button } from "@looq-store/shared/ui";
-import { OWNER_STATUSES, isOffPlatform, paymentLabel, statusLabel, whatsappReplyLink } from "../lib/orderModes";
+import { BUYER_SEES, STATUS_TIPS, isOffPlatform, nextStatuses, paymentLabel, statusLabel, whatsappReplyLink } from "../lib/orderModes";
 
 const LIMIT = 20;
 const STEPS = [
@@ -32,13 +32,45 @@ const payFiltersFor = (modes, orders) => {
   if (modes.ownPayment?.enabled) { on.add("upi"); on.add("link"); on.add("other"); }
   return PAY_FILTERS.filter((p) => !p.value || on.has(p.value) || seen.has(p.value));
 };
-/** Statuses offered in the dropdown. Chat / UPI / link orders use the owner list; the current status is always included. */
-const statusOptions = (o) => {
-  const base = isOffPlatform(o) ? OWNER_STATUSES : ORDER_STATUSES;
-  const list = base.includes(o.status) ? base : [o.status, ...base];
-  return list.map((s) => ({ value: s, label: statusLabel(s) }));
-};
+const ACTION = { paid: "Mark paid", processing: "Mark processing", shipped: "Mark shipped", delivered: "Mark delivered", cancelled: "Cancel order", refunded: "Mark refunded" };
 const items = (o) => o.lines?.reduce((n, l) => n + l.qty, 0) || 0;
+
+/** The owner moves an order; each choice says in one line what the buyer then reads. */
+function StatusControl({ order, onStatus, canWrite, busy }) {
+  const next = nextStatuses(order);
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="rounded-tile bg-tile px-3 py-2 text-body text-ink">
+        Your buyer now sees {BUYER_SEES[order.status] || statusLabel(order.status)}
+      </p>
+      {next.length === 0 ? (
+        <p className="text-label text-ink-muted">This is final. There is nothing more to change.</p>
+      ) : (
+        <>
+          <div>
+            <h3 className="text-body font-semibold text-ink">You decide what happens next</h3>
+            <p className="text-label font-normal text-ink-muted">
+              An order only moves when you move it. The one exception: Paid is set for you when a payment is confirmed online.
+              Your buyer gets no message; they see the change on your shop's Track order page.
+            </p>
+          </div>
+          <ul className="flex flex-col divide-y divide-border rounded-tile border border-border" aria-label="Change status">
+            {next.map((s) => (
+              <li key={s} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-3">
+                <Button variant={s === "cancelled" || s === "refunded" ? "ghost" : "secondary"} disabled={!canWrite || busy} onClick={() => onStatus(order, s)} className="shrink-0 sm:w-40">
+                  {ACTION[s] || statusLabel(s)}
+                </Button>
+                <p className="min-w-0 text-label font-normal text-ink-muted">
+                  <span className="text-ink">Buyer sees {BUYER_SEES[s]}</span> {STATUS_TIPS[s]}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
 
 function Stepper({ status }) {
   const dead = status === "cancelled" || status === "refunded";
@@ -107,27 +139,15 @@ function OrderDrawer({ order, onClose, onStatus, canWrite, busy = false, sourceL
             {(o.status === "cancelled" || o.status === "refunded") && (
               <p className="mb-4 rounded-tile bg-danger/10 px-3 py-2 text-label text-danger">This order is {o.status}.</p>
             )}
-            <div className="flex flex-col gap-1.5">
-              <span className="text-label text-ink">Change status</span>
-              <Select value={o.status} onChange={(v) => v !== o.status && onStatus(o, v)} options={statusOptions(o)} disabled={!canWrite || busy} label="Order status" />
-            </div>
+            <StatusControl order={o} onStatus={onStatus} canWrite={canWrite} busy={busy} />
             {isOffPlatform(o) && (
               <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
-                <p className="text-label text-ink">
-                  {o.paymentStatus === "unpaid" && o.status === "pending" ? "Waiting for the customer's payment. Mark it paid once the money reaches you." : "This order came through chat or your own payment provider, so you update it here."}
-                </p>
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Quick status">
-                  {OWNER_STATUSES.map((st) => (
-                    <Button key={st} size="sm" variant={st === "cancelled" ? "ghost" : "secondary"} disabled={!canWrite || busy || o.status === st} onClick={() => onStatus(o, st)}>
-                      {st === "paid" ? "Mark paid" : st === "cancelled" ? "Cancel order" : `Mark ${st}`}
-                    </Button>
-                  ))}
-                </div>
+                <p className="text-label text-ink">Want to tell your buyer? Send this on WhatsApp.</p>
                 <div className="flex flex-wrap items-center gap-2">
                   {waLink ? (
                     <>
-                      <CopyButton text={waLink} label="Copy WhatsApp reply" />
-                      <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-pill px-3 text-label text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+                      <CopyButton text={waLink} label="Copy WhatsApp reply" className="!h-11" />
+                      <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-1.5 rounded-pill px-3 text-label text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
                         <WhatsappLogo size={16} aria-hidden="true" /> Open in WhatsApp <ArrowSquareOut size={14} aria-hidden="true" />
                       </a>
                     </>
@@ -227,7 +247,10 @@ export default function Orders() {
 
   const changeStatus = async (order, next) => {
     if (busyIds[order.id]) return; // one change at a time per order
-    if ((next === "cancelled" || next === "refunded") && !window.confirm(`${next === "cancelled" ? "Cancel" : "Refund"} order #${order.number}? This tells the customer and can't be undone from here.`)) return;
+    const warning = next === "cancelled"
+      ? `Cancel order #${order.number}? This is final. Any money your buyer paid is not sent back for you.`
+      : next === "refunded" ? `Mark order #${order.number} refunded? This is final and sends no money. Refund your buyer in your payment account or bank first.` : "";
+    if (warning && !window.confirm(warning)) return;
     setBusyIds((b) => ({ ...b, [order.id]: true }));
     const prev = order.status;
     const patch = (st) => {
@@ -275,7 +298,7 @@ export default function Orders() {
 
   return (
     <>
-      <PageHeader title="Orders" description="Everything shoppers have bought. Click an order for the full address and payment details." />
+      <PageHeader title="Orders" description="You decide when each order moves from pending to delivered. Open one to update it and to see what your buyer sees." />
       {!canWrite && info && (
         <Notice tone="warning" title="Orders are read-only" className="mb-4">
           {info.label} can't be written to, so you can view orders but not change their status.

@@ -133,7 +133,7 @@ export default function Dashboard() {
             )}
           </Card>
 
-          <Card title="Recent orders" bodyClassName="p-0" action={<Link to="/orders" className="text-label text-ink underline-offset-4 hover:underline">View all</Link>}>
+          <Card title="Recent orders" bodyClassName="p-0" action={<Link to="/orders" className="-my-3 -mr-3 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-tile px-3 text-label text-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">View all</Link>}>
             {recent.loading && !recent.data ? (
               <div role="status" aria-label="Loading" className="flex flex-col gap-3 p-4">{Array.from({ length: 4 }, (_, i) => <SkeletonBlock key={i} className="h-12 w-full" />)}</div>
             ) : recent.error && !recent.data ? (
