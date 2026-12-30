@@ -113,7 +113,7 @@ Pricing read from each vendor's own page on 22 Dec 2026 unless marked. "looq sto
 
 | Platform | India price | Commission / transaction fee | Free plan or trial | Needs a payment gateway? | WhatsApp ordering? | AI assistant? | Open source? | Custom domain | Setup effort | Ideal user | Where it beats looq store | Sources |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **looq store (hosted)** | ₹219/month + GST; unlimited products; 1,000 AI replies/month | None on orders (founder) | Self-host free | No: orders go to seller's WhatsApp/Telegram, or the seller's own UPI QR or own Razorpay/Stripe | Yes, order lands in WhatsApp/Telegram | Yes, answers shoppers from the real catalogue, never pays | Yes, AGPL-3.0 | Subdomain (yourshop.looqstore.com) on hosted plan | Sheet/Excel/CSV/admin list | Very small India sellers selling via chat | n/a | looqstore.com |
+| **looq store (hosted)** | ₹199/month; unlimited products; 1,000 AI replies/month | None on orders (founder) | Self-host free | No: orders go to seller's WhatsApp/Telegram, or the seller's own UPI QR or own Razorpay/Stripe | Yes, order lands in WhatsApp/Telegram | Yes, answers shoppers from the real catalogue, never pays | Yes, AGPL-3.0 | Subdomain (yourshop.looqstore.com) on hosted plan | Sheet/Excel/CSV/admin list | Very small India sellers selling via chat | n/a | looqstore.com |
 | **Shopify (India)** | Basic ₹1,499/mo billed yearly (₹1,994 monthly); Grow ₹5,599 (₹7,447); Advanced ₹22,680 (₹30,164); Plus from ₹1,75,000. Offer: 3 days free, then ₹20/mo for 3 months | 2% / 1% / 0.6% / 0.2% third-party gateway fee when not using Shopify Payments, plus the gateway's own MDR | 3-day trial + ₹20/mo × 3 | Yes (Razorpay etc.) or COD | Via apps (not verified here) | Not verified here | No | Yes | Moderate: themes, setup, apps | Brands that will grow, want apps, themes, multi-channel, POS | Huge app/theme ecosystem, reliability, scale, shipping apps, staff accounts, international. A small team can't match this soon | https://www.shopify.com/in/pricing |
 | **Dukaan (MyDukaan)** | Free ₹0; Starter ₹1,999/yr (list ₹2,500); Growth ₹3,999/yr (list ₹8,000); Infinity ₹39,999/yr (list ₹50,000). Incl. GST; one-time yearly payment; holiday offer to 10 Jan 2027 | Service fee 4.99% (Free), 3.99%, 1.99%, 0.99%, capped ₹200/order | Free plan; no trial on paid | Gateway/shipping may charge separately | "WhatsApp automations" for customer notifications (new); not a plan feature | AI code editor (Growth+, uses credits); AI product drafting mentioned | No | Starter and above | Easy, built for India | Sellers who want an Indian-built store builder with COD, themes and a free tier | Older product, themes, staff accounts, multi-warehouse, Indian payment/shipping integrations | https://mydukaan.io/pricing |
 | **Wix (India)** | Free $0; Light $17.77; Core $29.77 (ecommerce Basic); Business $39.77; Business Elite $159.77 per month, USD shown "for reference", paid yearly; page says prices include GST. INR amounts not confirmed (a third-party list shows Core ₹500/mo; low confidence) | Not stated on page | Free plan; 14-day money-back | Yes for card checkout | Not stated | AI site builder | No | Paid plans | Easy drag-and-drop | Service/brochure sites with a few products | Design freedom, templates, brand-quality sites | https://www.wix.com/plans?locale=en-in |
@@ -132,15 +132,15 @@ Pricing read from each vendor's own page on 22 Dec 2026 unless marked. "looq sto
 
 Points to state fairly about looq store (from what the founder said; no invention):
 - **Weaker:** new product, no customers yet, no app store/plugins, no built-in shipping integration, custom domain/subdomain limits on the hosted plan, small team.
-- **Stronger:** price (₹219/month vs Shopify Basic ₹1,499/month on yearly billing), no commission, chat-first ordering with no gateway required, open source (AGPL-3.0) and free to self-host, AI answers from the real catalogue.
+- **Stronger:** price (₹199/month vs Shopify Basic ₹1,499/month on yearly billing), no commission, chat-first ordering with no gateway required, open source (AGPL-3.0) and free to self-host, AI answers from the real catalogue.
 
 ### 3.1 Worked fee example (our arithmetic from the sources above)
 A seller makes ₹1,00,000 of sales a month in 100 orders of ₹1,000. Ignoring GST on platform fees:
 
 | Route | Platform/subscription | Per-order cut | Monthly cost of selling |
 |---|---|---|---|
-| looq store hosted, orders via WhatsApp + seller's own UPI QR (≤ ₹1 lakh/month inward) | ₹219 (+GST) | ₹0; UPI QR 0% MDR under the P2PM limit | ≈ ₹219 + GST |
-| looq store + seller's own Razorpay | ₹219 (+GST) | 2% + GST on fee = 2.36% ≈ ₹2,360 | ≈ ₹2,579 + GST |
+| looq store hosted, orders via WhatsApp + seller's own UPI QR (≤ ₹1 lakh/month inward) | ₹199 | ₹0; UPI QR 0% MDR under the P2PM limit | ≈ ₹199 |
+| looq store + seller's own Razorpay | ₹199 | 2% + GST on fee = 2.36% ≈ ₹2,360 | ≈ ₹2,579 |
 | Dukaan Free | ₹0 | 4.99% = ₹4,990 (cap ₹200/order not reached at ₹1,000 orders) | ≈ ₹4,990 |
 | Instamojo Lite | ₹0 | 5% + ₹3 = ₹5,300 + 18% GST on fees | ≈ ₹6,254 |
 | Shopify Basic + Razorpay | ₹1,499 (yearly billing) | 2% Shopify + 2.36% gateway | ≈ ₹5,859 |
@@ -168,7 +168,7 @@ Each uses row numbers from §1. Do not claim looq store customers, results or te
 ### 3. "Shopify vs looq store for small Indian sellers (2026)"
 - **Keywords:** Shopify alternative India, Shopify vs Dukaan, cheap online store India, Shopify India pricing.
 - **Question:** When should a small seller pick Shopify, and when something lighter?
-- **Outline:** Quick verdict / Prices side by side (₹1,499/mo yearly vs ₹219 + GST) / Fees: Shopify's third-party gateway fee plus Razorpay / Ordering and payments model (WhatsApp/UPI vs checkout) / Ecosystem, apps, themes, shipping: where Shopify wins / Who should not use looq store (needs shipping integration, apps, POS, scale) / Switching path / Summary table.
+- **Outline:** Quick verdict / Prices side by side (₹1,499/mo yearly vs ₹199) / Fees: Shopify's third-party gateway fee plus Razorpay / Ordering and payments model (WhatsApp/UPI vs checkout) / Ecosystem, apps, themes, shipping: where Shopify wins / Who should not use looq store (needs shipping integration, apps, POS, scale) / Switching path / Summary table.
 - **Numbers:** Shopify rows in §3; 23, 38; worked example §3.1.
 
 ### 4. "Dukaan vs Instamojo vs Zoho Commerce vs looq store: Indian store builders compared (2026)"
@@ -192,7 +192,7 @@ Each uses row numbers from §1. Do not claim looq store customers, results or te
 ### 7. "WooCommerce vs a hosted store: the real yearly cost in India (2026)"
 - **Keywords:** WooCommerce cost India, WordPress store hosting cost India, how much does an online store cost in India.
 - **Question:** What does it cost to run a WooCommerce shop vs a hosted store?
-- **Outline:** The DIY stack (hosting ₹199–899/mo, domain, theme, plugins, time) / Freelancer and agency prices / Hidden costs: updates, security, backups / Hosted options (Zoho, Dukaan, looq store at ₹219 + GST) / Open source in both camps (WooCommerce GPL, Medusa MIT, looq AGPL-3.0 self-host free) / Decision tree.
+- **Outline:** The DIY stack (hosting ₹199–899/mo, domain, theme, plugins, time) / Freelancer and agency prices / Hidden costs: updates, security, backups / Hosted options (Zoho, Dukaan, looq store at ₹199) / Open source in both camps (WooCommerce GPL, Medusa MIT, looq AGPL-3.0 self-host free) / Decision tree.
 - **Numbers:** 38; §3 rows (WooCommerce, Medusa, Zoho).
 
 ### 8. "Why most small Indian sellers aren't online yet, and what the data says about fixing it"

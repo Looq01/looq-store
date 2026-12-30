@@ -1,6 +1,6 @@
 # Hosted pricing: cost model
 
-Hosted plan: **₹299 a month + GST** or **₹2,999 a year**. There is no fee per order, and the self-hosted version is free (AGPL-3.0).
+Hosted plan: **₹199 a month**, with no tax added. There is no fee per order, and the self-hosted version is free (AGPL-3.0).
 
 The price is set from the most a store could cost us in a busy month, worked out for **100 stores**.
 
@@ -19,13 +19,13 @@ The price is set from the most a store could cost us in a busy month, worked out
 
 That is **≈ ₹110 per store** in the worst month. A typical month (stores using about 20% of their AI replies) is about **₹40 per store**.
 
-## Why ₹299
+## Why ₹199
 
-- **Revenue at 100 stores:** 100 × ₹299 = ₹29,900 a month, net of GST.
+- **Revenue at 100 stores:** 100 × ₹199 = ₹19,900 a month.
   - Subtract the payment-processor fee (~2.5%) for the subscription itself.
-  - That leaves **≈ 60% gross margin in the worst case**, and about 85% in a typical month.
+  - That leaves **≈ 42% gross margin in the worst case**, and about 77% in a typical month.
 - **Comparison:**
-  - It matches the cheapest store plans Indian small sellers already pay: Dukaan Starter at about ₹299 plus a fee per order, and Shopify Starter at ₹399.
+  - It undercuts the cheapest store plans Indian small sellers already pay: Dukaan Starter at about ₹299 plus a fee per order, and Shopify Starter at ₹399.
   - We take no cut of sales. That is the difference we market on.
 - **AI usage is bounded:**
   - The 1,000-reply cap is the only usage-based cost.
