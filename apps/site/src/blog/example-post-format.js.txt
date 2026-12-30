@@ -22,7 +22,7 @@ export default {
     ["callout", "A callout is for the one thing the reader must not miss, like a price or a limit."],
     ["h2", "Numbers and tables"],
     ["stats", [
-      { value: "₹219", label: "per month, plus GST, for the hosted plan", source: "looq store pricing" },
+      { value: "₹199", label: "per month, for the hosted plan, no tax added", source: "looq store pricing" },
       { value: "0", label: "fee per order", source: "looq store FAQ" },
       { value: "1,000", label: "AI replies a month included", source: "looq store pricing" },
     ]],
@@ -30,7 +30,7 @@ export default {
       caption: "A comparison table scrolls sideways on a phone",
       head: ["Option", "Setup time", "Monthly cost", "Own your data", "Notes"],
       rows: [
-        ["looq store (hosted)", "An afternoon", "₹219 + GST", "Yes, in your sheet", "AGPL-3.0, no fee per order"],
+        ["looq store (hosted)", "An afternoon", "₹199", "Yes, in your sheet", "AGPL-3.0, no fee per order"],
         ["looq store (self-host)", "A few hours", "Your own server", "Yes", "You run it"],
         ["A custom website", "Weeks", "Varies", "Depends", "Needs a developer"],
       ],

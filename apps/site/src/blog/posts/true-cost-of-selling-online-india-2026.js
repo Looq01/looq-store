@@ -47,7 +47,7 @@ export default {
       caption: "Store-builder plans and per-order fees, as read from each provider's page on 22 December 2026 (check for changes)",
       head: ["Builder", "Plan price", "Fee on orders", "Notes"],
       rows: [
-        ["looq store (hosted)", "₹199 a month plus GST", "None. No commission on orders", "Unlimited products, 1,000 AI replies a month. Orders go to WhatsApp or Telegram, or the seller's own UPI QR, Razorpay or Stripe"],
+        ["looq store (hosted)", "₹199 a month", "None. No commission on orders", "Unlimited products, 1,000 AI replies a month. Orders go to WhatsApp or Telegram, or the seller's own UPI QR, Razorpay or Stripe"],
         ["Dukaan Free", "₹0", "4.99%, capped at ₹200 an order[^6]", "Gateway and shipping may charge separately"],
         ["Dukaan Growth", "₹3,999 a year including GST (list ₹8,000)[^6]", "1.99%[^6]", "Holiday offer runs to 10 January 2027"],
         ["Instamojo Lite", "₹0", "5% plus ₹3, GST extra[^7]", "Instamojo is also the payment gateway"],
@@ -62,8 +62,8 @@ export default {
       caption: "Monthly cost of selling ₹1,00,000 in 100 orders of ₹1,000, our arithmetic, as of 22 December 2026",
       head: ["Route", "Plan", "Per-order cost", "Total a month"],
       rows: [
-        ["looq store hosted, orders in WhatsApp, paid by your own UPI QR", "₹199 plus GST", "₹0 (0% on QR up to ₹1 lakh a month)", "about ₹199 plus GST"],
-        ["looq store hosted plus your own Razorpay", "₹199 plus GST", "2.36% = ₹2,360", "about ₹2,559 plus GST"],
+        ["looq store hosted, orders in WhatsApp, paid by your own UPI QR", "₹199", "₹0 (0% on QR up to ₹1 lakh a month)", "about ₹199"],
+        ["looq store hosted plus your own Razorpay", "₹199", "2.36% = ₹2,360", "about ₹2,559"],
         ["Dukaan Growth", "₹3,999 a year = about ₹333", "1.99% = ₹1,990", "about ₹2,323, plus any gateway fee"],
         ["Dukaan Free", "₹0", "4.99% = ₹4,990 (the ₹200 cap is not reached at ₹1,000 orders)", "about ₹4,990, plus any gateway fee"],
         ["Shopify Basic (yearly billing) plus Razorpay", "₹1,499", "2% = ₹2,000, plus 2.36% = ₹2,360", "about ₹5,859"],
@@ -97,7 +97,7 @@ export default {
       "Run each option through the sum above, with the prices on the provider's page today.",
       "Start small. Plans can be changed, and open-source options let you leave with your data.",
     ]],
-    ["p", "looq store is brand new and has no customers to point to yet, so judge it on the facts above. It is open source (AGPL-3.0), the hosted plan is ₹199 a month plus GST, and self-hosting is free. If it fits, [sign up here](/signup) or see [pricing](/pricing). If Dukaan, Shopify or a marketplace fits better, use them."],
+    ["p", "looq store is brand new and has no customers to point to yet, so judge it on the facts above. It is open source (AGPL-3.0), the hosted plan is ₹199 a month, and self-hosting is free. If it fits, [sign up here](/signup) or see [pricing](/pricing). If Dukaan, Shopify or a marketplace fits better, use them."],
     ["h2", "Questions people ask"],
     ["faq", [
       ["How much does it cost to sell online in India for a small seller?", "In our example of ₹1 lakh a month in 100 orders of ₹1,000, the cost ranged from about ₹199 a month (looq store, own UPI QR) to about ₹6,254 (Instamojo Lite). Your numbers will differ, so redo the sum."],

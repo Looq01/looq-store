@@ -19,7 +19,7 @@ export default {
     ["p", "We make looq store, so read this with that in mind. We have tried to be fair, to use Shopify's own prices, and to say plainly where Shopify wins. Prices are as of 22 December 2026 and they change, so check the pricing pages before you decide."],
     ["stats", [
       { value: "₹1,499", label: "a month for Shopify Basic when billed yearly (₹1,994 billed monthly), excluding GST", source: "[^1]" },
-      { value: "₹199", label: "a month plus GST for the looq store hosted plan, with unlimited products", source: "looq store pricing" },
+      { value: "₹199", label: "a month for the looq store hosted plan, with unlimited products", source: "looq store pricing" },
       { value: "2%", label: "extra fee Shopify Basic charges when you use a third-party gateway, on top of the gateway's own fee", source: "[^1]" },
       { value: "0", label: "commission on orders on looq store", source: "looq store pricing" },
     ]],
@@ -29,7 +29,7 @@ export default {
       caption: "Shopify India and looq store side by side, as of 22 December 2026",
       head: ["", "Shopify (India)", "looq store (hosted)"],
       rows: [
-        ["Starting price", "Basic ₹1,499 a month on yearly billing, ₹1,994 monthly[^1]", "₹199 a month plus GST"],
+        ["Starting price", "Basic ₹1,499 a month on yearly billing, ₹1,994 monthly[^1]", "₹199 a month"],
         ["Higher plans", "Grow ₹5,599 (₹7,447 monthly), Advanced ₹22,680 (₹30,164 monthly), Plus from ₹1,75,000[^1]", "One plan"],
         ["Trial offer", "3 days free, then ₹20 a month for 3 months[^1]", "No trial offer stated here. Self-hosting is free"],
         ["Fee per order", "2% on Basic when you use a third-party gateway, 1% on Grow, 0.6% on Advanced, plus the gateway's own fee[^1]", "None. No commission on orders"],
@@ -49,8 +49,8 @@ export default {
       caption: "Monthly cost of selling ₹1,00,000 in 100 orders, our arithmetic, as of 22 December 2026",
       head: ["Setup", "Monthly plan", "Per-order cost", "Total a month"],
       rows: [
-        ["looq store hosted, orders in WhatsApp, paid by your own UPI QR", "₹199 plus GST", "₹0 (0% UPI fee up to ₹1 lakh a month on QR[^3])", "about ₹199 plus GST"],
-        ["looq store hosted plus your own Razorpay", "₹199 plus GST", "2.36%, about ₹2,360[^2]", "about ₹2,559 plus GST"],
+        ["looq store hosted, orders in WhatsApp, paid by your own UPI QR", "₹199", "₹0 (0% UPI fee up to ₹1 lakh a month on QR[^3])", "about ₹199"],
+        ["looq store hosted plus your own Razorpay", "₹199", "2.36%, about ₹2,360[^2]", "about ₹2,559"],
         ["Shopify Basic (yearly billing) plus Razorpay", "₹1,499", "2% Shopify fee (₹2,000) plus 2.36% gateway (₹2,360)[^1][^2]", "about ₹5,859"],
         ["Shopify Basic (monthly billing) plus Razorpay", "₹1,994", "Same as above", "about ₹6,354"],
       ],

@@ -393,14 +393,14 @@ export function Pricing({ details = false }) {
         <Stagger className="mx-auto mt-12 grid max-w-[880px] gap-5 md:grid-cols-2">
           {PLANS.map((p) => (
             <Item key={p.name} className={`relative flex flex-col rounded-[24px] border p-7 ${p.featured ? "border-ink bg-ink text-white" : "border-border bg-white"}`}>
-              {p.featured && <span className="absolute -top-3 left-7 rounded-pill bg-accent px-3 py-1 text-caption font-bold text-ink">{p.featured && live?.offer ? `\u{1F384} ${live.offer.label}` : "Most stores pick this"}</span>}
+              {p.featured && <span className="absolute -top-3 left-7 rounded-pill bg-accent px-3 py-1 text-caption font-bold text-ink">{p.featured && live?.offer ? `\u{1F384} ${live.offer.label}` : "Easiest to start"}</span>}
               <h3 className="text-title">{p.name}</h3>
               <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
                 {p.featured && live?.compareAt ? <s className="text-[24px] font-bold text-white/50" aria-label={`Regular price ${money(live.symbol, live.compareAt)}`}>{money(live.symbol, live.compareAt)}</s> : null}
                 <span className="whitespace-nowrap text-[44px] font-extrabold tracking-[-0.04em]">{p.featured && live ? money(live.symbol, live.price) : p.price}</span>
                 <span className={p.featured ? "text-white/60" : "text-ink-muted"}>{p.per}</span>
               </p>
-              <p className={`text-[14px] ${p.featured ? "text-white/60" : "text-ink-muted"}`}>{p.featured && live ? `${live.taxNote}. Billed monthly in advance. No free trial. Cancel any time.` : p.note}</p>
+              <p className={`text-[14px] ${p.featured ? "text-white/60" : "text-ink-muted"}`}>{p.featured && live ? `${live.taxNote.replace(/^\((.*)\)$/, "$1").replace(/^./, (c) => c.toUpperCase())}. Billed monthly in advance. No free trial. Cancel any time.` : p.note}</p>
               {p.featured && live?.offer?.endsAt && <p className="mt-1 text-[14px] font-semibold text-[#4ade80]">Offer ends {endDate(live.offer.endsAt)}</p>}
               {p.featured && live?.chargedNote && <p className="mt-1 text-[13px] text-white/50">{live.chargedNote}</p>}
               <ul className="mt-6 flex-1 space-y-2.5">

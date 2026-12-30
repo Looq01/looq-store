@@ -54,7 +54,7 @@ const software = () => ({
     {
       "@type": "Offer",
       name: "Hosted",
-      description: "Hosted on yourname.looqstore.com with HTTPS, unlimited products and 1,000 AI replies a month. Plus GST. Cancel any time.",
+      description: "Hosted on yourname.looqstore.com with HTTPS, unlimited products and 1,000 AI replies a month. No tax added. Cancel any time.",
       price: String(PRICE_HOSTED_INR),
       priceCurrency: "INR",
       priceSpecification: { "@type": "UnitPriceSpecification", price: String(PRICE_HOSTED_INR), priceCurrency: "INR", billingDuration: "P1M", unitText: "month", valueAddedTaxIncluded: false },
@@ -148,7 +148,7 @@ export function routeHead(route) {
       return {
         ...base,
         title: `Start your online store | ${SITE_NAME}`,
-        description: "Create your looq store shop: choose a store name and address, then add your products from a Google Sheet, Excel, CSV, Medusa or by hand. Hosted plan ₹199/month plus GST, or self-host for free.",
+        description: "Create your looq store shop: choose a store name and address, then add your products from a Google Sheet, Excel, CSV, Medusa or by hand. Hosted plan ₹199/month with no tax added, or self-host for free.",
         jsonLd: [{ "@type": "WebPage", name: "Create your shop", url: urlOf(route.path), isPartOf: { "@id": ID.site } }, crumbs([["Home", "/"], ["Create your shop", route.path]])],
       };
     case "checkout":

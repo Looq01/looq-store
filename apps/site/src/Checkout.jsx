@@ -151,7 +151,7 @@ export default function Checkout() {
         key: start.keyId,
         order_id: start.orderId,
         name: "looq store",
-        description: `Hosted plan · first month ${rupees(start.priceMinor)} + GST`,
+        description: `Hosted plan · first month ${rupees(start.priceMinor)}`,
         prefill: { name: start.name || "", email: start.email || "" },
         notes: { shop: info?.address || "" },
         theme: { color: "#111111" },
@@ -204,7 +204,7 @@ export default function Checkout() {
               <Brand />
               <p className="mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-strong">{phase === "ready" ? "All done" : "One last step"}</p>
               <h1 className="mt-2 text-[34px] font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-[44px]">
-                {phase === "ready" ? <>Your shop is <span className="text-accent-strong">live</span></> : <>Pay {price} + GST and <span className="text-accent-strong">{info?.storeName || "your shop"}</span> goes live</>}
+                {phase === "ready" ? <>Your shop is <span className="text-accent-strong">live</span></> : <>Pay {price} and <span className="text-accent-strong">{info?.storeName || "your shop"}</span> goes live</>}
               </h1>
               <p className="mt-3 max-w-[470px] text-[16px] leading-7 text-ink-muted">
                 {phase === "ready"
@@ -241,7 +241,7 @@ export default function Checkout() {
               ) : (
                 <>
                   <p className="text-[14px] font-semibold text-ink-muted">Hosted plan · first month</p>
-                  <p className="mt-1 flex items-baseline gap-1.5"><span className="text-[44px] font-extrabold tracking-[-0.04em]">{price}</span><span className="text-[15px] text-ink-muted">+ GST, one time</span></p>
+                  <p className="mt-1 flex items-baseline gap-1.5"><span className="text-[44px] font-extrabold tracking-[-0.04em]">{price}</span><span className="text-[15px] text-ink-muted">one time, no tax added</span></p>
                   <p className="mt-1 text-[13px] font-semibold text-ink-muted">Pay by card, UPI or QR · no auto-debit, no mandate</p>
                   <div className="my-6 h-px bg-border" />
                   <ul className="space-y-2.5">
@@ -250,7 +250,7 @@ export default function Checkout() {
                   {error && <p role="alert" className="mt-5 rounded-tile border border-accent/30 bg-accent/5 px-4 py-3 text-[14px] text-ink">{error}</p>}
                   <button type="button" onClick={pay} disabled={phase === "paying" || !token} className="mt-7 inline-flex h-14 w-full items-center justify-center gap-2 rounded-pill bg-accent px-6 py-3.5 text-[15px] font-semibold text-accent-ink transition hover:bg-accent/90 disabled:opacity-60">
                     {phase === "paying" ? <SpinnerGap size={18} className="animate-spin" aria-hidden="true" /> : <CreditCard size={18} aria-hidden="true" />}
-                    Pay {price} + GST and open my shop
+                    Pay {price} and open my shop
                   </button>
                   <p className="mt-3 text-center text-[13px] text-ink-muted">Card is shown first; UPI and QR are right below it.</p>
                   <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[13px] text-ink-muted"><LockKey size={14} aria-hidden="true" /> Secure payment by Razorpay. We never see your card number.</p>

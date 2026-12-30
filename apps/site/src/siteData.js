@@ -26,12 +26,12 @@ export const PRICE_HOSTED_INR = 199;
 
 /** One plain-text sentence that says what the product is. Shown on the home page and reused in JSON-LD and llms.txt. */
 export const DEFINITION =
-  "looq store is an open-source (AGPL-3.0) shop builder for small sellers, made in India. It turns a Google Sheet, Excel file, CSV or Medusa store (or products added in the admin) into an online store at yourshop.looqstore.com, sends each order to the seller's WhatsApp or Telegram, and includes an AI shopping assistant. The hosted plan costs ₹199 a month plus GST; self-hosting it is free.";
+  "looq store is an open-source (AGPL-3.0) shop builder for small sellers, made in India. It turns a Google Sheet, Excel file, CSV or Medusa store (or products added in the admin) into an online store at yourshop.looqstore.com, sends each order to the seller's WhatsApp or Telegram, and includes an AI shopping assistant. The hosted plan costs ₹199 a month; self-hosting it is free.";
 
 export const SUMMARY =
   "Open-source shop builder for small sellers in India. Turn a Google Sheet, Excel file, CSV or Medusa store into an online store at yourshop.looqstore.com. Orders go to WhatsApp or Telegram, or to your own UPI QR or payment gateway. Includes an AI shopping assistant.";
 
-export const HOME_DESCRIPTION = "Create an online store for your Instagram or WhatsApp business in minutes. Add products from a Google Sheet or Excel, get orders on WhatsApp. No coding. ₹199/month + GST.";
+export const HOME_DESCRIPTION = "Create an online store for your Instagram or WhatsApp business in minutes. Add products from a Google Sheet or Excel, get orders on WhatsApp. No coding. ₹199/month.";
 
 export const HOW_STEPS = [
   { n: "01", title: "Add your products", text: "Use your Google Sheet or Excel file, or type products in one by one. Prices and sizes are tidied up for you, and your own sheet is never changed." },
@@ -54,7 +54,7 @@ export const OSS_POINTS = [
 ];
 
 export const PLANS = [
-  { name: "Hosted", price: "₹199", per: "a month", note: "+ GST. Billed monthly in advance. No free trial. Cancel any time.", cta: "Get started", href: SIGNUP_URL, featured: true, items: ["yourname.looqstore.com with HTTPS", "Unlimited products", "1,000 AI replies a month", "All order modes (WhatsApp, Telegram, UPI QR, your own gateway)", "Nothing to run or update", "No fee per order ever"] },
+  { name: "Hosted", price: "₹199", per: "a month", note: "No tax added. Billed monthly in advance. No free trial. Cancel any time.", cta: "Get started", href: SIGNUP_URL, featured: true, items: ["yourname.looqstore.com with HTTPS", "Unlimited products", "1,000 AI replies a month", "All order modes (WhatsApp, Telegram, UPI QR, your own gateway)", "Nothing to run or update", "No fee per order ever"] },
   { name: "Self-host", price: "Free", per: "open source", note: "AGPL-3.0. You deploy it yourself, on your own domain.", cta: "Read the setup guide", href: GITHUB_URL, external: true, items: ["Your own domain", "Every feature, no limits", "Google Sheet, Excel, CSV, Medusa or the admin", "You run the server"] },
 ];
 

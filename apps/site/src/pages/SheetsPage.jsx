@@ -51,7 +51,7 @@ export default function SheetsPage() {
       <Block title="Next steps">
         <p className={prose}>Once the products show, decide how orders reach you: read <a href="/whatsapp-online-store" className={link}>how WhatsApp orders work</a>. For the money side, see <a href="/pricing" className={link}>pricing</a> or the guide to <a href="/blog/true-cost-of-selling-online-india-2026" className={link}>what selling online costs in India</a>.</p>
       </Block>
-      <StartCta id="sheets-page-signup" title="Try it with your own sheet" text="The hosted plan is ₹199 a month plus GST. Self-hosting is free." />
+      <StartCta id="sheets-page-signup" title="Try it with your own sheet" text="The hosted plan is ₹199 a month. Self-hosting is free." />
     </Page>
   );
 }

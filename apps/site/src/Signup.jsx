@@ -205,7 +205,7 @@ export function SignupForm({ modal = false }) {
             <>
               <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Get started</p>
               <H ref={headRef} tabIndex={-1} id="overlay-title" className="mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.03em] outline-none sm:text-[34px]">Create your shop</H>
-              <p className="mt-2 text-[15px] leading-6 text-ink-muted">Pick a name and an address. Then pay ₹199/month + GST to open your shop. Cancel any time.</p>
+              <p className="mt-2 text-[15px] leading-6 text-ink-muted">Pick a name and an address. Then pay ₹199/month to open your shop. Cancel any time.</p>
               <div role="alert">{notice && <p className="mt-4 rounded-tile border border-danger/30 bg-danger/5 px-4 py-3 text-[14px] leading-5 text-danger">{notice}</p>}</div>
               <form onSubmit={submit} noValidate className="mt-6 space-y-4">
                 <div>

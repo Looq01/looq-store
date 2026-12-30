@@ -10,7 +10,7 @@ export const PAGES = {
     id: "pricing",
     name: "Pricing",
     title: "Pricing: hosted or self-hosted | looq store",
-    description: "What looq store costs: ₹199 a month plus GST hosted, or free to self-host. How the first payment and renewals work, what is not included, and how to cancel.",
+    description: "What looq store costs: ₹199 a month hosted, or free to self-host. How the first payment and renewals work, what is not included, and how to cancel.",
     updated: "2026-12-27",
   },
   "/google-sheets-online-store": {

@@ -62,7 +62,7 @@ export default function WhatsAppPage() {
         <Questions items={PAGE_FAQ.whatsapp} />
         <p className={prose}>Your products can come from a sheet: see <a href="/google-sheets-online-store" className={link}>how to set up a Google Sheet as a shop</a>. Costs are on the <a href="/pricing" className={link}>pricing page</a>.</p>
       </Block>
-      <StartCta id="whatsapp-page-signup" title="Give your buyers one link" text="The hosted plan is ₹199 a month plus GST with no fee per order." />
+      <StartCta id="whatsapp-page-signup" title="Give your buyers one link" text="The hosted plan is ₹199 a month with no fee per order." />
     </Page>
   );
 }
