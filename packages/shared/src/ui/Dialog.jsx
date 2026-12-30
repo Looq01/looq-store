@@ -92,7 +92,8 @@ export default function Dialog({ open, onClose, title, description, children, fo
               </div>
               {dismissable && <IconButton icon={X} label="Close" size="sm" onClick={onClose} className="-mr-1.5 -mt-1" />}
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-0.5 -mx-0.5 pb-0.5">{children}</div>
+            {/* 4px of room on every side, cancelled by the margin: a scroll box clips the focus ring (2px + 2px offset) */}
+            <div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">{children}</div>
             {footer && <div className="mt-6 flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">{footer}</div>}
           </motion.div>
         </div>
