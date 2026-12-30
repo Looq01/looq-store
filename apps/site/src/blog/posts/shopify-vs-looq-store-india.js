@@ -1,9 +1,12 @@
 export default {
   slug: "shopify-vs-looq-store-india",
   title: "Shopify vs looq store: an honest comparison for small Indian sellers (2026)",
+  seoTitle: "Choose Shopify or a WhatsApp shop as a small seller",
   description: "Shopify suits brands that want to scale. looq store is a lighter, cheaper option for tiny sellers who take orders on WhatsApp. Prices and trade-offs.",
   date: "2026-12-22",
+  updated: "2026-12-27",
   author: { name: "looq store team" },
+  cover: { src: "/media/blog/shopify-vs-looq-store-india.png", alt: "Shopify vs looq store for small Indian sellers." },
   tags: ["Shopify", "comparison", "pricing", "India"],
   sources: [
     { label: "Shopify India — Pricing page (read 22 Dec 2026)", url: "https://www.shopify.com/in/pricing" },
@@ -65,6 +68,7 @@ export default {
       "**Multi-channel, staff accounts, POS and international selling.** These are Shopify strengths. They are not what looq store is built for.",
     ]],
     ["p", "If you need any of these today, pick Shopify, or another full store builder. Do not let a lower price push you into the wrong tool."],
+    ["p", "If you want an India-focused builder instead, we compare [Dukaan, Instamojo and Zoho Commerce with looq store](/blog/dukaan-instamojo-zoho-commerce-looq-store-compared)."],
     ["h2", "Where does looq store make more sense?"],
     ["p", "looq store is aimed at one kind of seller: very small, India-based, and already selling through chat. It fits when:"],
     ["ul", [
@@ -78,7 +82,7 @@ export default {
     ["p", "If neither tool fits, a freelancer or agency is the other route. Hostinger India's guide (updated 5 March 2026) lists freelancer rates of ₹500 to ₹5,000 an hour, domains at ₹600 to ₹2,500 a year, shared hosting at ₹69 to ₹799 a month, and agency-built custom stores from ₹80,000 up to ₹40 lakh or more.[^4] That is a hosting company's guide, so the ranges are wide and it sells some of those services itself."],
     ["h2", "How do you switch from Shopify, or try looq store alongside it?"],
     ["p", "looq store reads product lists from a Sheet, Excel or CSV file link, so the main job is getting your products into a spreadsheet with a row for each item. You can run both shops at the same time while you test, since they are separate. There is no commitment: the code is open and the self-hosted version is free."],
-    ["p", "If you want to try it, you can [sign up](/signup) or look at [pricing](/#pricing). We would rather you pick the right tool than ours."],
+    ["p", "If you want to try it, you can [sign up](/signup) or look at [pricing](/pricing). If your products are in a sheet, here is [how to set up a Google Sheet as a store](/google-sheets-online-store). We would rather you pick the right tool than ours."],
     ["h2", "Questions people ask"],
     ["faq", [
       ["Is looq store a replacement for Shopify?", "Not for everyone. It is a lighter shop builder for tiny sellers who take orders in WhatsApp or Telegram. It has no app store, no built-in shipping, and fewer themes. Shopify is the better choice for brands that need those."],

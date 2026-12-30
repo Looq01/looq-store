@@ -1,10 +1,12 @@
 export default {
   slug: "upi-mdr-2026-small-online-sellers",
   title: "UPI MDR in 2026: will the 0.4% fee hit small online sellers?",
+  seoTitle: "Check if the 0.4% UPI fee applies to your shop",
   description: "NPCI's 0.4% UPI fee on payments above ₹2,000 is announced but deferred, and small merchants under ₹1 lakh a month are exempt. What it means for small sellers.",
   date: "2026-12-22",
-  updated: "2026-12-22",
+  updated: "2026-12-27",
   author: { name: "looq store team" },
+  cover: { src: "/media/blog/upi-mdr-2026-small-online-sellers.png", alt: "UPI MDR in 2026 and what it means for small online sellers." },
   tags: ["UPI", "MDR", "NPCI", "payments", "India"],
   sources: [
     { label: "NPCI — FAQ on MDR on select UPI (P2M) transactions (updated 15 Oct 2026)", url: "https://www.npci.org.in/uploads/FA_Qs_Merchant_Discount_Rate_MDR_on_Select_UPI_P2_M_Transactions_Updated_15_October_2026_a1f433513f.pdf" },
@@ -26,6 +28,7 @@ export default {
     ["h2", "What is UPI MDR, and what did NPCI announce?"],
     ["p", "MDR means merchant discount rate. It is the fee a merchant pays when a customer pays by a method like cards. NPCI's FAQ, updated on 15 October 2026, describes a new MDR of 0.4% on UPI payments to merchants (called P2M) above ₹2,000. The fee is capped at ₹300 for payments of ₹75,000 and above.[^1]"],
     ["p", "Payments of ₹2,000 or less stay free. NPCI's FAQ says those are more than 95% of merchant UPI volume.[^1] For context, NPCI's FAQ puts UPI volume in August 2026 at 2,451 crore transactions worth ₹29.9 lakh crore.[^1]"],
+    ["p", "Who does this touch? Mostly the very small businesses counted in [our MSME online selling numbers](/blog/india-msme-online-selling-numbers-2026)."],
     ["h2", "Who is exempt from the new UPI fee?"],
     ["table", {
       caption: "Who pays what on UPI under the announced rule, as of 22 December 2026 (rule not yet in force)",
@@ -69,7 +72,7 @@ export default {
     ["p", "For a full cost comparison, see [the true cost of selling online in India](/blog/true-cost-of-selling-online-india-2026). For the chat-order flow with UPI, see [selling on WhatsApp without a payment gateway](/blog/sell-on-whatsapp-without-payment-gateway-india)."],
     ["h2", "How does looq store handle UPI?"],
     ["p", "looq store has no commission on orders. Shoppers can pay by your own UPI QR, or by your own Razorpay or Stripe account. Orders (product, link, size, address) land in your WhatsApp or Telegram. Whatever UPI rules apply to you, as set by NPCI and your bank or gateway, apply the same way they would anywhere else."],
-    ["p", "looq store is new and has no customers to point to yet, and it has no built-in shipping integration. It is open source (AGPL-3.0). The hosted plan is ₹199 a month plus GST, and self-hosting is free. See [pricing](/#pricing) or [sign up](/signup) if it fits."],
+    ["p", "looq store is new and has no customers to point to yet, and it has no built-in shipping integration. It is open source (AGPL-3.0). The hosted plan is ₹199 a month plus GST, and self-hosting is free. See [pricing](/pricing) or [sign up](/signup) if it fits."],
     ["h2", "Update log"],
     ["ul", [
       "**22 December 2026:** first published. MDR rule deferred, no confirmed start date. Small-merchant exemption up to ₹1 lakh a month through UPI QR unchanged in NPCI's FAQ dated 15 October 2026.",

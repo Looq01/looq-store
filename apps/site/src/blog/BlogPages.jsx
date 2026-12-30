@@ -24,7 +24,7 @@ function Meta({ post }) {
 function PostCard({ post }) {
   return (
     <article className="group relative flex flex-col rounded-[24px] border border-border bg-white p-6 transition-colors hover:border-ink focus-within:border-ink">
-      {post.cover?.src && <img src={post.cover.src} alt={post.cover.alt} loading="lazy" className="-mx-1 -mt-1 mb-5 aspect-[16/9] w-[calc(100%+0.5rem)] rounded-[16px] object-cover" />}
+      {post.cover?.src && <img src={post.cover.src} alt={post.cover.alt} width="1200" height="630" loading="lazy" className="-mx-1 -mt-1 mb-5 aspect-[1200/630] h-auto w-[calc(100%+0.5rem)] rounded-[16px] object-cover" />}
       <Tags tags={post.tags?.slice(0, 3)} />
       <h2 className="mt-3 text-[22px] font-extrabold leading-[1.2] tracking-[-0.025em]">
         <a href={`/blog/${post.slug}`} className="after:absolute after:inset-0 after:rounded-[24px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ink">{inlineText(post.title)}</a>
@@ -115,6 +115,7 @@ function Cta() {
       <p className="mt-3 max-w-[520px] text-[16px] leading-7 text-white/70">looq store is open source. The hosted plan is ₹199 a month plus GST with no fee per order, or self-host it for free.</p>
       <div className="mt-7 flex flex-wrap gap-3">
         <CtaButton href="/signup" variant="light" icon={ArrowRight} data-cta="post-signup">Get started</CtaButton>
+        <CtaButton href="/pricing" variant="ghost" data-cta="post-pricing" className="!border-white/30 !bg-transparent !text-white hover:!border-white">Pricing</CtaButton>
         <CtaButton href="/#how" variant="ghost" data-cta="post-how" className="!border-white/30 !bg-transparent !text-white hover:!border-white">How it works</CtaButton>
       </div>
     </section>
@@ -146,7 +147,7 @@ export function BlogPost({ post }) {
                 {post.updated && post.updated !== post.date && <><span aria-hidden="true">·</span><span>Updated <time dateTime={post.updated}>{fmtDate(post.updated)}</time></span></>}
                 <span aria-hidden="true">·</span><span className="inline-flex items-center gap-1"><Clock size={14} aria-hidden="true" />{readingMinutes(post)} min read</span>
               </p>
-              {post.cover?.src && <img src={post.cover.src} alt={post.cover.alt} className="mt-8 aspect-[16/9] w-full rounded-[20px] border border-border object-cover" />}
+              {post.cover?.src && <img src={post.cover.src} alt={post.cover.alt} width="1200" height="630" className="mt-8 aspect-[1200/630] h-auto w-full rounded-[20px] border border-border object-cover" />}
             </header>
             <nav aria-label="On this page" className="min-w-0 rounded-card border border-border bg-white p-5 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:border-0 lg:p-0">
               <p className="text-label font-bold uppercase tracking-[0.12em] text-ink-muted">In this article</p>

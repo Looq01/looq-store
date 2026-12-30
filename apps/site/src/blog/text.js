@@ -103,6 +103,7 @@ export function validatePost(post, file = "") {
   if (!post || typeof post !== "object") return [`${at}: the module must export default an object`];
   need(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(post.slug || ""), "slug must be lowercase words joined by hyphens");
   need(typeof post.title === "string" && post.title.length > 5, "title is required");
+  need(post.seoTitle === undefined || (typeof post.seoTitle === "string" && post.seoTitle.length > 5 && post.seoTitle.length < 60), "seoTitle, when set, must be under 60 characters (it is the whole <title>)");
   need(typeof post.description === "string" && post.description.length >= 50 && post.description.length <= 200, "description is required, 50 to 200 characters (it becomes the meta description)");
   need(isDate(post.date), "date must be YYYY-MM-DD");
   need(post.updated === undefined || (isDate(post.updated) && post.updated >= post.date), "updated must be YYYY-MM-DD and not before date");

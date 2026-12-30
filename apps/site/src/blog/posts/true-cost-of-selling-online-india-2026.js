@@ -1,9 +1,12 @@
 export default {
   slug: "true-cost-of-selling-online-india-2026",
   title: "The true cost of selling online in India (2026): fees, plans and a worked example",
+  seoTitle: "Work out what selling online in India will cost you",
   description: "On ₹1 lakh of monthly sales, selling online can cost from about ₹199 to over ₹6,000 a month. Marketplace, gateway and store fees, with the maths shown.",
   date: "2026-12-22",
+  updated: "2026-12-27",
   author: { name: "looq store team" },
+  cover: { src: "/media/blog/true-cost-of-selling-online-india-2026.png", alt: "The true cost of selling online in India, with a worked example." },
   tags: ["fees", "pricing", "payment gateway", "marketplaces", "India"],
   sources: [
     { label: "Razorpay — Pricing page (read 22 Dec 2026)", url: "https://razorpay.com/pricing" },
@@ -52,6 +55,7 @@ export default {
       ],
     }],
     ["p", "Pricing is easy to misread here. A plan with a low monthly price but a high per-order fee gets expensive as you grow. A plan with a higher monthly price but a low per-order fee gets cheaper per order as you grow. Work out your own volume before you choose."],
+    ["p", "For more detail on these builders, see [Dukaan, Instamojo, Zoho Commerce and looq store compared](/blog/dukaan-instamojo-zoho-commerce-looq-store-compared) and [Shopify vs looq store](/blog/shopify-vs-looq-store-india)."],
     ["h2", "What is the worked example for ₹1 lakh of sales a month?"],
     ["p", "Assume 100 orders of ₹1,000 each, so ₹1,00,000 a month. We ignore GST on fees unless noted, and we ignore shipping, returns and ads. This is our arithmetic from the published prices above."],
     ["table", {
@@ -84,6 +88,7 @@ export default {
     ]],
     ["h2", "What about hiring someone to build a website?"],
     ["p", "A custom store is a different level of cost. Hostinger India's guide (updated 5 March 2026) lists freelancers at ₹500 to ₹5,000 an hour, shared hosting at ₹69 to ₹799 a month, DIY builders at ₹129 to ₹25,000 a month, and agency-built custom e-commerce from ₹80,000 up to ₹40 lakh or more.[^9] The guide is from a hosting company, so treat the ranges as rough. For a tiny seller, a custom build rarely makes sense at the start."],
+    ["p", "Most small businesses have not started selling online yet: see [the 2026 numbers on Indian MSMEs](/blog/india-msme-online-selling-numbers-2026)."],
     ["h2", "How to pick the cheapest route for you"],
     ["ol", [
       "Write down your real monthly orders and average order value.",
@@ -92,7 +97,7 @@ export default {
       "Run each option through the sum above, with the prices on the provider's page today.",
       "Start small. Plans can be changed, and open-source options let you leave with your data.",
     ]],
-    ["p", "looq store is brand new and has no customers to point to yet, so judge it on the facts above. It is open source (AGPL-3.0), the hosted plan is ₹199 a month plus GST, and self-hosting is free. If it fits, [sign up here](/signup) or see [pricing](/#pricing). If Dukaan, Shopify or a marketplace fits better, use them."],
+    ["p", "looq store is brand new and has no customers to point to yet, so judge it on the facts above. It is open source (AGPL-3.0), the hosted plan is ₹199 a month plus GST, and self-hosting is free. If it fits, [sign up here](/signup) or see [pricing](/pricing). If Dukaan, Shopify or a marketplace fits better, use them."],
     ["h2", "Questions people ask"],
     ["faq", [
       ["How much does it cost to sell online in India for a small seller?", "In our example of ₹1 lakh a month in 100 orders of ₹1,000, the cost ranged from about ₹199 a month (looq store, own UPI QR) to about ₹6,254 (Instamojo Lite). Your numbers will differ, so redo the sum."],

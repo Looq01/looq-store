@@ -10,13 +10,14 @@ A full worked example that uses every block: `src/blog/example-post-format.js.tx
 ```js
 export default {
   slug: "gst-on-small-online-shops",            // lowercase-words-with-hyphens; becomes /blog/<slug>
-  title: "GST for a small online shop in India", // h1 and <title>
+  title: "GST for a small online shop in India", // h1 (and <title>, with the site name added, when there is no seoTitle)
+  seoTitle: "Work out GST for your small online shop",     // optional, under 60 characters: <title>, og:title and twitter:title, used exactly as written
   description: "50 to 200 characters. Becomes the meta description, the card text and the lead paragraph.",
   date: "2026-12-22",                            // YYYY-MM-DD
   updated: "2027-01-10",                         // optional, YYYY-MM-DD, not before date
   author: { name: "looq store", url: "https://looqstore.com" }, // "looq store" = Organization; any other name = Person (url optional)
   tags: ["gst", "india"],                        // related posts are picked by shared tags
-  cover: { src: "/media/blog/gst.jpg", alt: "..." }, // optional; also the og:image. Without it the site card /og.png is used
+  cover: { src: "/media/blog/gst.png", alt: "..." }, // optional, 1200x630; also the og:image. Without it the site card /og.png is used
   sources: [{ label: "CBIC: GST rates", url: "https://..." }], // numbered 1..n; cite with [^1]. Shown as a "Sources" list and as JSON-LD `citation`
   body: [ /* blocks, below */ ],
 };

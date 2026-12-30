@@ -1,9 +1,12 @@
 export default {
   slug: "india-msme-online-selling-numbers-2026",
   title: "How many Indian MSMEs sell online? The 2026 numbers, with sources",
+  seoTitle: "Find how many Indian MSMEs sell online (2026 data)",
   description: "India has about 10.5 crore MSME registrations, but only around 10% of MSMEs were selling online in the latest split we found. Numbers, definitions and sources.",
   date: "2026-12-22",
+  updated: "2026-12-27",
   author: { name: "looq store team" },
+  cover: { src: "/media/blog/india-msme-online-selling-numbers-2026.png", alt: "How many Indian MSMEs sell online? The 2026 numbers, with sources." },
   tags: ["MSME", "India", "online selling", "data"],
   sources: [
     { label: "Udyam Registration portal — live factsheet on the homepage (read 22 Dec 2026)", url: "https://udyamregistration.gov.in/" },
@@ -73,7 +76,7 @@ export default {
     ["p", "A short method note: we read each figure on the publisher's own page where it opened, and marked press coverage where it did not. Registration counts are live and change daily. We will update this post if better data appears."],
     ["h2", "What does this mean for a small seller?"],
     ["p", "If you are one of the tiny units, you are in the biggest group and probably in the group that is not selling online yet. That is the gap a simple link can fill. It does not mean online selling is right for every shop, and you do not need a big platform to start."],
-    ["p", "looq store is a new open-source (AGPL-3.0) shop builder for small Indian sellers. You list products from a Google Sheet, an Excel or CSV file link, or in the admin. Shoppers tap Buy now and the order lands in your WhatsApp or Telegram. It is brand new, so we have no customer numbers to show you. The hosted plan is ₹199 a month plus GST, and you can self-host for free. See [pricing](/#pricing) or read how orders work in [selling on WhatsApp without a payment gateway](/blog/sell-on-whatsapp-without-payment-gateway-india)."],
+    ["p", "looq store is a new open-source (AGPL-3.0) shop builder for small Indian sellers. You list products from a Google Sheet, an Excel or CSV file link, or in the admin. Shoppers tap Buy now and the order lands in your WhatsApp or Telegram. It is brand new, so we have no customer numbers to show you. The hosted plan is ₹199 a month plus GST, and you can self-host for free. Before you start, see [what selling online in India costs](/blog/true-cost-of-selling-online-india-2026). Then see [pricing](/pricing) or read how orders work in [selling on WhatsApp without a payment gateway](/blog/sell-on-whatsapp-without-payment-gateway-india)."],
     ["h2", "Questions people ask"],
     ["faq", [
       ["How many MSMEs are registered in India?", "The Udyam and Udyam Assist portals showed about 10.5 crore registrations (10,49,88,883) on 22 December 2026.[^1] About 45% are informal micro units on Udyam Assist, so this is a count of registrations, not formal businesses."],

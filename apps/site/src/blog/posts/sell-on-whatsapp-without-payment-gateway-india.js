@@ -1,9 +1,12 @@
 export default {
   slug: "sell-on-whatsapp-without-payment-gateway-india",
   title: "How to sell on WhatsApp in India without a payment gateway (2026 guide)",
+  seoTitle: "Sell on WhatsApp in India without a payment gateway",
   description: "Yes, a small seller can take orders on WhatsApp and get paid by UPI QR with no payment gateway. How it works, what it costs, and when a gateway is worth it.",
   date: "2026-12-22",
+  updated: "2026-12-27",
   author: { name: "looq store team" },
+  cover: { src: "/media/blog/sell-on-whatsapp-without-payment-gateway-india.png", alt: "Sell on WhatsApp without a payment gateway, a 2026 guide for India." },
   tags: ["WhatsApp", "UPI", "payments", "how-to"],
   sources: [
     { label: "Meta newsroom — Introducing Business AI on WhatsApp for small businesses in India (14 May 2026)", url: "https://about.fb.com/news/2026/05/introducing-business-ai-on-whatsapp-for-small-businesses/" },
@@ -26,6 +29,7 @@ export default {
     ["h2", "Why do small Indian sellers sell on WhatsApp?"],
     ["p", "Because that is where shoppers already are. Meta, citing a 2025 Kantar study, says 91% of online Indian adults chat with a business on WhatsApp each week.[^1] Meta also says millions of small businesses use the WhatsApp Business app in India, but it gives no exact count and we could not verify one.[^1]"],
     ["p", "UPI is just as familiar. India processed 24.72 billion UPI transactions worth ₹31.13 lakh crore in November 2026, according to NPCI data reported by Inc42.[^3] Chat plus UPI is a payment flow most buyers already know how to use."],
+    ["p", "Many small businesses still do not sell online at all. We collected the figures in [how many Indian MSMEs sell online](/blog/india-msme-online-selling-numbers-2026)."],
     ["h2", "What is the simplest way to take orders on WhatsApp and get paid by UPI?"],
     ["p", "The flow has five steps. None of them needs a gateway."],
     ["ol", [
@@ -63,6 +67,7 @@ export default {
       "**You need clean records of every payment.** A gateway dashboard is tidier than a chat history.",
     ]],
     ["p", "You do not have to choose one forever. With looq store you can offer the seller's own UPI QR now and connect your own Razorpay or Stripe account later, so the choice stays open."],
+    ["p", "To compare the fees of every route side by side, see [the true cost of selling online in India](/blog/true-cost-of-selling-online-india-2026). If you want a full checkout platform, read [Shopify vs looq store](/blog/shopify-vs-looq-store-india) or [Dukaan, Instamojo and Zoho Commerce compared](/blog/dukaan-instamojo-zoho-commerce-looq-store-compared)."],
     ["h2", "What can go wrong when you take payments by chat?"],
     ["p", "Manual payments carry real risks. These are the usual ones."],
     ["ul", [
@@ -77,7 +82,7 @@ export default {
     ["p", "The gap is a shareable page. The app has no website of its own, nothing search engines can read, and no order list outside the chat. A shop link with structured orders fills that gap. If you only sell to people who already have your number, the free app is simpler and costs nothing."],
     ["h2", "How can you set this up with looq store?"],
     ["p", "looq store is a new, open-source (AGPL-3.0) shop builder. Your shop lives at yourshop.looqstore.com and the admin at yourshop-admin.looqstore.com. An AI shopping assistant answers shoppers from your real catalogue and can prepare a cart, but it never pays for anything."],
-    ["p", "The hosted plan is ₹199 a month plus GST, with unlimited products and 1,000 AI replies a month. You can self-host for free from GitHub. There are limits you should know: the hosted plan uses a looqstore.com subdomain (a custom domain is only possible when self-hosting), there is no app or plugin store, and we are a new, small team with no customers to point to yet. [Sign up](/signup) if you want to try it, or see [pricing](/#pricing)."],
+    ["p", "The hosted plan is ₹199 a month plus GST, with unlimited products and 1,000 AI replies a month. You can self-host for free from GitHub. There are limits you should know: the hosted plan uses a looqstore.com subdomain (a custom domain is only possible when self-hosting), there is no app or plugin store, and we are a new, small team with no customers to point to yet. [Sign up](/signup) if you want to try it, or see [pricing](/pricing) and [how a WhatsApp order works](/whatsapp-online-store)."],
     ["h2", "Questions people ask"],
     ["faq", [
       ["Can I accept payments on WhatsApp without Razorpay or another gateway?", "Yes. Share your own UPI QR or UPI ID in the chat and confirm the credit in your bank or UPI app before shipping. NPCI's FAQ lists 0% MDR for merchants receiving up to ₹1 lakh a month through UPI QR.[^2]"],
