@@ -236,7 +236,7 @@ function Detail({ product }) {
           {desktop && (
             <div className="min-w-0">
               <motion.div initial={reduced ? false : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-                <ProductImages part="desktop" images={product.images} title={product.title} />
+                <ProductImages part="desktop" images={product.images} title={product.title} focusImage={variant?.image} />
               </motion.div>
               <AdSlot placement="product.belowGallery" context={adCtx} className="mt-6" />
             </div>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaretLeft, CaretRight, ImageSquare } from "@phosphor-icons/react";
 import StoreImg from "./StoreImg";
 import Lightbox from "./Lightbox";
+import { isUploadedImage } from "../lib/image";
 
 const HINT_KEY = "looq.swipeHint.v1";
 const HINT_MAX = 3; // the nudge plays on the first few product views, then stays quiet
@@ -127,7 +128,10 @@ function ImageGrid({ images, title, onOpen }) {
 /** Both layouts + the shared lightbox. `mobile` / `desktop` pick which to render (CSS shows the right one). */
 export default function ProductImages({ images, title, focusImage, part }) {
   const [open, setOpen] = useState(null);
-  const list = images || [];
+  const all = images || [];
+  // The grid shows every photo at once, so the one the seller added for the chosen colour moves to the front.
+  const lead = part !== "mobile" && isUploadedImage(focusImage) && all.includes(focusImage);
+  const list = lead ? [focusImage, ...all.filter((src) => src !== focusImage)] : all;
   return (
     <>
       {part === "mobile" ? <SwipeGallery images={list} title={title} focusImage={focusImage} onOpen={setOpen} /> : <ImageGrid images={list} title={title} onOpen={setOpen} />}

@@ -7,6 +7,9 @@ import { API_BASE } from "./api";
 
 export const IMG_WIDTHS = [160, 240, 320, 480, 640, 800, 1080, 1440, 1920];
 
+/** A photo the seller uploaded, served by our API: already edge-cached and not resizable, so never sent through /img. */
+export const isUploadedImage = (u) => typeof u === "string" && /^(https?:\/\/[^/?#]+)?\/api\/img\/[\w-]+$/.test(u);
+
 const clampW = (w) => Math.max(16, Math.min(3000, Math.round(Number(w) || 0)));
 const isHttp = (u) => /^https?:\/\//i.test(u);
 
@@ -70,6 +73,7 @@ export const isKnownCdn = (src) => !!src && isHttp(src) && rewriteCdn(src, 100, 
  */
 export function imageUrl(src, { w, q = 70, fmt } = {}) {
   if (!src || typeof src !== "string") return "";
+  if (isUploadedImage(src)) return src.startsWith("/") ? `${API_BASE}${src}` : src; // relative: the API may be on another origin
   if (!isHttp(src)) return src; // data:, blob:, relative, protocol-relative: untouched
   if (!w) return src;
   const width = clampW(w);
@@ -82,7 +86,7 @@ export function imageUrl(src, { w, q = 70, fmt } = {}) {
 
 /** `srcset` string ("url 320w, url 640w …") or undefined when the URL cannot be resized. */
 export function srcSet(src, widths = IMG_WIDTHS, opts = {}) {
-  if (!src || typeof src !== "string" || !isHttp(src)) return undefined;
+  if (!src || typeof src !== "string" || !isHttp(src) || isUploadedImage(src)) return undefined;
   return widths.map((w) => `${imageUrl(src, { ...opts, w })} ${w}w`).join(", ");
 }
 
