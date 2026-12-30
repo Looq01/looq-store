@@ -3,7 +3,6 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Eye, EyeSlash, LockKey } from "@phosphor-icons/react";
 import { Button, IconButton, Input } from "@looq-store/shared/ui";
 import { api } from "../../lib/api";
-import { Brand } from "../../components/Shell";
 import { Notice } from "../../components/common";
 import { Frame } from "../../components/auth/AuthFrame";
 
@@ -38,8 +37,7 @@ export default function Reset() {
   const eye = <IconButton icon={show ? EyeSlash : Eye} label={show ? "Hide passwords" : "Show passwords"} size="sm" onClick={() => setShow((s) => !s)} />;
   return (
     <Frame>
-      <Brand />
-      <h1 className="mt-8 text-display">Choose a new password</h1>
+      <h1 className="text-display">Choose a new password</h1>
       {!token ? (
         <>
           <Notice tone="error" className="mt-5">This page needs the link from your reset email.</Notice>

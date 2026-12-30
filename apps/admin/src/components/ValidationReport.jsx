@@ -57,23 +57,26 @@ export default function ValidationReport({ report, onRevalidate, revalidating = 
 
   return (
     <section className={`overflow-hidden rounded-card border border-border bg-surface ${className}`} aria-label={title}>
-      <header className="flex flex-wrap items-center gap-2 px-4 py-3">
+      {/* Phones: title on its own row, actions under it. Wider: one row, wrapping before the title gets squeezed. */}
+      <header className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center">
         <button
           type="button"
           onClick={() => collapsible && setOpen((o) => !o)}
           aria-expanded={open}
-          className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+          className="flex min-h-11 min-w-0 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:min-w-[13rem] sm:flex-1 lg:min-h-0"
         >
           {report.live ? (
-            <CheckCircle size={22} weight="fill" className={issues.length ? "text-warning" : "text-success"} aria-hidden="true" />
+            <CheckCircle size={22} weight="fill" className={`shrink-0 ${issues.length ? "text-warning" : "text-success"}`} aria-hidden="true" />
           ) : (
-            <WarningCircle size={22} weight="fill" className="text-danger" aria-hidden="true" />
+            <WarningCircle size={22} weight="fill" className="shrink-0 text-danger" aria-hidden="true" />
           )}
           <span className="truncate text-[1.0625rem] font-semibold text-ink">{title}</span>
           {collapsible && <CaretDown size={14} className={`shrink-0 text-ink-muted transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />}
         </button>
-        <CopyButton text={reportToText(report)} label="Copy report" />
-        {onRevalidate && <Button size="sm" variant="secondary" icon={ArrowsClockwise} loading={revalidating} onClick={onRevalidate}>Re-validate</Button>}
+        <div className="flex flex-wrap items-center gap-2">
+          <CopyButton text={reportToText(report)} label="Copy report" />
+          {onRevalidate && <Button size="sm" variant="secondary" icon={ArrowsClockwise} loading={revalidating} onClick={onRevalidate}>Re-validate</Button>}
+        </div>
       </header>
 
       <AnimatePresence initial={false}>

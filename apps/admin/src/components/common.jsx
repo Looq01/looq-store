@@ -48,11 +48,34 @@ export function Notice({ tone = "info", title, children, action, className = "" 
   return (
     <div role={tone === "error" ? "alert" : "status"} className={`flex items-start gap-3 rounded-card border px-4 py-3 ${t.cls} ${className}`}>
       <t.Icon size={20} weight="fill" className={`mt-0.5 shrink-0 ${t.icon}`} aria-hidden="true" />
-      <div className="min-w-0 flex-1 text-body">
-        {title && <p className="font-semibold">{title}</p>}
-        <div className={title ? "text-ink-muted" : ""}>{children}</div>
+      {/* The action drops under the text on phones, where beside it the text got two words a line. */}
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:gap-3">
+        <div className="w-full min-w-0 text-body sm:w-auto sm:flex-1">
+          {title && <p className="font-semibold">{title}</p>}
+          <div className={title ? "text-ink-muted" : ""}>{children}</div>
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
       </div>
-      {action}
+    </div>
+  );
+}
+
+/** An API error in plain words, with the status code underneath in small text. */
+export function ErrorText({ error, fallback = "Something went wrong.", className = "" }) {
+  const raw = error?.message || "";
+  // lib/api.js falls back to "Request failed (500)" when the server sends no message of its own
+  const generic = /^Request failed \((\d+)\)$/.exec(raw);
+  const status = error?.status || Number(generic?.[1]) || 0;
+  let message = raw || fallback;
+  if (generic) {
+    message = status >= 500 ? "Something went wrong on our side. Please wait a minute and try again."
+      : status === 404 ? "We couldn't find what you were looking for."
+      : "That didn't work. Please try again.";
+  }
+  return (
+    <div className={className}>
+      <p className="text-body text-ink-muted">{message}</p>
+      {status > 0 && <p className="mt-1 text-caption text-ink-muted">Error code {status}</p>}
     </div>
   );
 }
@@ -64,7 +87,7 @@ export function ErrorState({ error, onRetry, title = "Couldn't load this" }) {
         <WarningCircle size={28} />
       </span>
       <h3 className="text-title text-ink">{title}</h3>
-      <p className="max-w-sm text-body text-ink-muted">{error?.message || "Something went wrong."}</p>
+      <ErrorText error={error} className="max-w-sm" />
       {onRetry && <Button variant="secondary" onClick={onRetry}>Try again</Button>}
     </div>
   );
@@ -193,23 +216,26 @@ export function DataTable({ columns, rows, rowKey, onRowClick, mobileCard }) {
         </table>
       </div>
       <ul className="flex flex-col gap-2 p-3 md:hidden">
-        {rows.map((r, i) => (
+        {rows.map((r, i) => {
+          // A card is only a button when the row opens something. Otherwise it can hold its own controls
+          // (role select, switch), which a button, disabled or not, must never wrap.
+          const Row = onRowClick ? "button" : "div";
+          return (
           <motion.li
             key={rowKey(r)}
             initial={reduced ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, ease: EASE, delay: reduced ? 0 : Math.min(i, 10) * 0.03 }}
           >
-            <button
-              type="button"
-              disabled={!onRowClick}
-              onClick={() => onRowClick?.(r)}
-              className="w-full rounded-card border border-border bg-surface p-3 text-left transition-colors hover:bg-tile/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink disabled:cursor-default"
+            <Row
+              {...(onRowClick ? { type: "button", onClick: () => onRowClick(r) } : {})}
+              className={`w-full rounded-card border border-border bg-surface p-3 text-left ${onRowClick ? "transition-colors hover:bg-tile/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink" : ""}`}
             >
               {mobileCard(r)}
-            </button>
+            </Row>
           </motion.li>
-        ))}
+          );
+        })}
       </ul>
     </>
   );

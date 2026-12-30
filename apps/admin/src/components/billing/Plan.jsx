@@ -41,7 +41,7 @@ export function PlanGate() {
     <div className="min-h-screen bg-tile">
       <div className="mx-auto grid min-h-screen max-w-[1040px] items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_480px] lg:gap-16">
         <section>
-          <p className="text-[22px] font-extrabold tracking-[-0.04em] text-ink">looq<span className="text-accent-strong">.</span> <span className="font-semibold text-ink-muted">store</span></p>
+          <p className="whitespace-nowrap text-[22px] font-extrabold tracking-[-0.04em] text-ink">looqstore<span className="font-semibold text-ink-muted">.com</span></p>
           <p className="mt-8 text-label font-semibold uppercase tracking-[0.14em] text-accent-strong">{first ? "One last step" : "Your month has ended"}</p>
           <h1 className="mt-2 text-[32px] font-extrabold leading-[1.1] tracking-[-0.035em] text-ink sm:text-[42px]">
             {first ? <>Pay {price} and <span className="text-accent-strong">{tenant?.name || "your shop"}</span> goes live</> : "Pay once to reopen your shop"}

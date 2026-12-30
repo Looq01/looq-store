@@ -425,8 +425,7 @@ function SignIn({ onDone }) {
   };
   return (
     <Frame>
-      <Brand />
-      <h1 className="mt-8 text-display">Platform owner</h1>
+      <h1 className="text-display">Platform owner</h1>
       <p className="mt-2 text-body text-ink-muted">Sign in to see every shop, sign-up and payment.</p>
       <div aria-live="polite">{error && <Notice tone="error" className="mt-5">{error}</Notice>}</div>
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4">

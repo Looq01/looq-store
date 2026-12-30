@@ -4,7 +4,6 @@ import { EnvelopeSimple } from "@phosphor-icons/react";
 import { Button, Input } from "@looq-store/shared/ui";
 import { api } from "../../lib/api";
 import { fmtClock, useCountdown } from "../../lib/util";
-import { Brand } from "../../components/Shell";
 import { Notice } from "../../components/common";
 import { Frame } from "../../components/auth/AuthFrame";
 
@@ -29,8 +28,7 @@ export default function Forgot() {
 
   return (
     <Frame>
-      <Brand />
-      <h1 className="mt-8 text-display">Reset your password</h1>
+      <h1 className="text-display">Reset your password</h1>
       {sent ? (
         <>
           <Notice tone="success" className="mt-5" title="Check your inbox">If an account exists for that email, a reset link is on its way. It works once and expires in an hour.</Notice>

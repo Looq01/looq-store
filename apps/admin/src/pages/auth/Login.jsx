@@ -5,7 +5,6 @@ import { Button, IconButton, Input, toast } from "@looq-store/shared/ui";
 import { API_BASE, api } from "../../lib/api";
 import { useAdmin } from "../../lib/context";
 import { fmtClock, useCountdown } from "../../lib/util";
-import { Brand } from "../../components/Shell";
 import { Notice } from "../../components/common";
 import { Frame } from "../../components/auth/AuthFrame";
 
@@ -51,7 +50,6 @@ export default function Login() {
 
   return (
     <Frame wide={mode === "setup"}>
-      <Brand />
       {mode === "signin"
         ? <SignIn login={login} notice={notice} google={google} onSetup={() => setMode("setup")} storeName={storeName} />
         : <Setup setupStore={setupStore} minLen={minLen} onBack={() => setMode("signin")} />}
