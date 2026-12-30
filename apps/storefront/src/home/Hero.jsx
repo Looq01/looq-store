@@ -3,12 +3,11 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { useStore } from "../store/StoreProvider";
-import { api } from "../lib/api";
-import { useSWR } from "../lib/swr";
 import { isInternal, safeHref } from "../lib/format";
 import Container from "../components/Container";
 import StoreImg from "../components/StoreImg";
 import Media from "./Media";
+import ProductHero from "./ProductHero";
 
 const HEIGHT = {
   sm: "h-[240px] sm:h-[300px] lg:h-[340px]",
@@ -149,53 +148,15 @@ function Split({ slide, height, align, first }) {
   );
 }
 
-/**
- * The hero when the owner has not set a picture. A full-bleed empty band looks broken, so this
- * lays the text beside a collage of the shop's own newest products - the one image set every
- * connected store is guaranteed to have. Falls back to text alone if the shop has no photos yet.
- */
-function ProductHero({ slide, align, first }) {
-  const reduced = useReducedMotion();
-  const { data, loading } = useSWR("hero:collage", () => api.products({ sort: "newest", limit: 8 }), { ttl: 60000 });
-  const shots = [...new Set((data?.items || []).map((p) => p.images?.[0]).filter(Boolean))].slice(0, 3);
-  const text = (
-    <div className="order-2 lg:order-1">
-      <SlideText slide={slide} align={align === "right" ? "left" : align} first={first} dark={false} />
-    </div>
-  );
-  // while the photos are on their way keep the two-column frame, so the text doesn't jump when they land
-  if (!loading && shots.length < 3) {
-    return <Container className={`flex min-h-[240px] items-center py-14 sm:py-20 ${align === "center" ? "justify-center" : ""}`}>{text}</Container>;
-  }
-  const tile = "overflow-hidden rounded-card bg-tile";
-  const shot = (i) => shots[i] && <StoreImg src={shots[i]} alt="" ratio={null} priority={first} maxWidth={600} sizes="(min-width:1024px) 25vw, 50vw" />;
-  return (
-    <Container className="grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-2 lg:gap-14">
-      {text}
-      <motion.div
-        className="order-1 grid h-[260px] grid-cols-2 grid-rows-2 gap-3 sm:h-[340px] lg:order-2 lg:h-[400px]"
-        initial={reduced ? false : { opacity: 0, scale: 0.97 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.7, ease }}
-        aria-hidden="true"
-      >
-        <div className={`${tile} row-span-2`}>{shot(0)}</div>
-        <div className={tile}>{shot(1)}</div>
-        <div className={tile}>{shot(2)}</div>
-      </motion.div>
-    </Container>
-  );
-}
-
 export default function Hero({ section, index }) {
   const { config } = useStore();
   const p = section.props || {};
   let slides = (Array.isArray(p.slides) ? p.slides : []).filter((s) => s && (s.media?.url || s.title));
   if (!slides.length) {
     const h = config.hero || {};
-    if (h.title || h.imageUrl) slides = [{ media: h.imageUrl ? { kind: "image", url: h.imageUrl, alt: h.title } : undefined, eyebrow: h.eyebrow, title: h.title || config.storeName, subtitle: h.subtitle, cta: h.cta || "Shop now", href: "/shop" }];
+    // no picture and nothing written is fine too: the product hero below needs neither
+    slides = [{ media: h.imageUrl ? { kind: "image", url: h.imageUrl, alt: h.title } : undefined, eyebrow: h.eyebrow, title: h.title || (h.imageUrl ? config.storeName : ""), subtitle: h.subtitle, cta: h.cta || (h.imageUrl ? "Shop now" : ""), href: "/shop" }];
   }
-  if (!slides.length) return null;
   const layout = ["single", "split", "carousel"].includes(p.layout) ? p.layout : "single";
   const height = HEIGHT[p.height] ? p.height : "md";
   const overlay = Math.max(0, Math.min(80, Number(p.overlay ?? 25) || 0));
@@ -203,7 +164,7 @@ export default function Hero({ section, index }) {
   const first = index === 0;
   // no picture anywhere in this slide: the empty-band layouts have nothing to show, so use the collage
   const bare = layout === "carousel" && slides.length > 1 ? !slides.some((s) => s.media?.url) : !slides[0].media?.url;
-  if (bare) return <ProductHero slide={slides[0]} align={align} first={first} />;
+  if (bare) return <ProductHero slide={slides[0]} first={first} />;
   if (layout === "split") return <Split slide={slides[0]} height={height} align={align} first={first} />;
   if (layout === "carousel" && slides.length > 1) return <Carousel slides={slides} overlay={overlay} align={align} height={height} autoplayMs={p.autoplayMs === undefined ? 6000 : Number(p.autoplayMs) || 0} first={first} />;
   return (

@@ -4,6 +4,8 @@ import { categoryHref } from "../lib/filters";
 import { useSWR } from "../lib/swr";
 import useInView from "../hooks/useInView";
 import useDensity from "../hooks/useDensity";
+import useMediaQuery from "../hooks/useMediaQuery";
+import { DESKTOP, heroCount, heroPicks } from "./ProductHero";
 import ProductRail from "../components/ProductRail";
 import ProductCard from "../components/ProductCard";
 import { SponsoredCard } from "../ads/providers/sponsored";
@@ -26,16 +28,18 @@ function plan(p, limit) {
   }
 }
 
-export default function ProductsSection({ section }) {
+export default function ProductsSection({ section, skipHeroPicks = false }) {
   const p = section.props || {};
   const limit = Math.max(1, Math.min(60, Number(p.limit) || 12));
-  const pl = plan(p, limit);
+  const pl = plan(p, skipHeroPicks ? limit + heroCount(true) : limit);
+  const desktop = useMediaQuery(DESKTOP);
   const ref = useRef(null);
   const near = useInView(ref, { rootMargin: "500px 0px" });
   const density = useDensity();
   const { data, error, loading, refetch } = useSWR(pl && near ? `products:home:${pl.key}:${limit}` : null, pl?.fetch || (() => Promise.resolve({ items: [] })), { ttl: 30000, enabled: !!pl && near });
   if (!pl) return null;
-  const items = (data?.items || []).slice(0, limit);
+  const shown = skipHeroPicks ? heroPicks(data?.items, heroCount(desktop)) : [];
+  const items = (data?.items || []).filter((x) => !shown.includes(x)).slice(0, limit);
   if (near && !loading && !error && items.length === 0) return null; // nothing to show: no empty shell
   const href = p.viewAllHref || pl.all;
   const label = section.title || "Products";

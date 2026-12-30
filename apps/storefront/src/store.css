@@ -99,6 +99,12 @@ html[data-font="rounded"] { --ls-font-body: ui-rounded, "SF Pro Rounded", "Hirag
 html[data-font] body, html[data-font] .font-inter, html[data-font] input, html[data-font] textarea, html[data-font] button, html[data-font] select { font-family: var(--ls-font-body); }
 html[data-font] h1, html[data-font] h2, html[data-font] h3 { font-family: var(--ls-font-heading); }
 
+/* ---- Status text. The shared preset's fallbacks drop under 4.5:1 on tiles and tints, and vanish on the night background. ---- */
+:root { --ls-success: #1d5c38; --ls-warning: #8a4300; --ls-danger: #a62b1c; }
+html[data-bg="night"] { --ls-success: #6fd39a; --ls-warning: #f0b35a; --ls-danger: #ff9c90; }
+/* on night the danger colour is light, so a solid danger button needs dark text */
+html[data-bg="night"] .bg-danger.text-white { color: #111113; }
+
 /* ---- Sticky listing toolbar: sits right under the navbar, and moves to the top edge while the navbar is hidden (Navbar sets the var) ---- */
 :root { --ls-sticky-top: 0px; }
 

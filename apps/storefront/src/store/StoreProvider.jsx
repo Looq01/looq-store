@@ -30,8 +30,8 @@ const FALLBACK_SOURCE = {
 
 const emptyCart = (currency) => ({ id: "", lines: [], itemCount: 0, subtotal: 0, shipping: 0, total: 0, currency });
 
-/** Neutral hero used when the owner hasn't written one (the shared defaults are written for one vertical; this is a general store). */
-const GENERIC_HERO = { eyebrow: "Just in", title: "Find something you'll love", subtitle: "Fresh arrivals and great prices, delivered to your door.", cta: "Shop now", imageUrl: "" };
+/** Used when the owner hasn't written a hero: no slogan of ours, the homepage leads with the shop's products (home/ProductHero.jsx). */
+const GENERIC_HERO = { eyebrow: "", title: "", subtitle: "", cta: "", imageUrl: "" };
 
 /** The old built-in banner. Shops created before the default was emptied have it saved as if the owner wrote it. */
 const LEGACY_ANNOUNCEMENT = "Free shipping on orders over ₹1,999";

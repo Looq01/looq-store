@@ -13,10 +13,11 @@ export function chatChannels(chat) {
 }
 
 /** The own-payment provider only counts when it has everything the browser needs. */
-export function ownPaymentReady(own) {
+export function ownPaymentReady(own, currency) {
   if (!own?.enabled) return false;
   switch (own.provider) {
-    case "upi": return isUpiId(own.upiId);
+    // a UPI link always asks for rupees, so a shop priced in anything else would charge the wrong amount
+    case "upi": return isUpiId(own.upiId) && currency === "INR";
     case "link": return isHttpUrl(own.paymentLink);
     case "razorpay": return !!String(own.publishableKey || "").trim() && !!own.secretConfigured;
     case "stripe": return !!own.secretConfigured;
@@ -33,7 +34,7 @@ export function availableModes(config, { backendKind, source } = {}) {
   if (backendKind === "medusa") return ["hosted"];
   const others = [];
   if (m.chat?.enabled && chatChannels(m.chat).length) others.push("chat");
-  if (ownPaymentReady(m.ownPayment)) others.push("ownPayment");
+  if (ownPaymentReady(m.ownPayment, source?.currency)) others.push("ownPayment");
   const hostedOn = m.hosted?.enabled !== false;
   const hostedOk = hostedOn && (source?.checkoutEnabled !== false || others.length === 0);
   const list = [...(hostedOk ? ["hosted"] : []), ...others];

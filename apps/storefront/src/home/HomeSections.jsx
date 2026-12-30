@@ -29,8 +29,8 @@ class Boundary extends Component {
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-function Body({ section, index, radius }) {
-  const props = { section, index, radius };
+function Body({ section, index, radius, skipHeroPicks }) {
+  const props = { section, index, radius, skipHeroPicks };
   switch (section.type) {
     case "hero": return <Hero {...props} />;
     case "banner": return <Banner {...props} />;
@@ -46,7 +46,7 @@ function Body({ section, index, radius }) {
 }
 const KNOWN = new Set(["hero", "banner", "categories", "products", "mosaic", "usp", "text", "ad"]);
 
-function Section({ section, index }) {
+function Section({ section, index, skipHeroPicks }) {
   const reduced = useReducedMotion();
   const st = section.style || {};
   const type = section.type;
@@ -58,7 +58,7 @@ function Section({ section, index }) {
   const below = index > 1;
   const reveal = index > 0 && type !== "hero" && !reduced;
   const heading = TITLED.has(type) && section.title ? <SectionHeading title={section.title} subtitle={section.subtitle} inherit /> : null;
-  const body = <Body section={section} index={index} radius={radius} />;
+  const body = <Body section={section} index={index} radius={radius} skipHeroPicks={skipHeroPicks} />;
   let content;
   if (type === "hero") content = full ? body : <Container><div className={`overflow-hidden ${radius}`}>{body}</div></Container>;
   else content = <Container size={full ? "full" : "wide"}>{heading}{body}</Container>;
@@ -83,9 +83,14 @@ export default function HomeSections() {
   const { config } = useStore();
   const configured = Array.isArray(config.home?.sections) ? config.home.sections : [];
   const list = (configured.length ? configured : DEFAULT_HOME_SECTIONS.filter((s) => s.type !== "usp")).filter((s) => s && typeof s === "object" && s.enabled !== false && KNOWN.has(s.type));
-  return list.map((s, i) => (
-    <Boundary key={s.id || `${s.type}-${i}`}>
-      <Section section={s} index={i} />
-    </Boundary>
-  ));
+  // On the untouched homepage a hero without a picture already shows the newest products, so the rail below carries on from there.
+  const carryOn = !configured.length && !config.hero?.imageUrl;
+  return list.map((s, i) => {
+    const skip = carryOn && s.type === "products" && s.props?.source === "new";
+    return (
+      <Boundary key={s.id || `${s.type}-${i}`}>
+        <Section section={skip ? { ...s, title: "More new arrivals" } : s} index={i} skipHeroPicks={skip} />
+      </Boundary>
+    );
+  });
 }
