@@ -57,6 +57,7 @@ function GoogleConnectCard({ gs, auth, sheetUrl, connecting, picking, disconnect
             <Button type="button" variant={usingGoogleSheet ? "secondary" : "primary"} icon={Table} loading={picking} onClick={onPick}>{usingGoogleSheet ? "Change sheet" : "Choose your sheet"}</Button>
             <ConfirmButton label="Disconnect" confirmLabel="Yes, disconnect" busy={disconnecting} onConfirm={onDisconnect} />
           </div>
+          <p className="mt-2 text-caption text-ink-muted">Disconnecting also hides the product photos you uploaded to this Google account.</p>
         </>
       )}
     </div>
