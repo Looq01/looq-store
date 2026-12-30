@@ -372,7 +372,7 @@ export function OrderModes() {
             </button>
           ))}
         </div>
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div key={m.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease }} className="mt-8 max-w-[520px]">
             <h3 className="text-[28px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">{m.title}</h3>
             <p className="mt-3 text-[17px] leading-7 text-ink-muted">{m.text}</p>
@@ -396,7 +396,7 @@ export function OrderModes() {
         </div>
       </div>
       <Phone label={`Phone showing: ${m.title}`}>
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div key={m.id} className="absolute inset-0" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
             <OrderScreen mode={m.id} p={p} />
           </motion.div>

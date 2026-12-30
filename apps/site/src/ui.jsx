@@ -1,41 +1,61 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 
-export const VIEWPORT = { once: true, margin: "-80px" };
 export const ease = [0.22, 1, 0.36, 1];
 
+/* ---------- scroll reveals ----------
+ * The prerendered HTML and the first paint are always fully visible: no hidden style is ever written into the markup, so the page reads
+ * without JavaScript and nothing on the first screen waits for it. Only once the script runs, something that starts below the fold is
+ * marked data-reveal="wait" (hidden by site.css) and switched to "in" when it is scrolled to. */
+
+// useLayoutEffect warns when the page is rendered on the server at build time; this is the same thing there.
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const self = (el) => [el];
+
+function useReveal(ref, { targets = self, delay = 0, gap = 0, y = 24, blur = 0, time = 0.7, margin = "0px 0px -80px 0px" } = {}) {
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (el.getBoundingClientRect().top < window.innerHeight) return undefined; // on the first screen or already passed: leave it alone
+    const nodes = Array.from(targets(el));
+    const clear = (n) => {
+      n.removeAttribute("data-reveal");
+      ["--reveal-delay", "--reveal-y", "--reveal-blur", "--reveal-time"].forEach((p) => n.style.removeProperty(p));
+    };
+    const done = (e) => { if (e.target === e.currentTarget) clear(e.currentTarget); };
+    nodes.forEach((n, i) => {
+      n.style.setProperty("--reveal-delay", `${delay + i * gap}s`);
+      n.style.setProperty("--reveal-y", typeof y === "number" ? `${y}px` : y);
+      n.style.setProperty("--reveal-blur", `${blur}px`);
+      n.style.setProperty("--reveal-time", `${time}s`);
+      n.setAttribute("data-reveal", "wait");
+      n.addEventListener("animationend", done);
+    });
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      nodes.forEach((n) => n.setAttribute("data-reveal", "in"));
+    }, { rootMargin: margin });
+    io.observe(el);
+    return () => { io.disconnect(); nodes.forEach((n) => { n.removeEventListener("animationend", done); clear(n); }); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 /** Fades and lifts children in when they scroll into view. */
-export function Reveal({ children, delay = 0, y = 24, className = "", as = "div" }) {
-  const reduced = useReducedMotion();
-  const M = motion[as];
-  return (
-    <M
-      className={className}
-      initial={reduced ? false : { opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={VIEWPORT}
-      transition={{ duration: 0.7, ease, delay }}
-    >
-      {children}
-    </M>
-  );
+export function Reveal({ children, delay = 0, y = 24, margin, className = "", as: Tag = "div", ...rest }) {
+  const ref = useRef(null);
+  useReveal(ref, { delay, y, margin });
+  return <Tag ref={ref} className={className} {...rest}>{children}</Tag>;
 }
 
 /** Staggers its direct <Item> children in. */
 export function Stagger({ children, className = "", gap = 0.08 }) {
-  return (
-    <motion.div className={className} initial="hidden" whileInView="show" viewport={VIEWPORT} variants={{ hidden: {}, show: { transition: { staggerChildren: gap } } }}>
-      {children}
-    </motion.div>
-  );
+  const ref = useRef(null);
+  useReveal(ref, { targets: (el) => el.children, gap, y: 22, time: 0.6 });
+  return <div ref={ref} className={className}>{children}</div>;
 }
 export function Item({ children, className = "" }) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.div className={className} variants={reduced ? {} : { hidden: { opacity: 0, y: 22 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } }}>
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function Container({ children, className = "" }) {
@@ -55,23 +75,20 @@ export function Eyebrow({ children, className = "" }) {
 }
 
 /** A heading whose words rise out of a soft blur one after another as it scrolls into view. */
-export function WordsIn({ text, className = "", as = "h2", delay = 0, id }) {
-  const reduced = useReducedMotion();
-  const M = motion[as];
-  if (typeof text !== "string" || reduced) return <M id={id} className={className}>{text}</M>;
+export function WordsIn({ text, className = "", as: Tag = "h2", delay = 0, id }) {
+  const ref = useRef(null);
+  useReveal(ref, { targets: (el) => el.querySelectorAll("[data-word]"), delay, gap: 0.055, y: "105%", blur: 6, time: 0.65 });
+  if (typeof text !== "string") return <Tag ref={ref} id={id} className={className}>{text}</Tag>;
   const words = text.split(" ");
   return (
-    <M id={id} className={className} initial="hidden" whileInView="show" viewport={VIEWPORT} aria-label={text}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.055, delayChildren: delay } } }}>
+    <Tag ref={ref} id={id} className={className} aria-label={text}>
       {words.map((w, i) => (
         <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-          <motion.span className="inline-block" variants={{ hidden: { y: "105%", opacity: 0, filter: "blur(6px)" }, show: { y: "0%", opacity: 1, filter: "blur(0px)", transition: { duration: 0.65, ease } } }}>
-            {w}
-          </motion.span>
+          <span data-word="" className="inline-block">{w}</span>
           {i < words.length - 1 ? "\u00a0" : ""}
         </span>
       ))}
-    </M>
+    </Tag>
   );
 }
 

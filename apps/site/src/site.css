@@ -1,6 +1,11 @@
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { overflow-x: hidden; }
+/* Scroll reveals (useReveal in ui.jsx). The script sets data-reveal only on things below the fold: without JavaScript nothing is hidden. */
+[data-reveal="wait"] { opacity: 0; }
+[data-reveal="in"] { animation: reveal var(--reveal-time, 0.7s) cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s) both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(var(--reveal-y, 24px)); filter: blur(var(--reveal-blur, 0px)); } }
+@media print { [data-reveal] { opacity: 1 !important; animation: none !important; } }
 ::selection { background: color-mix(in srgb, var(--ls-accent) 22%, transparent); }
 html { scrollbar-gutter: stable; }
 /* One continuous, very light yellow wash down the whole page so sections never look cut apart. Text stays on near-white. */

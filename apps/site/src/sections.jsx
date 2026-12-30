@@ -383,18 +383,20 @@ function useLivePricing() {
 const money = (sym, v) => `${sym}${Number.isInteger(v) ? v.toLocaleString("en-IN") : v.toFixed(2)}`;
 const endDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long" }) : "");
 
-/** `details` (home page) adds the link to /pricing; the pricing page itself leaves it out. */
-export function Pricing({ details = false }) {
+/** `details` (home page) adds the link to /pricing; the pricing page itself leaves it out. `head={false}` drops the section
+ *  heading, for a page whose own title already says "Pricing"; the plan names then move up to h2. */
+export function Pricing({ details = false, head = true }) {
   const live = useLivePricing();
+  const PlanName = head ? "h3" : "h2";
   return (
-    <section id="pricing" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="pricing" className={`scroll-mt-24 ${head ? "py-20 sm:py-28" : "py-12"}`}>
       <Container>
-        <SectionHead align="center" eyebrow="Pricing" title="Simple, and fair to small brands" sub="No commission on your sales. Payments go straight to you." />
-        <Stagger className="mx-auto mt-12 grid max-w-[880px] gap-5 md:grid-cols-2">
+        {head && <SectionHead align="center" eyebrow="Pricing" title="Simple, and fair to small brands" sub="No commission on your sales. Payments go straight to you." />}
+        <Stagger className={`mx-auto grid max-w-[880px] gap-5 md:grid-cols-2 ${head ? "mt-12" : ""}`}>
           {PLANS.map((p) => (
             <Item key={p.name} className={`relative flex flex-col rounded-[24px] border p-7 ${p.featured ? "border-ink bg-ink text-white" : "border-border bg-white"}`}>
               {p.featured && <span className="absolute -top-3 left-7 rounded-pill bg-accent px-3 py-1 text-caption font-bold text-ink">{p.featured && live?.offer ? `\u{1F384} ${live.offer.label}` : "Easiest to start"}</span>}
-              <h3 className="text-title">{p.name}</h3>
+              <PlanName className="text-title">{p.name}</PlanName>
               <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
                 {p.featured && live?.compareAt ? <s className="text-[24px] font-bold text-white/50" aria-label={`Regular price ${money(live.symbol, live.compareAt)}`}>{money(live.symbol, live.compareAt)}</s> : null}
                 <span className="whitespace-nowrap text-[44px] font-extrabold tracking-[-0.04em]">{p.featured && live ? money(live.symbol, live.price) : p.price}</span>
@@ -470,13 +472,12 @@ export function Footer() {
       <Container className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div><Wordmark /><p className="mt-2 max-w-[320px] text-[14px] text-ink-muted">Turn a Google Sheet, Excel file or CSV into a store. Open source under AGPL-3.0.</p></div>
         <nav aria-label="Product"><p className="text-label font-semibold">Product</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["How it works", "/#how"], ["Google Sheets store", "/google-sheets-online-store"], ["WhatsApp store", "/whatsapp-online-store"], ["Getting paid", "/#orders"], ["AI assistant", "/#ai"], ["Pricing", "/pricing"], ["Blog", "/blog"]].map(([l, h]) => <li key={h}><a href={h} className="hover:text-ink">{l}</a></li>)}</ul></nav>
-        <nav aria-label="Company"><p className="text-label font-semibold">Company</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["About", "/about"], ["Contact", "/contact"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"]].map(([l, h]) => <li key={h}><a href={h} data-cta={h === "/contact" ? "footer-contact" : undefined} className="hover:text-ink">{l}</a></li>)}<li><a href="/?login=1" onClick={(e) => { e.preventDefault(); openLogin(e.currentTarget); }} data-cta="footer-login" className="hover:text-ink">Shop owner log in</a></li></ul></nav>
+        <nav aria-label="Company"><p className="text-label font-semibold">Company</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["About", "/about"], ["Contact", "/contact"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"], ["Refunds and cancellation", "/refunds"]].map(([l, h]) => <li key={h}><a href={h} data-cta={h === "/contact" ? "footer-contact" : undefined} className="hover:text-ink">{l}</a></li>)}<li><a href="/?login=1" onClick={(e) => { e.preventDefault(); openLogin(e.currentTarget); }} data-cta="footer-login" className="hover:text-ink">Shop owner log in</a></li></ul></nav>
         <nav aria-label="Open source"><p className="text-label font-semibold">Open source</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["Frontend on GitHub", GITHUB_URL], ["Server on GitHub", GITHUB_SERVER_URL], ["Licence (AGPL-3.0)", `${GITHUB_URL}/blob/main/LICENSE`], ["Self-host guide", SELF_HOST_GUIDE_URL]].map(([l, h]) => <li key={l}><a href={h} target="_blank" rel="noopener noreferrer" className="hover:text-ink">{l}</a></li>)}</ul></nav>
       </Container>
       <Container className="mt-10 flex flex-wrap justify-between gap-2 text-caption text-ink-muted"><span>© {new Date().getFullYear()} looq</span><span>Made for small brands</span></Container>
       {/* the page ends here, so the usual -80px reveal margin is never reached on short phones: reveal as soon as any of it shows */}
-      <motion.p aria-hidden="true" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.01 }} transition={{ duration: 0.7, ease }}
-        className="mt-6 select-none whitespace-nowrap text-center text-[25vw] font-extrabold leading-[0.78] tracking-[-0.07em] text-ink">looq<span className="text-accent-strong">.</span></motion.p>
+      <Reveal as="p" aria-hidden="true" margin="0px" className="mt-6 select-none whitespace-nowrap text-center text-[25vw] font-extrabold leading-[0.78] tracking-[-0.07em] text-ink">looq<span className="text-accent-strong">.</span></Reveal>
     </footer>
   );
 }

@@ -6,7 +6,7 @@ import { PAGE_FAQ } from "./content";
 export default function PricingPage() {
   return (
     <Page eyebrow="Pricing" title="What looq store costs" lead="The hosted plan is ₹199 a month, with no fee per order. If you would rather run it yourself, the software is free. This page covers what you pay, when you pay it and what is not included.">
-      <Pricing />
+      <Pricing head={false} />
       <Block title="How paying works">
         <Steps items={[
           ["Sign up.", "Choose your shop name and address and confirm your e-mail. The address is held for you and nothing has been charged yet."],
