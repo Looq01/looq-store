@@ -156,7 +156,7 @@ export function routeHead(route) {
     case "blog":
       return {
         ...base,
-        title: `Guides for selling from a Google Sheet | ${SITE_NAME}`,
+        title: `Selling Online in India: Guides for Small Sellers`,
         description: "Plain guides and data for small sellers in India: selling online from a spreadsheet, what the tools cost, WhatsApp orders and AI shopping assistants.",
         jsonLd: [
           {

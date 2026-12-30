@@ -1,7 +1,7 @@
 export default {
   slug: "shopify-vs-looq-store-india",
   title: "Shopify vs looq store: an honest comparison for small Indian sellers (2026)",
-  seoTitle: "Choose Shopify or a WhatsApp shop as a small seller",
+  seoTitle: "Shopify vs looq store for Small Indian Sellers (2026)",
   description: "Shopify suits brands that want to scale. looq store is a lighter, cheaper option for tiny sellers who take orders on WhatsApp. Prices and trade-offs.",
   date: "2026-12-22",
   updated: "2026-12-27",

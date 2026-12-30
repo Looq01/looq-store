@@ -1,7 +1,7 @@
 export default {
   slug: "true-cost-of-selling-online-india-2026",
   title: "The true cost of selling online in India (2026): fees, plans and a worked example",
-  seoTitle: "Work out what selling online in India will cost you",
+  seoTitle: "Cost of Selling Online in India 2026: Fees Compared",
   description: "On ₹1 lakh of monthly sales, selling online can cost from about ₹199 to over ₹6,000 a month. Marketplace, gateway and store fees, with the maths shown.",
   date: "2026-12-22",
   updated: "2026-12-27",

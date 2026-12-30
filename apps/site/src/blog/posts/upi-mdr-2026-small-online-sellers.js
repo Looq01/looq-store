@@ -1,7 +1,7 @@
 export default {
   slug: "upi-mdr-2026-small-online-sellers",
   title: "UPI MDR in 2026: will the 0.4% fee hit small online sellers?",
-  seoTitle: "Check if the 0.4% UPI fee applies to your shop",
+  seoTitle: "UPI MDR 2026: Will Small Sellers Pay the 0.4% Fee?",
   description: "NPCI's 0.4% UPI fee on payments above ₹2,000 is announced but deferred, and small merchants under ₹1 lakh a month are exempt. What it means for small sellers.",
   date: "2026-12-22",
   updated: "2026-12-27",
