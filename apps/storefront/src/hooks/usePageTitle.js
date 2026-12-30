@@ -2,8 +2,10 @@ import { useEffect } from "react";
 
 let pageTitle = null;
 let storeName = "";
+let claimed = false; // until a page names itself, the title the server sent stays
 
 function apply() {
+  if (!claimed) return;
   document.title = pageTitle ? (storeName ? `${pageTitle} — ${storeName}` : pageTitle) : storeName || "Store";
 }
 
@@ -13,16 +15,21 @@ export function setStoreName(name) {
   apply();
 }
 
-/** Pages call this with their own title; the store name is appended automatically. */
-export default function usePageTitle(title) {
+/**
+ * Pages call this with their own title; the store name is appended automatically.
+ * `ready` false: the title is not known yet (still loading), so leave what is there.
+ */
+export default function usePageTitle(title, ready = true) {
   useEffect(() => {
+    if (!ready) return undefined;
+    claimed = true;
     pageTitle = title || null;
     apply();
     return () => {
       pageTitle = null;
       apply();
     };
-  }, [title]);
+  }, [title, ready]);
 }
 
 export function setMetaDescription(text) {
