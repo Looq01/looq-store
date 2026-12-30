@@ -31,7 +31,9 @@ export default function AdsProvider({ children }) {
     return remote || { ...DEFAULT_ADS, enabled: false, placements: [] };
   }, [data, previewAds]);
 
-  const needsConsent = !!config.enabled && !!config.consent?.required;
+  // only partner networks set cookies; our own direct and sponsored slots don't, so a shop without partners asks nothing
+  const partners = !!config.google?.enabled || !!config.thirdparty?.enabled;
+  const needsConsent = !!config.enabled && !!config.consent?.required && partners;
   const consentOk = !needsConsent || consent?.ads === true;
 
   useEffect(() => {
