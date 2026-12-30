@@ -36,8 +36,8 @@ export default function ProductRail({ products, loading = false, count = 6, labe
               </div>
             ))}
       </div>
-      {scrollable && !edge.start && <IconButton icon={CaretLeft} label="Scroll left" variant="solid" className="absolute -left-4 top-[34%] hidden bg-surface shadow-float lg:grid" onClick={() => scroll(-1)} tooltip={false} />}
-      {scrollable && !edge.end && <IconButton icon={CaretRight} label="Scroll right" variant="solid" className="absolute -right-4 top-[34%] hidden bg-surface shadow-float lg:grid" onClick={() => scroll(1)} tooltip={false} />}
+      {scrollable && !edge.start && <IconButton icon={CaretLeft} label="Scroll left" variant="solid" className="!absolute -left-4 top-[34%] z-10 hidden bg-surface shadow-float lg:grid" onClick={() => scroll(-1)} tooltip={false} />}
+      {scrollable && !edge.end && <IconButton icon={CaretRight} label="Scroll right" variant="solid" className="!absolute -right-4 top-[34%] z-10 hidden bg-surface shadow-float lg:grid" onClick={() => scroll(1)} tooltip={false} />}
     </div>
   );
 }

@@ -149,13 +149,16 @@ export default function Listing() {
   const crumbs = [{ to: "/", label: "Home" }, ...((info?.breadcrumb || []).map((b, i, a) => ({ to: i < a.length - 1 ? categoryLink(b.handle) : undefined, label: b.name })))];
   if (!info?.breadcrumb?.length) crumbs.push({ label: committed.category ? catName : isSearch ? "Search" : "Shop" });
   const children = info?.children?.length ? info.children : (facets?.categories || []).map((c) => ({ handle: c.handle, name: c.name, productCount: c.count }));
-  const side = desktop && filterable;
+  // nothing found and nothing to loosen: the filter rail and toolbar would be empty boxes
+  const nothing = !loading && !error && items.length === 0 && n === 0;
+  const showFilters = filterable && !nothing;
+  const side = desktop && showFilters;
   // A category, search or filter narrows the shop; once its matches run out, the rest of the shop follows below.
   const narrowed = !!(committed.category || committed.q || n > 0);
 
   const clearFilters = () => onChangeNow({ ...CLEAR_PATCH });
   const removeChip = (c) => onChangeNow(c.patch);
-  const totalLabel = loading && !items.length ? "Loading…" : `${total.toLocaleString("en-IN")} ${total === 1 ? "result" : "results"}`;
+  const totalLabel = loading && !items.length ? "Loading…" : `${total.toLocaleString()} ${total === 1 ? "result" : "results"}`;
 
   if (notFound) {
     return (
@@ -205,7 +208,7 @@ export default function Listing() {
           <h1 className="text-[26px] font-extrabold leading-9 tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-10">{title}</h1>
           <p className="mt-0.5 text-body text-ink-muted" aria-live="polite">{totalLabel}</p>
         </div>
-        {desktop && sortSelect}
+        {desktop && !nothing && sortSelect}
       </header>
 
       <Subcategories items={children} buildHref={categoryLink} />
@@ -215,7 +218,7 @@ export default function Listing() {
         Tablet / phone: a sticky bar right under the navbar (Filter left, Sort right; tablets also get search in the middle)
         that follows the navbar as it hides and shows, so filter + sort never scroll out of reach.
       */}
-      <div className={desktop && !chips.length ? "hidden" : "mb-4"}>
+      <div className={nothing || (desktop && !chips.length) ? "hidden" : "mb-4"}>
         <div className="sticky z-30 -mx-4 flex items-center gap-x-3 border-y border-border bg-bg/95 px-4 py-2.5 backdrop-blur transition-[top] duration-300 ease-ls-out md:-mx-6 md:px-6 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-3 lg:backdrop-blur-none" style={{ top: "var(--ls-sticky-top, 0px)" }}>
           {filterable && !desktop && (
             <Button variant="secondary" size="md" icon={FunnelSimple} onClick={() => setSheet(true)} aria-haspopup="dialog" className="shrink-0">
@@ -229,8 +232,8 @@ export default function Listing() {
         {!desktop && chips.length > 0 && <div className="pt-3"><ActiveFilters chips={chips} onRemove={removeChip} onClear={clearFilters} /></div>}
       </div>
 
-      <div className={filterable ? "lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[270px_minmax(0,1fr)] xl:gap-12" : ""}>
-        {desktop && filterable && (
+      <div className={showFilters ? "lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[270px_minmax(0,1fr)] xl:gap-12" : ""}>
+        {side && (
           <aside ref={aside} aria-label="Filters" style={{ top: "calc(var(--ls-sticky-top, 0px) + 1rem)", maxHeight: "calc(100dvh - var(--ls-sticky-top, 0px) - 2rem)" }} className={`no-scrollbar sticky self-start overflow-y-auto pr-3 transition-[top] duration-300 ease-ls-out ${tall ? "overscroll-contain" : ""}`}>
             <FilterPanel layout="sidebar" filters={committed} facets={facets} total={total} onApply={applyAll} money={money} categoryInfo={info} categoryHref={categoryLink} loading={loading} />
           </aside>
