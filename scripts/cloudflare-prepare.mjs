@@ -1,6 +1,7 @@
 // Runs after `vite build`, before `wrangler deploy`. No dependencies.
 //   node scripts/cloudflare-prepare.mjs <storefront|admin|site>
-// 1. drops dist/_redirects (Pages-style SPA rule; the Workers config already does the SPA fallback)
+// 1. strips the Pages-style SPA catch-all from dist/_redirects (the Workers config already does
+//    the SPA fallback) while keeping any real redirect rules the app ships
 // 2. points the security headers in dist/_headers at your domain (LOOQ_DOMAIN, default looqstore.com)
 // 3. lists files over Cloudflare's 25 MiB per-file limit in dist/.assetsignore so the deploy does not fail
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -18,7 +19,17 @@ if (!existsSync(dist)) {
 }
 const domain = (process.env.LOOQ_DOMAIN || "looqstore.com").trim();
 
-rmSync(join(dist, "_redirects"), { force: true });
+/* The SPA catch-all ("/* /index.html 200") must go: `assets.not_found_handling` in the Workers
+   config already serves the fallback, and leaving the rule in makes every unknown path a 200
+   instead of a 404. Real rules — e.g. /pricing -> /#pricing — are kept. */
+const redirects = join(dist, "_redirects");
+if (existsSync(redirects)) {
+  const kept = readFileSync(redirects, "utf8").split(/\r?\n/)
+    .filter((l) => !/^\s*\/\*\s+\/index\.html\b/.test(l));
+  const hasRule = kept.some((l) => l.trim() && !l.trim().startsWith("#"));
+  if (hasRule) writeFileSync(redirects, `${kept.join("\n").trimEnd()}\n`);
+  else rmSync(redirects, { force: true });
+}
 
 const headers = join(dist, "_headers");
 if (existsSync(headers)) {
