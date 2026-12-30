@@ -21,9 +21,9 @@ const f = (key: string, label: string, level: SchemaField["level"], kind: Schema
   ({ key, label, level, kind, required, hint, synonyms });
 
 export const SCHEMA_FIELDS: SchemaField[] = [
-  f("handle", "Product ID", "product", "text", true, "A code that is different for every product, like an item code. Rows with the same ID are sizes or colours of one product", ["handle", "slug", "productid", "productcode", "itemid", "id", "urlkey", "permalink", "externalid"]),
+  f("handle", "Product ID", "product", "text", false, "A code that is different for every product, like an item code. Rows with the same ID are sizes or colours of one product", ["handle", "slug", "productid", "productcode", "itemid", "id", "urlkey", "permalink", "externalid"]),
   f("title", "Title", "product", "text", true, "Product name", ["title", "name", "productname", "producttitle", "itemname", "product"]),
-  f("category", "Category", "product", "list", true, "Category or path like Electronics > Phones > Android", ["category", "categories", "categorypath", "department", "productcategory", "type", "categoryname", "cat"]),
+  f("category", "Category", "product", "list", false, "Category or path like Electronics > Phones > Android", ["category", "categories", "categorypath", "department", "productcategory", "type", "categoryname", "cat"]),
   f("price", "Price", "variant", "number", true, "Selling price of the variant", ["price", "sellingprice", "saleprice", "variantprice", "amount", "offerprice", "cost", "rate", "unitprice", "priceinr", "priceusd"]),
   f("subtitle", "Subtitle", "product", "text", false, "Short tagline", ["subtitle", "tagline", "subheading"]),
   f("short_description", "Short description", "product", "text", false, "One-line summary", ["shortdescription", "summary", "shortdesc", "highlights", "blurb", "excerpt"]),
@@ -61,6 +61,9 @@ export const SCHEMA_FIELDS: SchemaField[] = [
   f("option3_name", "Option 3 name", "variant", "text", false, "", ["option3name"]),
   f("option3_value", "Option 3 value", "variant", "text", false, "", ["option3value", "option3val", "variantoption3"]),
 ];
+
+/** Optional, but a wrong guess does damage (a wrong Product ID merges products), so a guess must be sure to be applied unasked. */
+const CONFIDENT_ONLY = new Set(["handle", "category"]);
 
 export const SCHEMA_BY_KEY: Record<string, SchemaField> = Object.fromEntries(SCHEMA_FIELDS.map((x) => [x.key, x]));
 export const REQUIRED_KEYS = SCHEMA_FIELDS.filter((x) => x.required).map((x) => x.key);
@@ -100,7 +103,7 @@ export interface MappingSuggestionResult {
   suggestions: MappingSuggestion[];
   unusedHeaders: string[];
   missingRequired: string[];
-  /** every required field mapped with confidence >= 0.85 */
+  /** every required field mapped, and those plus any Product ID / Category guess have confidence >= 0.85 */
   autoConfirmable: boolean;
 }
 
@@ -182,7 +185,8 @@ export function suggestMapping(headers: string[], rows: string[][] = []): Mappin
   });
   const unusedHeaders = clean.filter((h, i) => h && !headerTaken.has(i) && !/^attr:/i.test(h));
   const missingRequired = suggestions.filter((s) => SCHEMA_BY_KEY[s.field].required && !s.header).map((s) => s.field);
-  const autoConfirmable = missingRequired.length === 0 && suggestions.filter((s) => SCHEMA_BY_KEY[s.field].required).every((s) => s.confidence >= 0.85);
+  const autoConfirmable = missingRequired.length === 0
+    && suggestions.filter((s) => SCHEMA_BY_KEY[s.field].required || (CONFIDENT_ONLY.has(s.field) && s.header)).every((s) => s.confidence >= 0.85);
   return { suggestions, unusedHeaders, missingRequired, autoConfirmable };
 }
 
@@ -205,6 +209,7 @@ export function mapFromSuggestions(headers: string[], res: MappingSuggestionResu
 /**
  * Rewrite a raw grid (row 0 = headers) into canonical headers using the map. Unmapped/ignored columns are dropped;
  * `custom` headers become `attr:<header>`; headers already starting with `attr:` are kept.
+ * The parser needs a `category` column, so a sheet without one gets "Uncategorized" filled in.
  * Row positions are preserved so validation can still say "row 14".
  */
 export function applyMapping(grid: string[][], map: ColumnMap): string[][] {
@@ -222,7 +227,10 @@ export function applyMapping(grid: string[][], map: ColumnMap): string[][] {
     if (/^attr:/i.test(h)) pick.push({ out: h, idx });
     else if (map.custom.includes(h)) pick.push({ out: `attr:${h}`, idx });
   });
-  return grid.map((row, r) => (r === 0 ? pick.map((p) => p.out) : pick.map((p) => String(row[p.idx] ?? ""))));
+  const out = grid.map((row, r) => (r === 0 ? pick.map((p) => p.out) : pick.map((p) => String(row[p.idx] ?? ""))));
+  if (pick.some((p) => p.out === "category")) return out;
+  // blank rows stay blank, so the parser keeps skipping them
+  return out.map((row, r) => [...row, r === 0 ? "category" : row.some((c) => c.trim()) ? "Uncategorized" : ""]);
 }
 
 export type MappingIssueCode = "required_unmapped" | "mapped_column_removed" | "new_column" | "low_confidence" | "no_mapping_saved" | "row_issue";
