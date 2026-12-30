@@ -67,6 +67,8 @@ function GoogleConnectCard({ gs, auth, sheetUrl, connecting, picking, disconnect
  * "Connect your data" form: pick a source, give us a link (or Medusa URL + publishable key), we store it and read it.
  * PUT /api/admin/source/config { kind, sheetUrl?, fileUrl?, medusa?, productsTab? } then POST /api/admin/source/validate.
  */
+const LOCALHOST = /^http:\/\/localhost(:\d+)?(\/|$)/i;
+
 export default function SourceConnect({ currentKind, connection, onConnected, onChanged, compact = false, submitLabel = "Connect & check" }) {
   const [state, setState] = useState("loading"); // loading | ready | unsupported
   const [kind, setKind] = useState(KIND_FROM_INFO[currentKind] || "gsheet");
@@ -106,10 +108,20 @@ export default function SourceConnect({ currentKind, connection, onConnected, on
   }, []);
   const svcEmail = svc || gs.serviceAccountEmail || connection?.serviceAccountEmail || connection?.["Service account"] || "";
 
-  /** After a source was saved (link or Google pick): read it once and hand over to the next step. */
+  /**
+   * After a source was saved (link or Google pick): read it once and tell the parent how it went.
+   * `onConnected(report, kind, error)`: `error` is set when the source was saved but could not be read.
+   */
   const finish = async (k) => {
     try {
       const report = await api.validateSource();
+      // the server answers 200 even when it could not open the source: the failure is inside the report
+      const failed = report?.issues?.find((i) => i.code === "source_error");
+      if (failed) {
+        setNote(`Saved, but we couldn't read it: ${failed.message}`);
+        onConnected?.(report, k, new Error(failed.message));
+        return;
+      }
       toast.success("Connected — we read your data.");
       onConnected?.(report, k);
     } catch (err) {
@@ -174,11 +186,14 @@ export default function SourceConnect({ currentKind, connection, onConnected, on
 
   const submit = async (e) => {
     e?.preventDefault();
+    e?.stopPropagation(); // never submit a surrounding form: the parent decides what happens next, from onConnected
     const er = {};
     if (kind === "gsheet" && !SHEET_RE.test(f.sheetUrl.trim())) er.sheetUrl = "Paste the full link of your Google Sheet (docs.google.com/spreadsheets/d/…).";
-    if ((kind === "excel" || kind === "csv") && !isHttpsUrl(f.fileUrl)) er.fileUrl = "Paste a direct link to your file starting with https://";
+    // http://localhost is allowed for the same reason it is for Medusa below: the API accepts it in
+    // development, so without this a file source cannot be connected from this admin while developing.
+    if ((kind === "excel" || kind === "csv") && !isHttpsUrl(f.fileUrl) && !LOCALHOST.test(f.fileUrl.trim())) er.fileUrl = "Paste a direct link to your file starting with https://";
     if (kind === "medusa") {
-      if (!isHttpsUrl(f.baseUrl) && !/^http:\/\/localhost(:\d+)?/i.test(f.baseUrl.trim())) er.baseUrl = "Enter your Medusa address, e.g. https://shop.example.com";
+      if (!isHttpsUrl(f.baseUrl) && !LOCALHOST.test(f.baseUrl.trim())) er.baseUrl = "Enter your Medusa address, e.g. https://shop.example.com";
       if (!f.publishableKey.trim()) er.publishableKey = "Enter the publishable API key.";
     }
     setErrors(er);
