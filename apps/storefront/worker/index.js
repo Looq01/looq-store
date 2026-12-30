@@ -1,11 +1,12 @@
 /**
  * Worker in front of the storefront's static assets (wrangler.jsonc: run_worker_first for everything but /assets/*).
- * It gives each shop's pages their own title, meta, JSON-LD, visible HTML, robots.txt, sitemap.xml and real 404s, so search
- * engines can read them without JavaScript. Anything that goes wrong serves the plain SPA shell, as before. Never a 500.
+ * It gives each shop's pages their own title, meta, JSON-LD, visible HTML, robots.txt, sitemap.xml, favicon.ico and real 404s,
+ * so search engines can read them without JavaScript. Anything that goes wrong serves the plain SPA shell, as before. Never a 500.
  */
 import { apiClient } from "./api.js";
 import { robots, sitemap } from "./crawl.js";
-import { buildPage, notFoundPage } from "./pages.js";
+import { favicon } from "./favicon.js";
+import { buildPage, notFoundPage, pageNumber } from "./pages.js";
 import { isApiPath, isNoindexPath, matchRoute } from "./routes.js";
 
 const HTML_TTL = 60;
@@ -16,8 +17,8 @@ const BROWSER_CACHE = "public, max-age=0, must-revalidate";
 /** The built index.html (with the _headers security headers), fetched without the visitor's conditional headers. */
 const shell = (env, url) => env.ASSETS.fetch(new Request(new URL("/", url), { headers: { accept: "text/html" } }));
 
-/** Cache key = host + path (+ deployed version, so a deploy never serves HTML pointing at old bundles). Query strings are ignored. */
-const cacheKey = (env, url, path) => new Request(`https://${url.host}${path}?v=${env.CF_VERSION_METADATA?.id || "dev"}`);
+/** Cache key = host + path (+ deployed version, so a deploy never serves HTML pointing at old bundles). Of the query only ?page counts. */
+const cacheKey = (env, url, path, page = 1) => new Request(`https://${url.host}${path}?v=${env.CF_VERSION_METADATA?.id || "dev"}${page > 1 ? `&page=${page}` : ""}`);
 
 async function cached(key) {
   try { return await caches.default.match(key); } catch { return undefined; }
@@ -44,6 +45,8 @@ function rewrite(base, out) {
   let rewriter = new HTMLRewriter()
     .on("head > title", { element: (e) => { e.remove(); } })
     .on('head > meta[name="description"]', { element: (e) => { e.remove(); } })
+    // the shop's own icon (favicon.js), also for crawlers; the app swaps in the same one once it loads
+    .on('head > link[rel="icon"]', { element: (e) => { e.setAttribute("href", "/favicon.ico"); e.removeAttribute("type"); } })
     .on("head", { element: (e) => { e.append(out.head, { html: true }); } });
   if (out.body) {
     rewriter = rewriter
@@ -73,6 +76,8 @@ async function respond(request, env, ctx, url, path) {
     host: url.host,
     origin: `https://${url.host}`,
     demo: url.hostname.split(".")[0] === "demo",
+    search: url.searchParams,
+    platformDomain: env.PLATFORM_DOMAIN || "looqstore.com",
     api: apiClient(env, request, url.host, path === "/sitemap.xml" ? 12_000 : 4000),
   };
 
@@ -86,19 +91,27 @@ async function respond(request, env, ctx, url, path) {
     return out.response;
   }
 
+  if (path === "/favicon.ico") return favicon(shopCtx, env, url);
+
   const route = matchRoute(path);
   if (!route) return other(request, env, url);
 
   const cacheable = CACHEABLE.has(route.name);
-  const key = cacheable ? cacheKey(env, url, path) : null;
+  const key = cacheable ? cacheKey(env, url, path, pageNumber(url.searchParams, route)) : null;
   if (cacheable) {
     const hit = await cached(key);
     if (hit) return fromCache(hit, BROWSER_CACHE);
   }
   const out = await buildPage(shopCtx, route);
-  if (out.kind === "fallback") return env.ASSETS.fetch(request);
+  if (out.kind === "fallback") {
+    const plain = await env.ASSETS.fetch(request);
+    if (!out.noindex) return plain;
+    const res = new Response(plain.body, plain); // a sample shop stays out of search even when a later API call fails
+    res.headers.set("x-robots-tag", "noindex");
+    return res;
+  }
   const res = rewrite(await shell(env, url), out);
-  if (cacheable && out.kind === "ok") store(ctx, key, res.clone(), HTML_TTL);
+  if (cacheable && out.kind === "ok" && !out.partial) store(ctx, key, res.clone(), HTML_TTL);
   return res;
 }
 

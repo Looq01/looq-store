@@ -1,5 +1,8 @@
-/** Mirrors the route table in src/App.jsx. A new route added there MUST be added here, or it answers 404. */
-const PRIVATE = { cart: "Your bag", checkout: "Checkout", o: "Order summary", track: "Track order", account: "Your account", wishlist: "Wishlist", login: "Sign in", signup: "Create account", verify: "Verify your email", forgot: "Forgot password", reset: "Reset password", search: "Search" };
+/**
+ * Mirrors the route table in src/App.jsx. A new route added there MUST be added here, or it answers 404.
+ * The titles are each page's usePageTitle() text, so the tab says the same before and after React loads.
+ */
+const PRIVATE = { cart: "Your cart", checkout: "Checkout", o: "Order summary", track: "Track your order", account: "My account", wishlist: "Wishlist", login: "Log in", signup: "Create account", verify: "Verify email", forgot: "Forgot password", reset: "Reset password", search: "Search" };
 
 /** Paths that belong to the API Worker (its routes win in production): never touched here. */
 export const isApiPath = (p) => /^\/(api|store|webhooks|mcp)(\/|$)/.test(p) || p === "/img" || p === "/ads.txt";
@@ -19,7 +22,8 @@ export function matchRoute(pathname) {
   if (head === "product" && rest.length === 1) return { name: "product", handle: rest[0] };
   if (head === "p" && rest.length === 1) return { name: "static", key: rest[0] };
   if (Object.prototype.hasOwnProperty.call(PRIVATE, head) && !rest.length) return { name: "private", title: PRIVATE[head] };
-  if (head === "order" && (rest.length === 1 || (rest.length === 2 && rest[1].toLowerCase() === "confirmed"))) return { name: "private", title: "Your order" };
+  if (head === "order" && rest.length === 1) return { name: "private", title: "Order status" };
+  if (head === "order" && rest.length === 2 && rest[1].toLowerCase() === "confirmed") return { name: "private", title: "Order confirmed" };
   if (head === "auth" && rest.length === 1 && rest[0].toLowerCase() === "callback") return { name: "private", title: "Signing you in" };
   return null;
 }

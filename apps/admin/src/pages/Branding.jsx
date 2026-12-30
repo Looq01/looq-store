@@ -28,6 +28,7 @@ const toPayload = (d) => {
     faviconUrl: d.faviconUrl,
     accent: d.accent,
     theme: d.theme,
+    ...(d.seo ? { seo: { homeTitle: (d.seo.homeTitle || "").trim(), homeDescription: (d.seo.homeDescription || "").trim() } } : {}),
     contact: d.contact,
     // the server only takes https links: upgrade a typed http:// one
     social: Object.fromEntries(Object.entries(d.social || {}).map(([k, v]) => [k, typeof v === "string" ? v.trim().replace(/^http:\/\//i, "https://") : v])),

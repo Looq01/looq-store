@@ -80,6 +80,16 @@ export default function BrandingTab({ draft, set, setIn }) {
           </div>
         </Card>
 
+        {/* only once the server stores these two fields (config.seo): an input that silently forgets would be worse than none */}
+        {draft.seo && (
+          <Card title="Google search result" description="The title and short description of your home page in search results. Leave a box empty and we write it from your shop name and categories.">
+            <div className="flex flex-col gap-4">
+              <Input label="Home page title" hint={`${(draft.seo.homeTitle || "").length} of 60 characters`} value={draft.seo.homeTitle || ""} onChange={(e) => setIn("seo", { homeTitle: e.target.value })} maxLength={60} />
+              <Input label="Home page description" hint={`${(draft.seo.homeDescription || "").length} of 160 characters`} value={draft.seo.homeDescription || ""} onChange={(e) => setIn("seo", { homeDescription: e.target.value })} maxLength={160} />
+            </div>
+          </Card>
+        )}
+
         <Card title="Ready-made looks" description="Pick a look for your whole shop in one tap. You can still change the colour, background, fonts and corners below.">
           <div role="radiogroup" aria-label="Ready-made looks" className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
             {THEME_PRESETS.map((p) => {

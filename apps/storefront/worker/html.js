@@ -56,6 +56,14 @@ export const para = (text) => (text ? `<p style="white-space:pre-line;margin:.5r
 export const page = (parts) =>
   `<div data-ssr style="max-width:72rem;margin:0 auto;padding:1.5rem 1rem;font-family:Inter,system-ui,sans-serif;line-height:1.5;color:#111;background:#fff">${parts.filter(Boolean).join("\n")}</div>`;
 
+/** Previous / next links of a paginated listing. Page 1 is the plain path: it has no ?page. */
+export function pager(path, page, pages) {
+  if (pages < 2) return "";
+  const href = (n) => (n === 1 ? path : `${path}?page=${n}`);
+  const a = (n, rel, label) => `<a href="${esc(href(n))}" rel="${rel}" style="${A}">${label}</a>`;
+  return `<nav aria-label="Pagination" style="display:flex;flex-wrap:wrap;gap:1rem;margin:1.5rem 0">${page > 1 ? a(page - 1, "prev", "Previous page") : ""}<span>Page ${page} of ${pages}</span>${page < pages ? a(page + 1, "next", "Next page") : ""}</nav>`;
+}
+
 export const breadcrumbNav = (items) =>
   `<nav aria-label="Breadcrumb"><ol style="display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0 0 1rem">${items
     .map((c, i) => `<li>${i ? "› " : ""}${c.href ? link(c.href, c.name) : `<span aria-current="page">${esc(c.name)}</span>`}</li>`)
@@ -80,23 +88,28 @@ const hrefOk = (s) => /^(https?:|mailto:|tel:)/i.test(s) || (s.startsWith("/") &
 export function markdownHtml(md, vars) {
   const values = [];
   const lines = [];
-  for (const line of String(md ?? "").replace(/[\u0001\u0002]/g, "").replace(/\r\n?/g, "\n").split("\n")) {
+  for (const line of String(md ?? "").replace(/[\uE000\uE001]/g, "").replace(/\r\n?/g, "\n").split("\n")) {
     let total = 0, empty = 0;
     const text = line.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, k) => {
       total += 1;
       const v = Object.prototype.hasOwnProperty.call(vars, k.toLowerCase()) ? String(vars[k.toLowerCase()] ?? "").trim() : "";
       if (!v) { empty += 1; return ""; }
       values.push(v);
-      return `\u0001${values.length - 1}\u0002`;
+      return `\uE000${values.length - 1}\uE001`;
     });
     if (total > 0 && empty === total) continue;
-    lines.push(text);
+    // as fillPage (lib/markdown.jsx): an empty field must not leave its comma behind
+    lines.push(total > 0 ? text.replace(/(?:,\s*)+$/, "").replace(/,\s*,/g, ",") : text);
   }
-  const fill = (s) => s.replace(/\u0001(\d+)\u0002/g, (_, i) => values[Number(i)] ?? "");
+  const fill = (s, f = (v) => v) => s.replace(/\uE000(\d+)\uE001/g, (_, i) => f(values[Number(i)] ?? ""));
   const inline = (s) => {
     let out = "", last = 0;
     const re = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
-    const plain = (t) => esc(fill(t.replace(/\\([\\`*_{}[\]()#+\-.!<>|~])/g, "$1"))).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    // bold and italic are read before the shop's values go in, so a value is never read as Markdown
+    const plain = (t) => fill(esc(t.replace(/\\([\\`*_{}[\]()#+\-.!<>|~])/g, "$1"))
+      .replace(/(\*\*|__)(?!\s)(.+?)(?<!\s)\1/g, "<strong>$2</strong>")
+      .replace(/\*(?![\s*])([^*]+?)(?<!\s)\*/g, "<em>$1</em>")
+      .replace(/(?<![A-Za-z0-9])_(?![\s_])([^_]+?)(?<!\s)_(?![A-Za-z0-9])/g, "<em>$1</em>"), esc);
     for (let m; (m = re.exec(s)); last = re.lastIndex) {
       const href = fill(m[2]).trim();
       out += plain(s.slice(last, m.index)) + (hrefOk(href) ? `<a href="${esc(href)}" rel="nofollow" style="${A}">${plain(m[1])}</a>` : plain(m[1]));
