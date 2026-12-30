@@ -25,9 +25,10 @@ const clearCache = () => cache.clear();
 const fresh = (key, facets) => ({ key, items: [], total: 0, nextCursor: null, facets, status: "loading", loadingMore: false, moreError: null, error: null });
 const fromCache = (key, e) => (e ? { key, items: e.items, total: e.total, nextCursor: e.nextCursor, facets: e.facets, status: "ready", loadingMore: false, moreError: null, error: null } : null);
 
-/** First page request for a listing (also used to prefetch on hover). */
-export const firstPageRequest = (query, limit = PAGE_SIZE, signal) => api.products({ ...query, limit, facets: 1 }, signal ? { signal } : undefined);
-export const listingCacheKey = (query, limit = PAGE_SIZE) => queryKey({ ...query, limit });
+const startAt = (page) => (page > 1 ? page : undefined);
+/** First request for a listing (also used to prefetch on hover). `page` is where the list starts: ?page=N in the URL. */
+export const firstPageRequest = (query, limit = PAGE_SIZE, signal, page = 1) => api.products({ ...query, limit, page: startAt(page), facets: 1 }, signal ? { signal } : undefined);
+export const listingCacheKey = (query, limit = PAGE_SIZE, page = 1) => queryKey({ ...query, limit, page: startAt(page) });
 export function warmListing(query, limit = PAGE_SIZE) {
   const key = listingCacheKey(query, limit);
   if (cache.has(key)) return;
@@ -39,10 +40,10 @@ export function warmListing(query, limit = PAGE_SIZE) {
 /**
  * Cursor-paginated product list for infinite scroll. `query` = plain api.products params (no cursor/limit/facets).
  * Keeps every fetched page in memory (the grid windows what it renders). `targetCount` re-fetches pages until that many items exist
- * (scroll restoration after a reload).
+ * (scroll restoration after a reload). `page` > 1 starts the list at that page; the cursor carries on from there.
  */
-export default function useInfiniteProducts(query, { limit = PAGE_SIZE, targetCount = 0 } = {}) {
-  const key = listingCacheKey(query, limit);
+export default function useInfiniteProducts(query, { limit = PAGE_SIZE, targetCount = 0, page = 1 } = {}) {
+  const key = listingCacheKey(query, limit, page);
   const queryRef = useRef(query);
   queryRef.current = query;
 
@@ -63,7 +64,7 @@ export default function useInfiniteProducts(query, { limit = PAGE_SIZE, targetCo
     ctrl.current = c;
     moreInflight.current = false;
     setS((p) => (p.key === key ? { ...p, status: "loading", error: null } : fresh(key, p.facets)));
-    firstPageRequest(queryRef.current, limit, c.signal).then((r) => {
+    firstPageRequest(queryRef.current, limit, c.signal, page).then((r) => {
       if (c.signal.aborted) return;
       const next = { key, items: r.items || [], total: r.total ?? 0, nextCursor: r.nextCursor ?? null, facets: r.facets, status: "ready", loadingMore: false, moreError: null, error: null };
       persist(next);
@@ -115,7 +116,7 @@ export default function useInfiniteProducts(query, { limit = PAGE_SIZE, targetCo
     clearCache();
     const st = stateRef.current;
     if (st.status !== "ready" || st.items.length > limit * 2) return;
-    firstPageRequest(queryRef.current, limit).then((r) => {
+    firstPageRequest(queryRef.current, limit, undefined, page).then((r) => {
       setS((p) => (p.key === key && p.items.length <= limit * 2 ? { ...p, items: r.items || [], total: r.total ?? 0, nextCursor: r.nextCursor ?? null, facets: r.facets || p.facets } : p));
     }).catch(() => {});
   }), [key, limit]);

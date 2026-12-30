@@ -64,6 +64,19 @@ export function paramsFromFilters(f, { withCategory = false } = {}) {
   return sp;
 }
 
+/**
+ * The ?page=N a listing URL starts at, by the rule of pageNumber() in worker/pages.js: a sorted or filtered URL (and a junk
+ * value) is page 1. `onCategoryPath`: on /c/... the category comes from the path, so ?category= is not a filter there.
+ */
+export function pageFromParams(sp, { onCategoryPath = false } = {}) {
+  if (paramsFromFilters(filtersFromParams(sp), { withCategory: !onCategoryPath }).toString()) return 1;
+  const raw = sp.get("page") || "";
+  return /^[1-9]\d{0,5}$/.test(raw) ? Number(raw) : 1;
+}
+
+/** Page 1 is the plain path: it has no ?page. */
+export const pageHref = (path, page) => (page > 1 ? `${path}?page=${page}` : path);
+
 /** Number of active facet filters (not counting q / category / sort). */
 export function activeFilterCount(f) {
   let n = f.brand.length + f.color.length + f.size.length + f.tag.length + Object.values(f.attrs).reduce((t, v) => t + v.length, 0);

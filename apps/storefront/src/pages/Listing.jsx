@@ -2,13 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams, useSearchParams } from "react-router-dom";
 import { FunnelSimple, MagnifyingGlass, SquaresFour } from "@phosphor-icons/react";
 import { Button, EmptyState, Select } from "@looq-store/shared/ui";
-import useInfiniteProducts from "../hooks/useInfiniteProducts";
+import useInfiniteProducts, { PAGE_SIZE } from "../hooks/useInfiniteProducts";
 import { useCategoryInfo } from "../hooks/useCategoryTree";
 import useOverflowing from "../hooks/useOverflowing";
 import usePageTitle from "../hooks/usePageTitle";
 import useMediaQuery from "../hooks/useMediaQuery";
 import { useStore } from "../store/StoreProvider";
-import { CLEAR_PATCH, SORTS, activeFilterCount, categoryHref, filterChips, filtersFromParams, paramsFromFilters, toApiQuery } from "../lib/filters";
+import { CLEAR_PATCH, SORTS, activeFilterCount, categoryHref, filterChips, filtersFromParams, pageFromParams, paramsFromFilters, toApiQuery } from "../lib/filters";
 import { readScroll, saveScroll, scrollKey } from "../lib/scroll";
 import Container from "../components/Container";
 import Breadcrumb from "../components/Breadcrumb";
@@ -22,6 +22,8 @@ import ActiveFilters from "../filters/ActiveFilters";
 import SearchBox from "../components/SearchBox";
 import AdSlot from "../ads/AdSlot";
 import MoreProducts from "../components/MoreProducts";
+import Pager from "../components/Pager";
+import NotFound from "./NotFound";
 import { useAds } from "../ads/AdsProvider";
 
 /** Insert one in-feed ad after every `everyN` products (never as the last item). */
@@ -76,6 +78,10 @@ export default function Listing() {
   const isSearch = pathname === "/search";
   const pathCategory = pathname.startsWith("/c/") ? decodeURIComponent(splat).replace(/^\/+|\/+$/g, "") : "";
   const committed = useMemo(() => filtersFromParams(sp, pathCategory), [sp, pathCategory]);
+  // this list stays mounted while it animates out, already reading the next page's URL: it must not jump back to page 1 then
+  const startPage = useRef(1);
+  if (/^\/(shop|search|c)(\/|$)/i.test(pathname)) startPage.current = isSearch ? 1 : pageFromParams(sp, { onCategoryPath: pathname.startsWith("/c/") });
+  const page = startPage.current;
 
   /* ----- the URL is the only source of truth: filters change only when a navigation happens (Apply, chip, sort, category link) ----- */
   const lastNav = useRef(0);
@@ -86,11 +92,11 @@ export default function Listing() {
   }, [isSearch]);
   const go = useCallback((f) => {
     const url = urlFor(f);
-    if (url === `${pathname}${location.search}`) return; // nothing changed
+    if (url === `${pathname}${location.search}` || (page > 1 && url === urlFor(committed))) return; // nothing changed
     const replace = Date.now() - lastNav.current < 700; // rapid tweaks replace; discrete steps are history entries
     lastNav.current = Date.now();
     navigate(url, { replace });
-  }, [navigate, urlFor, pathname, location.search]);
+  }, [navigate, urlFor, pathname, location.search, page, committed]);
   const onChangeNow = useCallback((patch) => go({ ...committed, ...patch }), [go, committed]);
   const applyAll = useCallback((f) => go(f), [go]);
 
@@ -98,14 +104,23 @@ export default function Listing() {
   const query = useMemo(() => toApiQuery(committed), [committed]);
   const memoryKey = scrollKey(location);
   const saved = navType === "POP" ? readScroll(memoryKey) : null;
-  const { items, total, facets, loading, error, loadingMore, moreError, hasMore, loadMore, reload } = useInfiniteProducts(query, { targetCount: saved?.n || 0 });
+  const { items, total, facets, loading, error, loadingMore, moreError, hasMore, loadMore, reload } = useInfiniteProducts(query, { targetCount: saved?.n || 0, page });
   const { info, error: infoError } = useCategoryInfo(committed.category);
   const notFound = infoError?.status === 404 && !loading && items.length === 0;
   useEffect(() => { if (items.length) saveScroll(memoryKey, { n: items.length }); }, [items.length, memoryKey]);
 
   const catName = info?.category?.name || (committed.category ? committed.category.split("/").pop() : "");
   const title = isSearch ? (committed.q ? `Results for “${committed.q}”` : "Search") : committed.category ? catName : committed.q ? `Results for “${committed.q}”` : "All products";
-  usePageTitle(isSearch ? (committed.q ? `Search: ${committed.q}` : "Search") : catName || "Shop");
+  // the Worker serves only the plain list page by page: a sorted or filtered view has no pager
+  const paged = !isSearch && !paramsFromFilters(committed, { withCategory: !pathname.startsWith("/c/") }).toString();
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pagerPath = committed.category ? categoryHref(committed.category) : "/shop";
+  const pastEnd = page > 1 && !loading && !error && total > 0 && page > pages;
+  // worded as worker/pages.js words it, so the tab keeps the title the server sent
+  usePageTitle(
+    pastEnd ? "Page not found" : isSearch ? (committed.q ? `Search: ${committed.q}` : "Search") : [catName || "Shop", page > 1 ? `Page ${page}` : ""].filter(Boolean).join(" — "),
+    (!committed.category || isSearch || !!info || !!infoError) && (page === 1 || !loading),
+  );
 
   /* ----- links that keep the shopper's context when changing category ----- */
   const categoryLink = useCallback((handle) => {
@@ -161,6 +176,8 @@ export default function Listing() {
   const removeChip = (c) => onChangeNow(c.patch);
   const totalLabel = loading && !items.length ? "Loading…" : `${total.toLocaleString()} ${total === 1 ? "result" : "results"}`;
 
+  if (pastEnd) return <NotFound />;
+
   if (notFound) {
     return (
       <Container className="py-10">
@@ -195,6 +212,7 @@ export default function Listing() {
               <Button variant="secondary" onClick={loadMore}>Try again</Button>
             </div>
           )}
+          {paged && <Pager path={pagerPath} page={page} pages={pages} className="mt-10" />}
           {!hasMore && !loadingMore && !moreError && (narrowed
             ? <MoreProducts exclude={items} side={side} />
             : <p className="mt-10 text-center text-label text-ink-muted" role="status">That's everything in the shop for now.</p>)}
@@ -242,6 +260,7 @@ export default function Listing() {
         )}
         <div className="min-w-0">
           <AdSlot placement="listing.top" context={adContext} className="mb-5" />
+          {paged && page > 1 && items.length > 0 && <Pager top path={pagerPath} page={page} pages={pages} className="mb-5" />}
           {grid}
         </div>
       </div>
