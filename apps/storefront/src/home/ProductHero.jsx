@@ -29,7 +29,7 @@ function Tile({ product, big = false, priority, className = "" }) {
     <Link to={`/product/${encodeURIComponent(product.handle)}`}
       className={`group relative block min-h-0 overflow-hidden rounded-card bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${className}`}>
       <span className="absolute inset-0 block transition-transform duration-700 ease-ls-out group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none">
-        <StoreImg src={product.images[0]} alt="" ratio={null} priority={priority} maxWidth={big ? 800 : 480} sizes={big ? "(min-width:1024px) 33vw, 100vw" : "(min-width:1024px) 22vw, 50vw"} />
+        <StoreImg src={product.images[0]} alt={product.title} ratio={null} priority={priority} maxWidth={big ? 800 : 480} sizes={big ? "(min-width:1024px) 33vw, 100vw" : "(min-width:1024px) 22vw, 50vw"} />
       </span>
       {off > 0 && <span className="absolute left-2 top-2 rounded-pill bg-accent px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-accent-ink">{off}% off</span>}
       <span className={`absolute inset-x-2 bottom-2 block rounded-tile bg-surface/95 backdrop-blur ${big ? "px-4 py-3" : "px-2.5 py-1.5"}`}>
