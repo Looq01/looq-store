@@ -104,6 +104,35 @@ async function request(path, { method = "GET", json, raw, headers = {}, auth = t
   try { return await res.json(); } catch { return null; }
 }
 
+/** Raw-body PUT that can report upload progress (fetch can't). Same session rules and error shape as request(). */
+function putWithProgress(path, blob, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", `${API_BASE}${path}`);
+    const mode = session.mode();
+    if (mode === "bearer") x.setRequestHeader("Authorization", `Bearer ${session.token()}`);
+    else if (mode === "cookie") {
+      x.withCredentials = true;
+      if (csrf) x.setRequestHeader("X-CSRF-Token", csrf);
+    }
+    x.setRequestHeader("Accept", "application/json");
+    x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.timeout = 120000;
+    x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
+    x.onload = () => {
+      let body = null;
+      try { body = JSON.parse(x.responseText); } catch { /* not json */ }
+      if (x.status >= 200 && x.status < 300) return resolve(body);
+      if (x.status === 401 && mode !== "none") onUnauthorized();
+      const err = body?.error || {};
+      logFailure("PUT", path, x.status, err.code);
+      reject(new ApiError(x.status, err.code || "error", err.message || httpMessage(x.status), err.details));
+    };
+    x.onerror = x.ontimeout = () => reject(new ApiError(0, "network", "The upload was interrupted. Check your connection and try again."));
+    x.send(blob);
+  });
+}
+
 const qs = (params = {}) => {
   const p = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") p.set(k, String(v)); });
@@ -151,6 +180,19 @@ export const api = {
   googleSheetsPicker: () => request("/api/admin/google/sheets/picker"),
   googleSheetsSelect: (spreadsheetId, name) => request("/api/admin/google/sheets/select", { method: "POST", json: { spreadsheetId, name } }),
   googleSheetsDisconnect: () => request("/api/admin/google/sheets/connection", { method: "DELETE" }),
+
+  /* ---- product photos: kept in the owner's Google Drive, never written into their sheet ---- */
+  images: () => request("/api/admin/images"),
+  /** Start (checks the Google connection, type, size, Drive space), then send the bytes. Resolves to the stored image. */
+  uploadImage: async (blob, name, onProgress) => {
+    const { uploadId } = await request("/api/admin/images/uploads", { method: "POST", json: { name, type: blob.type, size: blob.size } });
+    return (await putWithProgress(`/api/admin/images/uploads/${enc(uploadId)}`, blob, onProgress)).image;
+  },
+  deleteImage: (imageId) => request(`/api/admin/images/${enc(imageId)}`, { method: "DELETE" }),
+  productImages: (id) => request(`/api/admin/products/${enc(id)}/images`),
+  /** `option` = { name, value } for the photo of one option value; null for a photo of the product. */
+  attachImage: (id, imageId, option) => request(`/api/admin/products/${enc(id)}/images`, { method: "POST", json: { imageId, ...(option ? { option } : {}) } }),
+  detachImage: (id, imageId, option) => request(`/api/admin/products/${enc(id)}/images/${enc(imageId)}${qs({ option: option?.name, value: option?.value })}`, { method: "DELETE" }),
 
   /* ---- column mapping ---- */
   mapping: (signal) => request("/api/admin/source/mapping", { signal }),

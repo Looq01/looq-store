@@ -8,6 +8,7 @@ import { errMsg } from "../lib/util";
 import { useAssistantApplier, useAssistantContext } from "../assistant";
 import { productFormReducers } from "../assistant/reducers";
 import { Drawer, MiniInput, Notice, Pill, Segmented, StatusPill, Thumb } from "./common";
+import ProductPhotos from "./ProductPhotos";
 
 const STATUS_OPTS = [
   { value: "active", label: "Active" },
@@ -197,7 +198,7 @@ function CatalogFacts({ product }) {
   );
 }
 
-export default function ProductDrawer({ open, product, isNew, onClose, onSaved, onDeleted, onStock, onSponsored }) {
+export default function ProductDrawer({ open, product, isNew, onClose, onSaved, onDeleted, onStock, onSponsored, onPhotos }) {
   const { info } = useAdmin();
   const caps = info?.capabilities || {};
   const ro = !caps.catalogEdit;
@@ -288,8 +289,14 @@ export default function ProductDrawer({ open, product, isNew, onClose, onSaved, 
         <div className="flex flex-col gap-4">
           {ro && (
             <Notice tone="info" title={`Products come from ${info?.label || "your source"} — edit them there`}>
-              Changes appear here automatically.{caps.write ? " You can still adjust stock per variant." : ""}
+              Changes appear here automatically. You can add photos here{caps.write ? " and adjust stock per variant" : ""}.
             </Notice>
+          )}
+
+          {!isNew && product && (
+            <Section title="Photos" hint="Added here, kept in your Google Drive. Your sheet is not changed.">
+              <ProductPhotos key={product.id} product={product} onChanged={onPhotos} />
+            </Section>
           )}
 
           <Section title="Basics">
@@ -330,7 +337,8 @@ export default function ProductDrawer({ open, product, isNew, onClose, onSaved, 
             </div>
           </Section>
 
-          <Section title="Images">
+          {!ro && (
+          <Section title="Image links">
             <div className="flex flex-col gap-2">
               {f.images.length === 0 && <p className="text-body text-ink-muted">No images.</p>}
               {f.images.map((url, i) => (
@@ -343,6 +351,7 @@ export default function ProductDrawer({ open, product, isNew, onClose, onSaved, 
               {!ro && <Button size="sm" variant="secondary" icon={Plus} className="self-start" onClick={() => setF((s) => ({ ...s, images: [...s.images, ""] }))}>Add image URL</Button>}
             </div>
           </Section>
+          )}
 
           <Section title="Options" hint="e.g. Size → S, M, L · Colour → Black, White">
             {f.options.length === 0 && <p className="text-body text-ink-muted">No options (single-variant product).</p>}

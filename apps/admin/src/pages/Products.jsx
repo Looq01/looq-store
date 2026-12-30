@@ -80,6 +80,23 @@ export default function Products() {
 
   const close = () => setDrawer((d) => ({ ...d, open: false }));
 
+  // Back from Google's consent screen, started from a product's photos: say how it went and reopen that product.
+  useEffect(() => {
+    const google = params.get("google");
+    const handle = params.get("photos");
+    if (!handle) return;
+    ["google", "reason", "photos"].forEach((k) => params.delete(k));
+    setParams(params, { replace: true });
+    if (google === "connected") toast.success("Google connected. You can add photos now.");
+    else if (google === "error") toast.error("Google wasn't connected. Try again and accept every permission shown.");
+    api.products({ q: handle.replace(/-/g, " "), limit: 60 })
+      .then((r) => {
+        const product = r?.items?.find((p) => p.handle === handle);
+        if (product) setDrawer({ open: true, product, isNew: false });
+      })
+      .catch(() => {});
+  }, [params, setParams]);
+
   const onStock = async (product, variant, change) => {
     const res = await api.adjustStock(product.id, { variantId: variant.id, ...change });
     let updated;
@@ -222,6 +239,7 @@ export default function Products() {
         onDeleted={() => { close(); list.reload(); }}
         onStock={onStock}
         onSponsored={onSponsored}
+        onPhotos={list.reload}
       />
     </>
   );
