@@ -1,0 +1,19 @@
+/* Admin-only brand colours.
+ *
+ * The admin is looqstore's own product, so it wears looqstore yellow. The storefront is the
+ * MERCHANT's shop and wears whatever colour they picked, which it sets by overriding --ls-accent
+ * at runtime. Those two must never be the same variable, or choosing a blue shop would turn the
+ * admin blue. Hence --ls-primary: it exists only here.
+ *
+ * Measured against #FFCC00: ink #111 is 12.49:1, white is 1.51:1. White on yellow is never used.
+ * Yellow as TEXT on white is also 1.51:1, so yellow text is always --ls-accent-strong (#8A6000,
+ * 5.59:1) instead.
+ */
+:root {
+  --ls-primary: #FFCC00;         /* primary fill: buttons, selected states */
+  --ls-primary-ink: #111111;     /* the only legible text colour on that fill */
+  --ls-primary-hover: #E6B800;   /* pressed / hover, ink still 10.09:1 */
+  --ls-primary-wash: #FFFBEB;    /* page background behind white cards */
+  --ls-primary-soft: #FFF4C2;    /* (restated: the shared default is bg-tile, for the storefront) */
+  --ls-skeleton: #DEDEDA;        /* bg-tile was almost invisible on white while loading */
+}

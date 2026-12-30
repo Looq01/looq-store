@@ -4,7 +4,7 @@ import Button from "./Button";
 export default function EmptyState({ icon: Icon = Tray, title, description, actionLabel, onAction, className = "", as: Heading = "h3" }) {
   return (
     <div className={`flex flex-col items-center justify-center gap-3 px-6 py-12 text-center font-inter ${className}`}>
-      <span className="grid h-16 w-16 place-items-center rounded-card bg-tile text-ink-muted" aria-hidden="true">
+      <span className="grid h-16 w-16 place-items-center rounded-card bg-primary-soft text-ink-muted" aria-hidden="true">
         <Icon size={28} />
       </span>
       <Heading className="max-w-full text-title text-ink line-clamp-2 break-words">{title}</Heading>

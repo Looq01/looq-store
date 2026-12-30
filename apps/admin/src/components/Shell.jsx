@@ -42,13 +42,17 @@ const SPRING = { type: "spring", stiffness: 420, damping: 36 };
 export function Brand({ className = "" }) {
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
-      <span className="grid h-9 w-9 place-items-center rounded-tile bg-ink" aria-hidden="true">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-tile bg-ink" aria-hidden="true">
         <span className="relative block h-4 w-4 rounded-full border-[3px] border-white">
           <span className="absolute -right-2 -top-2 h-2.5 w-2.5 rounded-full bg-accent" />
         </span>
       </span>
       <div className="leading-tight">
-        <p className="text-[1.0625rem] font-extrabold tracking-tight text-ink">looq<span className="text-accent-strong">.</span>admin</p>
+        {/* One word. "looq.admin" split the brand with a dot, which is the one thing this name must
+            never do - looqstore.com is a single word. "Admin" is a tag beside it, not part of it. */}
+        <p className="whitespace-nowrap text-[1.0625rem] font-extrabold tracking-tight text-ink">
+          looqstore<span className="ml-1.5 rounded-pill border border-ink/15 bg-surface px-1.5 py-0.5 align-middle text-caption font-bold uppercase tracking-wide text-ink">Admin</span>
+        </p>
         <p className="text-caption text-ink-muted">Store management</p>
       </div>
     </div>
@@ -59,8 +63,8 @@ function SideLink({ to, label, icon: Icon, end }) {
   return (
     <NavLink to={to} end={end} className="group relative rounded-tile outline-none focus-visible:ring-2 focus-visible:ring-ink">
       {({ isActive }) => (
-        <span className={`relative flex h-9 items-center gap-3 px-3 text-label transition-colors ${isActive ? "text-bg" : "text-ink-muted group-hover:text-ink"}`}>
-          {isActive && <motion.span layoutId="side-active" transition={SPRING} className="absolute inset-0 rounded-tile bg-ink" aria-hidden="true" />}
+        <span className={`relative flex h-9 items-center gap-3 px-3 text-label transition-colors ${isActive ? "text-primary-ink" : "text-ink-muted group-hover:text-ink"}`}>
+          {isActive && <motion.span layoutId="side-active" transition={SPRING} className="absolute inset-0 rounded-tile bg-primary" aria-hidden="true" />}
           {!isActive && <span className="absolute inset-0 rounded-tile bg-tile opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />}
           <Icon size={20} weight={isActive ? "fill" : "regular"} className="relative" aria-hidden="true" />
           <span className="relative">{label}</span>
@@ -109,7 +113,7 @@ function TabBar({ showSettings, settings }) {
                   <>
                     {isActive && <motion.span layoutId="tab-active" transition={SPRING} className="absolute inset-x-3 top-0 h-[3px] rounded-b-pill bg-accent" aria-hidden="true" />}
                     <Icon size={22} weight={isActive ? "fill" : "regular"} className={isActive ? "text-ink" : "text-ink-muted"} aria-hidden="true" />
-                    <span className={`text-[10.5px] font-medium leading-none ${isActive ? "text-ink" : "text-ink-muted"}`}>{label}</span>
+                    <span className={`text-[12px] font-medium leading-none ${isActive ? "text-ink" : "text-ink-muted"}`}>{label}</span>
                   </>
                 )}
               </NavLink>
@@ -119,7 +123,7 @@ function TabBar({ showSettings, settings }) {
             <button type="button" aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)} className={cell}>
               {moreActive && <motion.span layoutId="tab-active" transition={SPRING} className="absolute inset-x-3 top-0 h-[3px] rounded-b-pill bg-accent" aria-hidden="true" />}
               <DotsThreeOutline size={22} weight={moreActive ? "fill" : "regular"} className={moreActive ? "text-ink" : "text-ink-muted"} aria-hidden="true" />
-              <span className={`text-[10.5px] font-medium leading-none ${moreActive ? "text-ink" : "text-ink-muted"}`}>More</span>
+              <span className={`text-[12px] font-medium leading-none ${moreActive ? "text-ink" : "text-ink-muted"}`}>More</span>
             </button>
           </li>
         </ul>
@@ -128,7 +132,7 @@ function TabBar({ showSettings, settings }) {
         <ul className="grid grid-cols-2 gap-2 pb-2">
           {[...MORE, ...(showSettings ? settings : [])].map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
-              <NavLink to={to} end={end} className={({ isActive }) => `flex h-14 items-center gap-3 rounded-card border px-4 text-body font-medium outline-none focus-visible:ring-2 focus-visible:ring-ink ${isActive ? "border-ink bg-ink text-bg" : "border-border bg-surface text-ink hover:bg-tile"}`}>
+              <NavLink to={to} end={end} className={({ isActive }) => `flex h-14 items-center gap-3 rounded-card border px-4 text-body font-medium outline-none focus-visible:ring-2 focus-visible:ring-ink ${isActive ? "border-primary bg-primary text-primary-ink" : "border-border bg-surface text-ink hover:bg-tile"}`}>
                 <Icon size={22} aria-hidden="true" /> {label}
               </NavLink>
             </li>
@@ -179,7 +183,7 @@ export default function Shell() {
   useEffect(() => { window.scrollTo?.({ top: 0 }); }, [loc.pathname]);
 
   return (
-    <div className="min-h-dvh bg-tile/50 transition-[padding] duration-300 ease-ls-out lg:grid lg:grid-cols-[248px_minmax(0,1fr)]" style={{ paddingRight: "var(--ai-w, 0px)" }}>
+    <div className="min-h-dvh bg-primary-wash transition-[padding] duration-300 ease-ls-out lg:grid lg:grid-cols-[248px_minmax(0,1fr)]" style={{ paddingRight: "var(--ai-w, 0px)" }}>
       <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r border-border bg-surface px-3 py-5 lg:flex">
         <Brand className="shrink-0 px-2" />
         <SideNav showSettings={isAdmin} settings={settings}>

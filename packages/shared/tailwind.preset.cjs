@@ -27,12 +27,21 @@ module.exports = {
         "ink-muted": mix("ink-muted"),
         muted: mix("ink-muted"),
         border: mix("border"),
+        // The admin's own brand colour. It defaults to ink (see styles.css), so the storefront -
+        // which overrides --ls-accent with each merchant's chosen colour - is untouched. Only the
+        // admin sets --ls-primary to yellow, in apps/admin/src/admin.css.
+        primary: mix("primary"),
+        "primary-ink": mix("primary-ink"),
+        "primary-hover": mix("primary-hover"),
+        "primary-soft": mix("primary-soft"),
+        "primary-wash": mix("primary-wash"),
+        skeleton: mix("skeleton"),
         accent: mix("accent"),
         "accent-ink": mix("accent-ink"),
         "accent-strong": mix("accent-strong"),
         "accent-soft": mix("accent-soft"),
-        success: status("success", "#2F7D4F"),
-        warning: status("warning", "#B7791F"),
+        success: status("success", "#256A42"),   // was #2F7D4F: 4.18:1 on its tint, under AA
+        warning: status("warning", "#9A4D00"),   // was #B7791F: 3.25:1 on its tint, and read as brand yellow
         danger: status("danger", "#C0392B"),
       },
       keyframes: {

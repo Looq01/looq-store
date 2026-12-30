@@ -22,7 +22,7 @@ export default function Checkbox({ checked, indeterminate = false, onChange, lab
         <span
           aria-hidden="true"
           className={`grid h-5 w-5 place-items-center rounded-[6px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ink/80 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg
-            ${on ? "border-ink bg-ink text-bg" : "border-border bg-surface group-hover:border-ink/50"}`}
+            ${on ? "border-primary bg-primary text-primary-ink" : "border-border bg-surface group-hover:border-ink/50"}`}
         >
           {indeterminate ? <Minus size={12} weight="bold" /> : checked ? <Check size={12} weight="bold" /> : null}
         </span>

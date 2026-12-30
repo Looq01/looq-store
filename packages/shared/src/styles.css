@@ -16,6 +16,17 @@
   --ls-accent-ink: #111111;
   --ls-accent-strong: #8A6000; /* dark amber: readable as text/icons on white */
   --ls-accent-soft: color-mix(in srgb, var(--ls-accent) 22%, transparent);
+
+  /* The app's OWN brand colour, as distinct from --ls-accent, which the storefront rewrites per
+     merchant. Defaults to ink so every app looks exactly as it did; the admin overrides it to
+     yellow in apps/admin/src/admin.css. Keeping the two separate is what lets the admin be
+     unmistakably looqstore-yellow while a merchant's shop stays whatever colour they chose. */
+  --ls-primary: var(--ls-ink);
+  --ls-primary-ink: var(--ls-bg);
+  --ls-primary-hover: var(--ls-ink);
+  --ls-primary-soft: var(--ls-tile);   /* admin overrides to #FFF4C2; elsewhere identical to bg-tile */
+  --ls-primary-wash: color-mix(in srgb, var(--ls-tile) 50%, transparent);
+  --ls-skeleton: var(--ls-tile);       /* admin darkens it; the storefront keeps the old tone */
   color-scheme: light;
 }
 

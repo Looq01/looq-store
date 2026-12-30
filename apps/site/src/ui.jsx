@@ -42,9 +42,12 @@ export function Container({ children, className = "" }) {
   return <div className={`mx-auto w-full max-w-[1240px] px-5 sm:px-8 ${className}`}>{children}</div>;
 }
 
-/** The brand wordmark: bold "looq." with "store" on a yellow block, so it reads at a glance on white. */
+/** The brand wordmark. ONE word on one yellow block: looqstore.com.
+ *  It used to be "looq" + a dot + a separate yellow block reading "store", which on screen read as
+ *  "looq. store" - a different name from the one we own. Nothing here may put a dot, a space or a
+ *  line break inside the word. */
 export function Wordmark({ className = "" }) {
-  return (<a href="/" aria-label="looq store home" className={`inline-flex items-center text-[24px] font-extrabold leading-none tracking-[-0.045em] text-ink ${className}`}>looq<span className="text-accent-strong">.</span><span className="ml-1.5 rounded-[8px] bg-accent px-2 py-1 text-[19px] tracking-[-0.03em] text-ink">store</span></a>);
+  return (<a href="/" aria-label="looqstore.com home" className={`inline-flex items-center text-[24px] font-extrabold leading-none tracking-[-0.045em] text-ink ${className}`}><span className="rounded-[8px] bg-accent px-2 py-1 tracking-[-0.03em] text-ink">looqstore<span className="text-[0.62em] text-accent-strong">.com</span></span></a>);
 }
 
 export function Eyebrow({ children, className = "" }) {

@@ -19,11 +19,11 @@ import useOnline from "./useOnline";
  *              then `onSuccessDone` fires (parent resets its flag).
  */
 const variants = {
-  primary: "bg-ink text-bg hover:opacity-90",
+  primary: "bg-primary text-primary-ink hover:bg-primary-hover",
   secondary: "border border-border bg-surface text-ink hover:bg-tile",
   ghost: "bg-transparent text-ink hover:bg-tile",
   danger: "bg-danger text-white hover:opacity-90",
-  accent: "bg-accent text-white hover:opacity-90",
+  accent: "bg-accent text-accent-ink hover:opacity-90",
   outline: "border border-border bg-transparent text-ink hover:bg-tile", // legacy alias of secondary
 };
 const sizes = { sm: "h-9 px-4", md: "h-11 px-5", lg: "h-12 px-6 text-body" };

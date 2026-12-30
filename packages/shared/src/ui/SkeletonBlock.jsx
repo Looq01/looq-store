@@ -3,7 +3,7 @@ export default function SkeletonBlock({ className = "", rounded = "rounded-tile"
   return (
     <span
       aria-hidden="true"
-      className={`block animate-pulse bg-tile motion-reduce:animate-none ${rounded} ${className}`}
+      className={`block animate-pulse bg-skeleton motion-reduce:animate-none ${rounded} ${className}`}
     />
   );
 }
