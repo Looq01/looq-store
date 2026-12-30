@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import VirtualList from "../components/VirtualList";
+import useMediaQuery from "../hooks/useMediaQuery";
 import { cssColour } from "../lib/options";
 
-const rowCls = "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-[6px] px-1 text-body text-ink hover:bg-tile";
+const rowCls = "flex min-h-9 max-lg:min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-[6px] px-1 text-body text-ink hover:bg-tile";
 
 function SearchField({ value, onChange, label }) {
   return (
-    <div className="mb-2 flex h-9 items-center gap-2 rounded-tile border border-border bg-surface px-2.5 focus-within:border-ink">
+    <div className="mb-2 flex h-9 max-lg:h-11 items-center gap-2 rounded-tile border border-border bg-surface px-2.5 focus-within:border-ink">
       <MagnifyingGlass size={14} className="shrink-0 text-ink-muted" aria-hidden="true" />
       <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={label} aria-label={label} className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden" />
     </div>
@@ -25,6 +26,7 @@ function withSelected(options, selected) {
 export function CheckList({ name, options, selected, onChange, searchable, initial = 8 }) {
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
+  const rowH = useMediaQuery("(min-width: 1024px)") ? 36 : 44; // matches rowCls
   const list = useMemo(() => {
     const merged = withSelected(options, selected);
     const sel = new Set(selected);
@@ -54,15 +56,15 @@ export function CheckList({ name, options, selected, onChange, searchable, initi
     <div role="group" aria-label={name}>
       {canSearch && <SearchField value={q} onChange={setQ} label={`Search ${name.toLowerCase()}`} />}
       {all && filtered.length > 40 ? (
-        <VirtualList items={filtered} rowHeight={36} maxHeight={288} label={name} itemKey={(o) => o.value} renderRow={row} />
+        <VirtualList items={filtered} rowHeight={rowH} maxHeight={288} label={name} itemKey={(o) => o.value} renderRow={row} />
       ) : (
         <ul className={all && filtered.length > 12 ? "max-h-72 overflow-y-auto overscroll-contain" : ""}>
           {shown.map((o) => <li key={o.value}>{row(o)}</li>)}
           {filtered.length === 0 && <li className="px-1 py-2 text-caption text-ink-muted">No matches</li>}
         </ul>
       )}
-      {!term && hidden > 0 && <button type="button" onClick={() => setAll(true)} className="mt-1 rounded-[4px] px-1 text-label font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">+ {hidden} more</button>}
-      {!term && all && filtered.length > initial && <button type="button" onClick={() => setAll(false)} className="mt-1 rounded-[4px] px-1 text-label font-semibold text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Show less</button>}
+      {!term && hidden > 0 && <button type="button" onClick={() => setAll(true)} className="ls-tap mt-1 rounded-[4px] px-1 text-label font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">+ {hidden} more</button>}
+      {!term && all && filtered.length > initial && <button type="button" onClick={() => setAll(false)} className="ls-tap mt-1 rounded-[4px] px-1 text-label font-semibold text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Show less</button>}
     </div>
   );
 }
@@ -97,7 +99,7 @@ export function ChipGrid({ name, options, selected, onChange }) {
         const off = o.count === 0 && !on;
         return (
           <button key={o.value} type="button" aria-pressed={on} disabled={off} onClick={() => toggle(o.value)} title={`${o.value} (${o.count})`}
-            className={`inline-flex h-9 min-w-10 items-center justify-center rounded-tile border px-2.5 text-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 ${on ? "border-ink bg-ink text-bg" : "border-border bg-surface text-ink hover:border-ink"} ${off ? "cursor-not-allowed opacity-40 line-through" : ""}`}>
+            className={`inline-flex h-9 min-w-10 max-lg:h-11 max-lg:min-w-11 items-center justify-center rounded-tile border px-2.5 text-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 ${on ? "border-ink bg-ink text-bg" : "border-border bg-surface text-ink hover:border-ink"} ${off ? "cursor-not-allowed opacity-40 line-through" : ""}`}>
             {o.value}
           </button>
         );
@@ -118,12 +120,12 @@ export function Swatches({ name, options, selected, onChange }) {
         const css = cssColour(o.value);
         if (!css) {
           return (
-            <button key={o.value} type="button" aria-pressed={on} disabled={off} onClick={() => toggle(o.value)} className={`inline-flex h-8 items-center rounded-pill border px-3 text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 ${on ? "border-ink bg-ink text-bg" : "border-border bg-surface text-ink hover:border-ink"} ${off ? "cursor-not-allowed opacity-40" : ""}`}>{o.value}</button>
+            <button key={o.value} type="button" aria-pressed={on} disabled={off} onClick={() => toggle(o.value)} className={`inline-flex h-8 max-lg:h-11 items-center rounded-pill border px-3 text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 ${on ? "border-ink bg-ink text-bg" : "border-border bg-surface text-ink hover:border-ink"} ${off ? "cursor-not-allowed opacity-40" : ""}`}>{o.value}</button>
           );
         }
         return (
           <button key={o.value} type="button" aria-pressed={on} aria-label={`${o.value} (${o.count})`} title={`${o.value} (${o.count})`} disabled={off} onClick={() => toggle(o.value)}
-            className={`grid h-8 w-8 place-items-center rounded-full ring-offset-2 ring-offset-bg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${on ? "ring-2 ring-ink" : "hover:ring-2 hover:ring-border"} ${off ? "cursor-not-allowed opacity-35" : ""}`}>
+            className={`grid h-8 w-8 max-lg:h-11 max-lg:w-11 place-items-center rounded-full ring-offset-2 ring-offset-bg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${on ? "ring-2 ring-ink" : "hover:ring-2 hover:ring-border"} ${off ? "cursor-not-allowed opacity-35" : ""}`}>
             <span className="block h-6 w-6 rounded-full border border-black/10" style={{ background: css }} />
           </button>
         );

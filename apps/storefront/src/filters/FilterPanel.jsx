@@ -24,7 +24,7 @@ function Groups({ filters: f, facets, onChange, money, categoryInfo, categoryHre
       <div className="space-y-5" aria-busy={loading || undefined}>
         <FilterGroup id="price" title="Price"><PriceBoxes min={f.minPrice} max={f.maxPrice} onChange={onChange} /></FilterGroup>
         <FilterGroup id="stock" title="Availability">
-          <label className="flex min-h-9 cursor-pointer items-center gap-2.5 px-1 text-body text-ink">
+          <label className="flex min-h-9 max-lg:min-h-11 cursor-pointer items-center gap-2.5 px-1 text-body text-ink">
             <input type="checkbox" checked={f.inStock} onChange={(e) => onChange({ inStock: e.target.checked })} style={{ accentColor: "var(--ls-ink)" }} className="h-4 w-4" /> In stock only
           </label>
         </FilterGroup>
@@ -70,7 +70,7 @@ function Groups({ filters: f, facets, onChange, money, categoryInfo, categoryHre
       )}
       {avail && (avail.outOfStock > 0 || f.inStock) && (
         <FilterGroup id="stock" title="Availability" badge={f.inStock ? 1 : 0}>
-          <label className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[6px] px-1 text-body text-ink hover:bg-tile">
+          <label className="flex min-h-9 max-lg:min-h-11 cursor-pointer items-center gap-2.5 rounded-[6px] px-1 text-body text-ink hover:bg-tile">
             <input type="checkbox" checked={f.inStock} onChange={(e) => onChange({ inStock: e.target.checked })} style={{ accentColor: "var(--ls-ink)" }} className="h-4 w-4 shrink-0" />
             <span className="min-w-0 flex-1">In stock only</span>
             <span className="shrink-0 text-caption tabular-nums text-ink-muted">{avail.inStock}</span>
@@ -107,7 +107,7 @@ function Groups({ filters: f, facets, onChange, money, categoryInfo, categoryHre
  * Multi-select works across every group (brand A + brand B + a price range, ...).
  *
  *   layout="sidebar": sticky bar with [Clear] [Apply filters]
- *   layout="sheet"  : sticky bar with [Continue browsing] [Apply (N results)]  (Continue closes without applying)
+ *   layout="sheet"  : sticky bar with [Cancel] [Apply (N results)]  (Cancel closes without applying)
  */
 function FilterPanel({ layout = "sidebar", filters, facets: baseFacets, total, loading, money, categoryInfo, categoryHref, onApply, onContinue, onNavigate }) {
   const { caps } = useStore();
@@ -144,15 +144,15 @@ function FilterPanel({ layout = "sidebar", filters, facets: baseFacets, total, l
       <div className={layout === "sheet" ? "flex-1 px-5 py-4" : "flex-1"}>
         <div className="mb-2 flex min-h-6 items-center justify-between gap-2">
           <p className="text-caption text-ink-muted" aria-live="polite">{n > 0 ? `${n} selected${dirty ? " · not applied yet" : ""}` : dirty ? "Not applied yet" : ""}</p>
-          {n > 0 && <button type="button" onClick={clear} className="rounded-[4px] px-1 text-label font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Clear all</button>}
+          {n > 0 && <button type="button" onClick={clear} className="ls-tap rounded-[4px] px-1 text-label font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Clear all</button>}
         </div>
         <Groups filters={draft} facets={facets} onChange={onChange} money={money} categoryInfo={categoryInfo} categoryHref={categoryHref} onNavigate={onNavigate} loading={loading} />
       </div>
 
       <div className={`sticky bottom-0 z-10 border-t border-border bg-surface ${layout === "sheet" ? "px-5 py-3" : "-mr-3 mt-3 pr-3 py-3"}`} style={layout === "sheet" ? { paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" } : undefined}>
         {layout === "sheet" ? (
-          <div className="grid grid-cols-[1fr_1.4fr] gap-2">
-            <Button variant="secondary" size="lg" onClick={onContinue}>Continue browsing</Button>
+          <div className="grid grid-cols-[auto_1fr] gap-2">
+            <Button variant="secondary" size="lg" onClick={onContinue}>Cancel</Button>
             <Button size="lg" onClick={apply} disabled={none}>{none ? "No results" : `${label}${results}`}</Button>
           </div>
         ) : (

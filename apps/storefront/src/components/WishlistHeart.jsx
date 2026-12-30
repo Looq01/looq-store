@@ -16,7 +16,7 @@ export default function WishlistHeart({ product, overlay = false, size = 20, cla
       title={on ? "Remove from wishlist" : "Save to wishlist"}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(product.id); }}
       className={`inline-grid shrink-0 place-items-center rounded-pill transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1
-        ${overlay ? "h-9 w-9 bg-surface/90 shadow-float backdrop-blur hover:bg-surface" : "h-10 w-10 hover:bg-tile"} ${className}`}
+        ${overlay ? "h-9 w-9 after:absolute after:-inset-1 after:content-[''] bg-surface/90 shadow-float backdrop-blur hover:bg-surface" : "h-10 w-10 hover:bg-tile"} ${className}`}
     >
       <motion.span
         initial={false}

@@ -39,7 +39,7 @@ export default function ClampText({ children, lines = 3, as: Tag = "div", classN
           aria-expanded={expanded}
           aria-controls={id}
           onClick={() => setExpanded((e) => !e)}
-          className={`mt-1 rounded-[4px] text-label font-semibold text-ink underline underline-offset-2 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${buttonClassName}`}
+          className={`ls-tap mt-1 min-w-11 rounded-[4px] text-left text-label font-semibold text-ink underline underline-offset-2 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${buttonClassName}`}
         >
           {expanded ? lessLabel : moreLabel}
         </button>

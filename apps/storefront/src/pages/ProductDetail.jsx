@@ -155,7 +155,8 @@ function Detail({ product }) {
   useEffect(() => {
     const el = ctaRef.current;
     if (!el || !("IntersectionObserver" in window)) return undefined;
-    const io = new IntersectionObserver(([e]) => setBarVisible(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    // the huge bottom margin means "not intersecting" = scrolled past; without it a jump from past the button back to the top goes unseen
+    const io = new IntersectionObserver(([e]) => setBarVisible(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0, rootMargin: "0px 0px 100000px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -243,7 +244,7 @@ function Detail({ product }) {
 
           <StickyColumn className="min-w-0">
             {product.brand && (brandLinks ? (
-              <Link to={`/shop?brand=${encodeURIComponent(product.brand)}`} className="inline-block rounded-[4px] text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+              <Link to={`/shop?brand=${encodeURIComponent(product.brand)}`} className="ls-tap inline-block rounded-[4px] text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
                 {product.brand}
               </Link>
             ) : <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-muted">{product.brand}</p>)}
@@ -272,10 +273,10 @@ function Detail({ product }) {
 
               <div ref={ctaRef} className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
-                  <Button size="lg" fullWidth icon={ShoppingBag} loading={busy} success={ok} onSuccessDone={() => setOk(false)} disabled={soldOut} disabledReason={ctaReason} onClick={add} className="uppercase tracking-[0.04em]">
+                  <Button size="lg" fullWidth icon={ShoppingBag} loading={busy} success={ok} onSuccessDone={() => setOk(false)} disabled={soldOut} disabledReason={ctaReason} onClick={add} className="uppercase tracking-[0.04em] max-sm:px-2 max-sm:tracking-normal">
                     {addLabel}
                   </Button>
-                  <Button size="lg" fullWidth variant="secondary" icon={wished ? HeartFilled : HeartOutline} aria-pressed={wished} onClick={() => toggle(product.id)} className="uppercase tracking-[0.04em]">
+                  <Button size="lg" fullWidth variant="secondary" icon={wished ? HeartFilled : HeartOutline} aria-pressed={wished} onClick={() => toggle(product.id)} className="uppercase tracking-[0.04em] max-sm:px-2 max-sm:tracking-normal">
                     Wishlist
                   </Button>
                 </div>
@@ -285,13 +286,13 @@ function Detail({ product }) {
                     onClick={buyNow}
                     disabled={soldOut || busy || checkoutBlocked}
                     title={checkoutBlocked ? source.checkoutDisabledReason : ctaReason}
-                    className="rounded-[4px] text-label font-semibold text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 disabled:no-underline"
+                    className="min-h-11 min-w-11 rounded-[4px] px-3 text-label font-semibold text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 disabled:no-underline"
                   >
                     Buy now
                   </button>
                 </div>
                 <div className="text-center">
-                  <button type="button" onClick={() => openAssistant("Is this a good buy? Tell me about fit, quality and what goes with it.")} className="inline-flex items-center gap-1.5 rounded-pill border border-border px-3.5 py-1.5 text-label font-semibold text-ink hover:border-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                  <button type="button" onClick={() => openAssistant("Is this a good buy? Tell me about fit, quality and what goes with it.")} className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-border px-4 py-1.5 text-label font-semibold text-ink hover:border-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                     <Sparkle size={14} weight="fill" aria-hidden="true" /> Ask AI about this product
                   </button>
                 </div>

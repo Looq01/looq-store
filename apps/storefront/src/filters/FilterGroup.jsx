@@ -15,7 +15,7 @@ export default function FilterGroup({ id, title, badge = 0, defaultOpen = true, 
   return (
     <section className="border-b border-border py-4 first:pt-0 last:border-b-0">
       <h3>
-        <button type="button" aria-expanded={open} aria-controls={`${uid}-panel`} onClick={toggle} className="flex w-full items-center justify-between gap-2 rounded-[4px] text-left text-label font-semibold uppercase tracking-[0.06em] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+        <button type="button" aria-expanded={open} aria-controls={`${uid}-panel`} onClick={toggle} className="relative -my-3 flex min-h-11 w-full items-center justify-between gap-2 rounded-[4px] lg:my-0 lg:min-h-0 text-left text-label font-semibold uppercase tracking-[0.06em] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate">{title}</span>
             {badge > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-pill bg-ink px-1.5 text-xs font-semibold leading-none text-bg">{badge}</span>}

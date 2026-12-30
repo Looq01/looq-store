@@ -27,9 +27,9 @@ export default function ConsentBanner() {
               <span className="font-semibold text-ink">Your privacy.</span> We show first-party ads without tracking. Partner ads (e.g. Google) use cookies and only load if you allow them.
             </p>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <button type="button" onClick={reject} className="h-10 rounded-tile border border-border px-4 text-label font-semibold text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Reject</button>
-              <button type="button" onClick={() => setCustom((c) => !c)} aria-expanded={custom} className="h-10 rounded-tile px-3 text-label font-semibold text-ink underline underline-offset-2 hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Customise</button>
-              <button type="button" onClick={accept} className="h-10 rounded-tile bg-ink px-4 text-label font-semibold text-bg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Accept all</button>
+              <button type="button" onClick={reject} className="h-11 rounded-tile border border-border px-4 text-label font-semibold text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Reject</button>
+              <button type="button" onClick={() => setCustom((c) => !c)} aria-expanded={custom} className="h-11 rounded-tile px-3 text-label font-semibold text-ink underline underline-offset-2 hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Customise</button>
+              <button type="button" onClick={accept} className="h-11 rounded-tile bg-ink px-4 text-label font-semibold text-bg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">Accept all</button>
             </div>
           </div>
           <AnimatePresence initial={false}>

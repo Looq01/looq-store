@@ -150,7 +150,7 @@ function ProductCard({ product, index = 0, priority = false, rail = false, revea
             type="button"
             onClick={onRailAdd}
             aria-label={direct ? `Add ${product.title} to bag` : `Choose options for ${product.title}`}
-            className="pointer-events-auto absolute bottom-2 right-2 hidden h-8 items-center gap-1 rounded-pill border border-ink bg-surface px-3 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink shadow-float [@media(hover:none)]:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 active:scale-95"
+            className="ls-tap pointer-events-auto absolute bottom-2 right-2 hidden h-8 items-center gap-1 rounded-pill border border-ink bg-surface px-3 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink shadow-float [@media(hover:none)]:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 active:scale-95"
           >
             {added ? <Check size={14} weight="bold" aria-hidden="true" /> : <Plus size={14} weight="bold" aria-hidden="true" />}
             {added ? "Added" : "Add"}

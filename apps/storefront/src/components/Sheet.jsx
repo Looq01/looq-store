@@ -58,10 +58,10 @@ export default function Sheet({ open, onClose, title, children, footer, height =
             exit={reduced ? { opacity: 0 } : { y: "100%" }}
             transition={reduced ? { duration: 0 } : { ...spring, stiffness: 340, damping: 34 }}
           >
-            <div className="flex shrink-0 items-center gap-2 border-b border-border px-5 py-3.5">
+            <div className="flex shrink-0 items-center gap-2 border-b border-border px-5 py-2.5">
               <h2 className="min-w-0 flex-1 truncate text-title">{title}</h2>
               {headerExtra}
-              <button type="button" data-autofocus onClick={onClose} aria-label="Close" className="grid h-9 w-9 shrink-0 place-items-center rounded-pill text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+              <button type="button" data-autofocus onClick={onClose} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-pill text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
                 <X size={20} aria-hidden="true" />
               </button>
             </div>

@@ -73,7 +73,7 @@ export default function Checkout() {
     <>
       {orderModes.length > 1 && (
         <Container size="narrow" className="pt-4">
-          <button type="button" onClick={back} className="inline-flex items-center gap-1.5 rounded-tile py-1 text-label font-semibold text-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"><ArrowLeft size={14} aria-hidden="true" /> Other ways to order</button>
+          <button type="button" onClick={back} className="ls-tap inline-flex items-center gap-1.5 rounded-tile py-1 text-label font-semibold text-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"><ArrowLeft size={14} aria-hidden="true" /> Other ways to order</button>
         </Container>
       )}
       <Suspense fallback={<Container size="narrow" className="py-10"><Skeleton className="h-48 w-full" rounded="rounded-card" /></Container>}><View /></Suspense>

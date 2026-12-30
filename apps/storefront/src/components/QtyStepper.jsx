@@ -6,7 +6,7 @@ import { spring } from "@looq-store/shared/ui";
 export default function QtyStepper({ value, onChange, min = 1, max = null, size = "md", label = "Quantity", disabled = false }) {
   const reduced = useReducedMotion();
   const dim = size === "sm" ? "h-8" : "h-11";
-  const btn = `relative grid ${size === "sm" ? "w-8 after:absolute after:-inset-x-1.5 after:-inset-y-1.5 after:content-['']" : "w-11"} first:rounded-l-full last:rounded-r-full place-items-center text-ink transition-colors hover:bg-tile disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink`;
+  const btn = `relative grid ${size === "sm" ? "w-8 after:absolute after:-inset-x-1.5 after:-inset-y-2 after:content-['']" : "w-11"} first:rounded-l-full last:rounded-r-full place-items-center text-ink transition-colors hover:bg-tile disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink`;
   const tap = reduced ? undefined : { scale: 0.85 };
   return (
     <div role="group" aria-label={label} className={`inline-flex ${dim} items-stretch rounded-pill border border-border bg-surface`}>

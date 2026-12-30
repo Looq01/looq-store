@@ -31,7 +31,7 @@ function MiniProductCard({ product, onNavigate }) {
         <p className="mt-0.5 flex items-baseline gap-1.5 text-[13px]"><span className="font-semibold text-ink">{varies && "From "}{money(product.price, product.currency)}</span>{off > 0 && <span className="text-xs text-ink-muted line-through">{money(product.compareAtPrice, product.currency)}</span>}</p>
       </Link>
       <button type="button" disabled={soldOut} onClick={add} aria-label={soldOut ? `${product.title} is sold out` : direct ? `Add ${product.title} to bag` : `Choose options for ${product.title}`}
-        className="mt-2 inline-flex h-8 items-center justify-center gap-1 rounded-tile border border-border bg-surface text-[12px] font-semibold text-ink hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-45">
+        className="mt-2 inline-flex h-8 max-lg:h-11 items-center justify-center gap-1 rounded-tile border border-border bg-surface text-[12px] font-semibold text-ink hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-45">
         {done ? <Check size={14} weight="bold" aria-hidden="true" /> : <Plus size={14} weight="bold" aria-hidden="true" />}
         {soldOut ? "Sold out" : done ? "Added" : direct ? "Add" : "Options"}
       </button>

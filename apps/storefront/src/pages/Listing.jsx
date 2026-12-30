@@ -9,7 +9,7 @@ import usePageTitle from "../hooks/usePageTitle";
 import useMediaQuery from "../hooks/useMediaQuery";
 import { useStore } from "../store/StoreProvider";
 import { CLEAR_PATCH, SORTS, activeFilterCount, categoryHref, filterChips, filtersFromParams, paramsFromFilters, toApiQuery } from "../lib/filters";
-import { readScroll, saveScroll } from "../lib/scroll";
+import { readScroll, saveScroll, scrollKey } from "../lib/scroll";
 import Container from "../components/Container";
 import Breadcrumb from "../components/Breadcrumb";
 import VirtualGrid from "../components/VirtualGrid";
@@ -51,7 +51,7 @@ function Subcategories({ items, buildHref }) {
           <span className="line-clamp-2 w-full break-words text-[12px] font-medium leading-4 text-ink">{c.name}</span>
         </Link>
       ) : (
-        <Link key={c.handle} to={buildHref(c.handle)} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-pill border border-border bg-surface px-4 text-label text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+        <Link key={c.handle} to={buildHref(c.handle)} className="inline-flex h-9 max-lg:h-11 shrink-0 items-center gap-1.5 rounded-pill border border-border bg-surface px-4 text-label text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
           {c.name}{c.productCount != null && <span className="text-ink-muted">{c.productCount}</span>}
         </Link>
       ))}
@@ -96,11 +96,12 @@ export default function Listing() {
 
   /* ----- data ----- */
   const query = useMemo(() => toApiQuery(committed), [committed]);
-  const saved = navType === "POP" ? readScroll(location.key) : null;
+  const memoryKey = scrollKey(location);
+  const saved = navType === "POP" ? readScroll(memoryKey) : null;
   const { items, total, facets, loading, error, loadingMore, moreError, hasMore, loadMore, reload } = useInfiniteProducts(query, { targetCount: saved?.n || 0 });
   const { info, error: infoError } = useCategoryInfo(committed.category);
   const notFound = infoError?.status === 404 && !loading && items.length === 0;
-  useEffect(() => { if (items.length) saveScroll(location.key, { n: items.length }); }, [items.length, location.key]);
+  useEffect(() => { if (items.length) saveScroll(memoryKey, { n: items.length }); }, [items.length, memoryKey]);
 
   const catName = info?.category?.name || (committed.category ? committed.category.split("/").pop() : "");
   const title = isSearch ? (committed.q ? `Results for “${committed.q}”` : "Search") : committed.category ? catName : committed.q ? `Results for “${committed.q}”` : "All products";
@@ -169,8 +170,9 @@ export default function Listing() {
   }
 
   const sortSelect = (
-    <div className="ml-auto w-44 shrink-0 sm:w-60">
-      <Select label="Sort by" value={committed.sort} onChange={(v) => onChangeNow({ sort: v })} options={sorts.map((s) => ({ value: s.value, label: `Sort: ${s.label}` }))} />
+    <div className="ml-auto min-w-0 max-w-60 flex-1 sm:w-60 sm:flex-none">
+      {/* phones: the long names drop the "Sort: " prefix so they aren't cut off beside the Filters button */}
+      <Select label="Sort by" value={committed.sort} onChange={(v) => onChangeNow({ sort: v })} options={sorts.map((s) => ({ value: s.value, label: desktop || tablet || s.label.length <= 10 ? `Sort: ${s.label}` : s.label }))} />
     </div>
   );
 

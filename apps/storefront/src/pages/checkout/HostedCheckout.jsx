@@ -56,7 +56,7 @@ function Step({ index, title, active, done, summary, onEdit, children }) {
         </span>
         <h2 id={`step-${index}`} className="text-title">{title}</h2>
         {done && !active && (
-          <button type="button" onClick={onEdit} className="ml-auto rounded-pill px-3 py-1 text-label font-semibold text-ink underline underline-offset-2 hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Edit<span className="sr-only"> {title}</span></button>
+          <button type="button" onClick={onEdit} className="ls-tap ml-auto rounded-pill px-3 py-1 text-label font-semibold text-ink underline underline-offset-2 hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Edit<span className="sr-only"> {title}</span></button>
         )}
       </div>
       {done && !active && summary && <div className="-mt-1 px-4 pb-4 pl-[3.75rem] text-body text-ink-muted sm:px-5 sm:pb-5 sm:pl-[3.75rem]">{summary}</div>}
@@ -72,7 +72,8 @@ function Step({ index, title, active, done, summary, onEdit, children }) {
 }
 
 function OptionCard({ checked, children, ...rest }) {
-  return <div className={`rounded-tile border p-4 transition-colors ${checked ? "border-ink bg-tile" : "border-border"}`} {...rest}>{children}</div>;
+  // the whole card picks the option (its Radio carries an ::after that fills it)
+  return <div className={`relative rounded-tile border p-4 transition-colors ${checked ? "border-ink bg-tile" : "border-border"}`} {...rest}>{children}</div>;
 }
 
 function LoginGate({ currency, total }) {
@@ -89,7 +90,7 @@ function LoginGate({ currency, total }) {
           <Link to={`/signup?next=${next}`} className="block"><Button size="lg" fullWidth variant="secondary">Create an account</Button></Link>
           <p className="text-center text-caption text-ink-muted">You'll come straight back here, to the same step.</p>
         </div>
-        <Link to="/cart" className="mt-5 inline-block text-label font-semibold text-ink underline underline-offset-4 hover:text-accent">← Back to bag</Link>
+        <Link to="/cart" className="ls-tap mt-5 inline-block text-label font-semibold text-ink underline underline-offset-4 hover:text-accent">← Back to bag</Link>
       </div>
     </Container>
   );
@@ -252,7 +253,7 @@ export default function HostedCheckout() {
       <h1 className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] sm:text-[36px]">Checkout</h1>
       <CheckoutBanner className="mt-4" />
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_400px] lg:gap-12">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px] lg:gap-12">
         <div className="space-y-3 sm:space-y-4">
           <div className="lg:hidden">
             <button type="button" aria-expanded={summaryOpen} onClick={() => setSummaryOpen((o) => !o)} className="flex w-full items-center justify-between rounded-card border border-border bg-tile px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
@@ -304,7 +305,7 @@ export default function HostedCheckout() {
                 {opts.map((o) => (
                   <OptionCard key={o.id} checked={delivery === o.id}>
                     <div className="flex items-start justify-between gap-3">
-                      <Radio value={o.id} label={<span className="inline-flex items-center gap-1.5">{o.label} {o.express && <Lightning size={14} weight="fill" className="text-accent" aria-hidden="true" />}</span>} description={o.description || undefined} />
+                      <Radio value={o.id} className="after:absolute after:inset-0" label={<span className="inline-flex items-center gap-1.5">{o.label} {o.express && <Lightning size={14} weight="fill" className="text-accent" aria-hidden="true" />}</span>} description={o.description || undefined} />
                       <span className="text-body font-semibold">{o.price === 0 ? "Free" : money(o.price, currency)}</span>
                     </div>
                   </OptionCard>
@@ -322,12 +323,12 @@ export default function HostedCheckout() {
                 <RadioGroup value={payment} onChange={setMethod} label="Payment method" className="!gap-3">
                   {methods.includes("cod") && (
                     <OptionCard checked={payment === "cod"}>
-                      <div className="flex items-start gap-3"><Radio value="cod" label={manualPay ? "Pay later" : "Cash on delivery"} description={manualPay ? "The store confirms payment details after you order" : "Pay in cash when your order arrives"} /><HandCoins size={22} className="ml-auto shrink-0 text-ink-muted" aria-hidden="true" /></div>
+                      <div className="flex items-start gap-3"><Radio value="cod" className="after:absolute after:inset-0" label={manualPay ? "Pay later" : "Cash on delivery"} description={manualPay ? "The store confirms payment details after you order" : "Pay in cash when your order arrives"} /><HandCoins size={22} className="ml-auto shrink-0 text-ink-muted" aria-hidden="true" /></div>
                     </OptionCard>
                   )}
                   {methods.includes("mock") && (
                     <OptionCard checked={payment === "mock"}>
-                      <div className="flex items-start gap-3"><Radio value="mock" label="Credit / debit card" description="Test mode — no real charge" /><CreditCard size={22} className="ml-auto shrink-0 text-ink-muted" aria-hidden="true" /></div>
+                      <div className="flex items-start gap-3"><Radio value="mock" className="after:absolute after:inset-0" label="Credit / debit card" description="Test mode — no real charge" /><CreditCard size={22} className="ml-auto shrink-0 text-ink-muted" aria-hidden="true" /></div>
                     </OptionCard>
                   )}
                 </RadioGroup>
@@ -350,7 +351,7 @@ export default function HostedCheckout() {
                 <div key={k} className="flex items-start gap-3 px-4 py-3">
                   <dt className="w-20 shrink-0 text-ink-muted">{k}</dt>
                   <dd className="min-w-0 flex-1 break-words text-ink">{v}</dd>
-                  <button type="button" onClick={() => setStep(s)} className="text-label font-semibold underline underline-offset-2">Edit</button>
+                  <button type="button" onClick={() => setStep(s)} className="ls-tap text-label font-semibold underline underline-offset-2">Edit</button>
                 </div>
               ))}
             </dl>

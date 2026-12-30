@@ -39,7 +39,7 @@ export default function PriceRange({ bounds, min, max, buckets = [], onChange, m
         <ul className="mt-3 space-y-0.5">
           {buckets.filter((b) => b.count > 0 || bucketOn(b)).slice(0, 8).map((b) => (
             <li key={`${b.from}-${b.to}`}>
-              <label className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[6px] px-1 text-body text-ink hover:bg-tile">
+              <label className="flex min-h-9 max-lg:min-h-11 cursor-pointer items-center gap-2.5 rounded-[6px] px-1 text-body text-ink hover:bg-tile">
                 <input type="radio" name="price-bucket" readOnly checked={bucketOn(b)} onClick={() => (bucketOn(b) ? onChange({ minPrice: undefined, maxPrice: undefined }) : onChange({ minPrice: b.from, maxPrice: b.to }))} style={{ accentColor: "var(--ls-ink)" }} className="h-4 w-4 shrink-0" />
                 <span className="min-w-0 flex-1 truncate">{money(b.from)} – {money(b.to)}</span>
                 <span className="shrink-0 text-caption tabular-nums text-ink-muted">{b.count}</span>
@@ -55,7 +55,7 @@ export default function PriceRange({ bounds, min, max, buckets = [], onChange, m
 /** Used before facets arrive: plain min/max boxes. Every keystroke updates the (draft) filters, so Apply always sees what was typed. */
 export function PriceBoxes({ min, max, onChange }) {
   const val = (v) => (v === "" ? undefined : Math.max(0, Number(v)));
-  const cls = "h-10 min-w-0 flex-1 rounded-tile border border-border bg-surface px-3 text-[15px] text-ink outline-none focus:border-ink";
+  const cls = "h-10 max-lg:h-11 min-w-0 flex-1 rounded-tile border border-border bg-surface px-3 text-[15px] text-ink outline-none focus:border-ink";
   return (
     <div className="flex items-center gap-2">
       <input className={cls} aria-label="Minimum price" type="number" inputMode="numeric" min="0" placeholder="Min" value={min ?? ""} onChange={(e) => onChange({ minPrice: val(e.target.value) })} />

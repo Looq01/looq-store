@@ -12,7 +12,7 @@ export default function SectionHeading({ eyebrow, title, subtitle, to, cta = "Vi
         {subtitle && <p className={`mt-1 text-body ${inherit ? "opacity-75" : "text-ink-muted"}`}>{subtitle}</p>}
       </div>
       {to && (
-        <Link to={to} className={`group inline-flex shrink-0 items-center gap-1 rounded-pill text-label font-semibold hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${ink}`}>
+        <Link to={to} className={`ls-tap group inline-flex shrink-0 items-center gap-1 rounded-pill text-label font-semibold hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${ink}`}>
           {cta}
           <ArrowRight size={14} weight="bold" className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </Link>

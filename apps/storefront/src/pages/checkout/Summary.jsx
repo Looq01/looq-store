@@ -6,7 +6,7 @@ export default function Summary({ deliveryFee, total, currency }) {
   const { cart, money } = useStore();
   return (
     <div className="space-y-4">
-      <ul className="max-h-72 space-y-3 overflow-y-auto pr-1">
+      <ul className="max-h-72 space-y-3 overflow-y-auto pr-1 pt-1.5">
         {cart.lines.map((l) => (
           <li key={l.variantId} className="flex items-center gap-3">
             <span className="relative block w-14 shrink-0">

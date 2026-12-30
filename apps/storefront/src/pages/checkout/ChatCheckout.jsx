@@ -103,13 +103,13 @@ export default function ChatCheckout() {
       <h1 className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] sm:text-[36px]">{title}</h1>
       <p className="mt-2 max-w-xl text-body text-ink-muted">Add your details, then send your order to {store} in a chat. They will confirm payment and delivery with you. No account needed.</p>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_400px] lg:gap-12">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px] lg:gap-12">
         <form noValidate className="space-y-5" onSubmit={(e) => e.preventDefault()}>
           <CustomerForm values={vals} onChange={setVals} collect={collect} errors={errors} />
 
           {preview && (
             <details className="rounded-tile border border-border p-3 text-body">
-              <summary className="cursor-pointer text-label font-semibold">Preview your message</summary>
+              <summary className="-my-3.5 cursor-pointer py-3.5 text-label font-semibold">Preview your message</summary>
               <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words font-inter text-caption text-ink-muted">{preview.text}</pre>
             </details>
           )}

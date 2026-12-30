@@ -170,7 +170,7 @@ export default function OwnPaymentCheckout() {
       <h1 className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] sm:text-[36px]">{meta.title}</h1>
       <p className="mt-2 max-w-xl text-body text-ink-muted">Add your details and pay {store} directly. No account needed.</p>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_400px] lg:gap-12">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px] lg:gap-12">
         <div className="space-y-5">
           {pending ? (
             <section aria-label="Complete your payment" className="space-y-4 rounded-card border border-ink p-4 sm:p-5">

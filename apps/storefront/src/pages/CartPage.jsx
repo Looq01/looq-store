@@ -28,7 +28,7 @@ export default function CartPage() {
       <h1 className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] sm:text-[36px]">
         Your cart <span className="text-[18px] font-normal text-ink-muted">({cart.itemCount} {cart.itemCount === 1 ? "item" : "items"})</span>
       </h1>
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
         <div>
           <FreeShippingBar className="mb-2 rounded-card border border-border p-4" />
           <ul className="divide-y divide-border border-b border-border">
@@ -41,7 +41,7 @@ export default function CartPage() {
             </AnimatePresence>
           </ul>
           <AdSlot placement="cart.bottom" className="mt-6" />
-          <Link to="/shop" className="mt-5 inline-block text-label font-semibold text-ink underline underline-offset-4 hover:text-accent">← Continue shopping</Link>
+          <Link to="/shop" className="ls-tap mt-5 inline-block text-label font-semibold text-ink underline underline-offset-4 hover:text-accent">← Continue shopping</Link>
         </div>
         <aside aria-label="Order summary" className="h-fit space-y-4 rounded-card border border-border bg-surface p-5 lg:sticky lg:top-24">
           <h2 className="text-title">Order summary</h2>

@@ -21,7 +21,7 @@ export function CartLineRow({ line, onNavigate, compact = false }) {
             <Link to={`/product/${encodeURIComponent(line.handle)}`} onClick={onNavigate} className="line-clamp-2 text-body font-medium text-ink hover:underline">{line.title}</Link>
             {line.variantLabel && <p className="mt-0.5 text-caption text-ink-muted">{line.variantLabel}</p>}
           </div>
-          <button type="button" aria-label={`Remove ${line.title}`} onClick={() => removeItem(line.variantId)} className="relative -mr-1 grid h-8 w-8 shrink-0 place-items-center after:absolute after:-inset-1.5 after:content-['']  rounded-pill text-ink-muted transition-colors hover:bg-tile hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+          <button type="button" aria-label={`Remove ${line.title}`} onClick={() => removeItem(line.variantId)} className="-mt-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-pill text-ink-muted transition-colors hover:bg-tile hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
             <Trash size={16} aria-hidden="true" />
           </button>
         </div>

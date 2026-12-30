@@ -15,7 +15,7 @@ export default function MobileProductBar() {
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/shop"));
   return (
     <div className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-md lg:hidden">
-      <div className="flex h-14 items-center gap-0.5 px-2">
+      <div className="flex h-14 items-center gap-1 px-2">
         <IconButton icon={ArrowLeft} label="Back" onClick={back} />
         <div className="min-w-0 flex-1 px-1.5">
           <Logo height="h-7" className="max-w-full" />

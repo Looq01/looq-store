@@ -36,7 +36,7 @@ function Swatch({ label, selected, disabled, onClick }) {
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={`relative grid h-9 w-9 place-items-center rounded-pill border-2 p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2
+      className={`ls-tap relative grid h-9 w-9 place-items-center rounded-pill border-2 p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2
         ${selected ? "border-ink" : "border-transparent hover:border-ink/40"} ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
     >
       <span className="grid h-full w-full place-items-center rounded-pill shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]" style={{ background: colour }}>

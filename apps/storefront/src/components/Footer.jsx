@@ -28,7 +28,7 @@ const LEGAL = [{ label: "Terms", href: "/p/terms" }, { label: "Privacy", href: "
 const LG_GRID = { 2: "lg:grid-cols-[1.6fr_1fr_1fr]", 3: "lg:grid-cols-[1.5fr_repeat(3,1fr)]", 4: "lg:grid-cols-[1.4fr_repeat(4,1fr)]" };
 const MD_GRID = { 2: "md:grid-cols-2", 3: "md:grid-cols-3" };
 
-const linkCls = "inline-block rounded-[4px] py-1 text-body text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
+const linkCls = "inline-block max-lg:flex max-lg:min-h-11 max-lg:min-w-11 max-lg:items-center rounded-[4px] py-1 text-body text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
 
 function FooterLink({ href, children }) {
   const h = safeHref(href);
@@ -121,7 +121,7 @@ export default function Footer() {
 
   return (
     <footer className="mt-20 print:hidden border-t border-border bg-tile/60 font-inter" aria-label="Site footer">
-      <Container className="py-12 lg:py-16">
+      <Container className="py-12 max-md:pb-20 lg:py-16">
         <div className={`grid gap-10 lg:gap-12 ${LG_GRID[Math.min(cols, 4)]}`}>
           <div className="max-w-sm lg:pr-4">
             <Logo height="h-9" />

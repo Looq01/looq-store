@@ -11,7 +11,7 @@ import CartDrawer from "./CartDrawer";
 import FlyLayer from "./FlyLayer";
 import ConsentBanner from "../ads/ConsentBanner";
 import AssistantLauncher from "../assistant/AssistantLauncher";
-import { readScroll, restoreScroll, saveScroll } from "../lib/scroll";
+import { readScroll, restoreScroll, saveScroll, scrollKey } from "../lib/scroll";
 import { PageSkeleton } from "./Skeletons";
 import { getTenant, isShopClosed, isShopMissing } from "../lib/backend";
 
@@ -26,19 +26,27 @@ const variants = {
 
 /** Remember the scroll position of every history entry and put it back on back/forward (the page may still be growing: retries). */
 function useScrollMemory(location, navType) {
+  const key = scrollKey(location);
+  // Read the leaving page's position while rendering: by the time effects clean up, the new route has already reflowed the old
+  // page (phones drop the header on product pages), so Back would land short.
+  const shown = useRef(key);
+  if (shown.current !== key) {
+    saveScroll(shown.current, { y: window.scrollY });
+    shown.current = key;
+  }
   useEffect(() => { if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual"; }, []);
   useEffect(() => {
     let t;
-    const on = () => { clearTimeout(t); t = setTimeout(() => saveScroll(location.key, { y: window.scrollY }), 120); };
+    const on = () => { clearTimeout(t); t = setTimeout(() => saveScroll(key, { y: window.scrollY }), 120); };
     window.addEventListener("scroll", on, { passive: true });
-    return () => { clearTimeout(t); window.removeEventListener("scroll", on); saveScroll(location.key, { y: window.scrollY }); };
-  }, [location.key]);
+    return () => { clearTimeout(t); window.removeEventListener("scroll", on); };
+  }, [key]);
   useEffect(() => {
     if (navType !== "POP") return undefined;
-    const y = readScroll(location.key)?.y;
+    const y = readScroll(key)?.y;
     if (!y) return undefined;
     return restoreScroll(y);
-  }, [location.key, navType]);
+  }, [key, navType]);
 }
 
 export default function Layout() {

@@ -114,3 +114,23 @@ html[data-bg="night"] .bg-danger.text-white { color: #111113; }
   .ls-print-only { display: block !important; }
   body { background: #fff !important; }
 }
+
+/* ---- Touch: small controls get a 44px hit area below lg without looking bigger. `.ls-hit` is what the shared small Button asks for. */
+@media (max-width: 1023px) {
+  :where(.ls-tap, .ls-hit) { position: relative; }
+  .ls-tap::after, .ls-hit::after { content: ""; position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; min-width: 44px; min-height: 44px; transform: translate(-50%, -50%); }
+  /* price slider: a 44px thumb that still looks 20px (the input is widened so the visible circle stays where it was) */
+  .ls-range, .ls-range input[type="range"], .ls-range input[type="range"]::-webkit-slider-runnable-track { height: 44px; }
+  .ls-range input[type="range"] { left: -12px; width: calc(100% + 24px); }
+  .ls-range input[type="range"]::-webkit-slider-thumb { width: 44px; height: 44px; margin-top: 0; border: 12px solid transparent; background-clip: padding-box; box-shadow: inset 0 0 0 2px var(--ls-ink); }
+  .ls-range input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 12px solid transparent; background-clip: padding-box; box-shadow: inset 0 0 0 2px var(--ls-ink); }
+}
+/* the shared text field is a 48px box around a 24px input: a tap anywhere in the box's height should land in the field */
+div.rounded-tile.items-center > input.flex-1 { align-self: stretch; }
+
+/* ---- Toasts on phones: at the top. The shared Toaster sits at the bottom, on top of Add to bag / Checkout. It is the live region next to the app. */
+@media (max-width: 639px) {
+  #root > div[aria-live="polite"] { top: calc(env(safe-area-inset-top) + 68px); bottom: auto; }
+  #root > div[aria-live="polite"] button { position: relative; }
+  #root > div[aria-live="polite"] button::after { content: ""; position: absolute; inset: -7px; }
+}
