@@ -7,14 +7,18 @@ import {
 import StoreFilm from "./StoreFilm";
 import { AiStore, BrandPlayground, BrandVisual, ConnectVisual, DmFlood, MessySheet, OrderModes, SellVisual, Terminal } from "./demos";
 import { API_URL, GITHUB_SERVER_URL, GITHUB_URL, SIGNUP_URL, SUPPORT_EMAIL } from "./lib";
-import { AI_INTRO, AI_POINTS, DEFINITION, HOW_STEPS, INTEGRATIONS, OSS_POINTS, PLANS, SELF_HOST_GUIDE_URL, SOURCES, SOURCES_PHRASE } from "./siteData";
+import { AI_INTRO, AI_POINTS, DEFINITION, HOW_STEPS, INTEGRATIONS, OSS_POINTS, PLANS, SELF_HOST_GUIDE_URL, SOURCES } from "./siteData";
+import { POSTS, inlineText, readingMinutes } from "./blog/lib.js";
 import { openLogin } from "./signupStore";
 import { Container, CtaButton, Eyebrow, Item, Parallax, Reveal, SectionHead, Stagger, Wordmark, WordsIn, ease, useOnScreen } from "./ui";
 
+const textLink = "font-semibold text-ink underline underline-offset-2 hover:text-accent";
+
 /* ---------- hero ---------- */
 
-/** The word in the headline that swaps every ~2s. Its box is as wide as the widest word (sized by hidden ::after text, so no extra words
- *  land in the page text), so the line never jumps. Reduced motion keeps the first word. */
+/** The word in the headline that swaps every ~2s. It is decoration only: hidden from screen readers and drawn with CSS ::after, so no word
+ *  of it lands in the page text and the <h1> around it stays one fixed sentence. Its box is as wide as the widest word, so the line never
+ *  jumps. Reduced motion keeps the first word. */
 function RotatingWord() {
   const reduced = useReducedMotion();
   const words = SOURCES.map((x) => x.word);
@@ -25,12 +29,10 @@ function RotatingWord() {
     return () => clearInterval(id);
   }, [reduced]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <span className="relative -mb-[0.1em] inline-grid overflow-hidden rounded-[0.16em] bg-accent px-[0.2em] pb-[0.1em] pt-[0.02em] align-bottom">
-      {words.map((w) => <span key={w} aria-hidden="true" data-w={w} className="invisible col-start-1 row-start-1 whitespace-nowrap after:content-[attr(data-w)]" />)}
+    <span aria-hidden="true" className="relative -mb-[0.1em] inline-grid overflow-hidden rounded-[0.16em] bg-accent px-[0.2em] pb-[0.1em] pt-[0.02em] align-bottom">
+      {words.map((w) => <span key={w} data-w={w} className="invisible col-start-1 row-start-1 whitespace-nowrap after:content-[attr(data-w)]" />)}
       <AnimatePresence initial={false} mode="wait">
-        <motion.span key={words[i]} className="col-start-1 row-start-1 whitespace-nowrap text-ink" initial={{ y: "65%", opacity: 0, filter: "blur(8px)" }} animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }} exit={{ y: "-65%", opacity: 0, filter: "blur(8px)" }} transition={{ duration: 0.32, ease }}>
-          {words[i]}
-        </motion.span>
+        <motion.span key={words[i]} data-w={words[i]} className="col-start-1 row-start-1 whitespace-nowrap text-ink after:content-[attr(data-w)]" initial={{ y: "65%", opacity: 0, filter: "blur(8px)" }} animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }} exit={{ y: "-65%", opacity: 0, filter: "blur(8px)" }} transition={{ duration: 0.32, ease }} />
       </AnimatePresence>
     </span>
   );
@@ -49,13 +51,11 @@ export function Hero() {
           </Reveal>
           <Reveal delay={0.05}>
             <h1 className="mt-6 text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] text-ink sm:text-[64px] lg:text-[54px] xl:text-[68px]">
-              <span className="sr-only">Turn your {SOURCES_PHRASE} into an online shop.</span>
-              <span aria-hidden="true">
-                Turn your
-                <br />
-                <RotatingWord />
-                <br />into a shop.
-              </span>
+              Turn your{" "}
+              <br />
+              <span className="sr-only">{SOURCES[0].word}</span>
+              <RotatingWord />{" "}
+              <br />into a shop.
             </h1>
           </Reveal>
           <Reveal delay={0.12}>
@@ -237,6 +237,7 @@ export function HowItWorks() {
             </div>
           ))}
         </div>
+        <p className="mt-12 text-center text-[15px] text-ink-muted">Selling from a spreadsheet? <a href="/google-sheets-online-store" data-cta="how-sheets-page" className={textLink}>See how to set up your Google Sheet as a store</a></p>
       </Container>
     </section>
   );
@@ -250,6 +251,7 @@ export function Orders() {
       <Container>
         <SectionHead eyebrow="Getting paid" title="No payment gateway needed" sub="By default, Buy now sends the product, its link and the shopper's address to you. How you take payment is up to you." className="mb-12" />
         <Parallax amount={24} tilt={3}><OrderModes /></Parallax>
+        <p className="mt-8 text-[15px] text-ink-muted"><a href="/whatsapp-online-store" data-cta="orders-whatsapp-page" className={textLink}>Follow one order from your shop to your WhatsApp</a></p>
       </Container>
     </section>
   );
@@ -381,7 +383,8 @@ function useLivePricing() {
 const money = (sym, v) => `${sym}${Number.isInteger(v) ? v.toLocaleString("en-IN") : v.toFixed(2)}`;
 const endDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long" }) : "");
 
-export function Pricing() {
+/** `details` (home page) adds the link to /pricing; the pricing page itself leaves it out. */
+export function Pricing({ details = false }) {
   const live = useLivePricing();
   return (
     <section id="pricing" className="scroll-mt-24 py-20 sm:py-28">
@@ -407,9 +410,34 @@ export function Pricing() {
             </Item>
           ))}
         </Stagger>
+        {details && <p className="mt-8 text-center text-[15px] text-ink-muted"><a href="/pricing" data-cta="pricing-page" className={textLink}>See what you pay, when you pay it and what is not included</a></p>}
         <Reveal delay={0.1}>
           <p className="mt-8 text-center text-[14px] text-ink-muted">Need more AI replies, several shops or help setting up? <a href={`mailto:${SUPPORT_EMAIL}`} data-contact="" data-cta="pricing-contact" className="font-semibold text-ink underline underline-offset-2 hover:text-accent">Contact us</a></p>
         </Reveal>
+      </Container>
+    </section>
+  );
+}
+
+/* ---------- guides ---------- */
+
+/** Every blog post, as plain links in the prerendered HTML. */
+export function Guides() {
+  return (
+    <section id="guides" aria-labelledby="guides-title" className="scroll-mt-24 py-20 sm:py-28">
+      <Container>
+        <h2 id="guides-title" className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink sm:text-[48px]">Guides for sellers</h2>
+        <p className="mt-4 max-w-[640px] text-[17px] leading-7 text-ink-muted">What selling online costs, how to take orders on WhatsApp and how the store builders compare. Claims come with their sources.</p>
+        <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {POSTS.map((p) => (
+            <li key={p.slug} className="relative rounded-card border border-border bg-white p-5 transition-colors hover:border-ink focus-within:border-ink">
+              <h3 className="text-[18px] font-bold leading-[1.3] tracking-[-0.015em]"><a href={`/blog/${p.slug}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ink">{inlineText(p.title)}</a></h3>
+              <p className="mt-2 text-[14px] leading-6 text-ink-muted">{p.description}</p>
+              <p className="mt-3 text-caption text-ink-muted">{readingMinutes(p)} min read</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 text-[15px]"><a href="/blog" className={textLink}>All guides on the blog</a></p>
       </Container>
     </section>
   );
@@ -439,9 +467,10 @@ export function FinalCta() {
 export function Footer() {
   return (
     <footer className="overflow-hidden border-t border-border pt-14">
-      <Container className="grid gap-8 sm:grid-cols-[1.5fr_1fr_1fr]">
+      <Container className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div><Wordmark /><p className="mt-2 max-w-[320px] text-[14px] text-ink-muted">Turn a Google Sheet, Excel file or CSV into a store. Open source under AGPL-3.0.</p></div>
-        <nav aria-label="Product"><p className="text-label font-semibold">Product</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["How it works", "/#how"], ["Getting paid", "/#orders"], ["AI assistant", "/#ai"], ["Pricing", "/#pricing"], ["Blog", "/blog"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"]].map(([l, h]) => <li key={h}><a href={h} className="hover:text-ink">{l}</a></li>)}<li><a href={`mailto:${SUPPORT_EMAIL}`} data-contact="" data-cta="footer-contact" className="hover:text-ink">Contact</a></li><li><a href="/?login=1" onClick={(e) => { e.preventDefault(); openLogin(e.currentTarget); }} data-cta="footer-login" className="hover:text-ink">Shop owner log in</a></li></ul></nav>
+        <nav aria-label="Product"><p className="text-label font-semibold">Product</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["How it works", "/#how"], ["Google Sheets store", "/google-sheets-online-store"], ["WhatsApp store", "/whatsapp-online-store"], ["Getting paid", "/#orders"], ["AI assistant", "/#ai"], ["Pricing", "/pricing"], ["Blog", "/blog"]].map(([l, h]) => <li key={h}><a href={h} className="hover:text-ink">{l}</a></li>)}</ul></nav>
+        <nav aria-label="Company"><p className="text-label font-semibold">Company</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["About", "/about"], ["Contact", "/contact"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"]].map(([l, h]) => <li key={h}><a href={h} data-cta={h === "/contact" ? "footer-contact" : undefined} className="hover:text-ink">{l}</a></li>)}<li><a href="/?login=1" onClick={(e) => { e.preventDefault(); openLogin(e.currentTarget); }} data-cta="footer-login" className="hover:text-ink">Shop owner log in</a></li></ul></nav>
         <nav aria-label="Open source"><p className="text-label font-semibold">Open source</p><ul className="mt-3 space-y-2 text-[14px] text-ink-muted">{[["Frontend on GitHub", GITHUB_URL], ["Server on GitHub", GITHUB_SERVER_URL], ["Licence (AGPL-3.0)", `${GITHUB_URL}/blob/main/LICENSE`], ["Self-host guide", SELF_HOST_GUIDE_URL]].map(([l, h]) => <li key={l}><a href={h} target="_blank" rel="noopener noreferrer" className="hover:text-ink">{l}</a></li>)}</ul></nav>
       </Container>
       <Container className="mt-10 flex flex-wrap justify-between gap-2 text-caption text-ink-muted"><span>© {new Date().getFullYear()} looq</span><span>Made for small brands</span></Container>

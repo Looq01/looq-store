@@ -1,7 +1,7 @@
 # The nav links to in-page sections (/#pricing, /#faq ...). Real visitors still type the
 # bare path, and Web Analytics caught them landing on the 404: /pricing and /faq both had
 # traffic in the first week. Send those to the section instead of a dead end.
-/pricing        /#pricing       301
+# (/pricing is now a page of its own, so it has no line here.)
 /faq            /#faq           301
 /how-it-works   /#how           301
 /getting-paid   /#orders        301

@@ -5,6 +5,7 @@ import { GITHUB_SERVER_URL, GITHUB_URL, SUPPORT_EMAIL } from "./lib";
 import { DEFINITION, HOME_DESCRIPTION, LICENSE_URL, ORIGIN, PRICE_HOSTED_INR, SITE_NAME, SUMMARY, TAGLINE } from "./siteData";
 import { readingMinutes, wordCount, inlineText } from "./blog/text.js";
 import { POSTS } from "./blog/lib.js";
+import { PAGE_FAQ } from "./pages/content.js";
 
 export const OG_IMAGE = `${ORIGIN}/og.png`;
 export const OG_ALT = `${SITE_NAME}: ${TAGLINE}`;
@@ -58,7 +59,7 @@ const software = () => ({
       priceCurrency: "INR",
       priceSpecification: { "@type": "UnitPriceSpecification", price: String(PRICE_HOSTED_INR), priceCurrency: "INR", billingDuration: "P1M", unitText: "month", valueAddedTaxIncluded: false },
       availability: "https://schema.org/InStock",
-      url: `${ORIGIN}/#pricing`,
+      url: `${ORIGIN}/pricing`,
     },
     {
       "@type": "Offer",
@@ -127,7 +128,7 @@ export function routeHead(route) {
     case "home":
       return {
         ...base,
-        title: `${SITE_NAME}: make your own online store from a Google Sheet, with WhatsApp orders`,
+        title: `Turn a Google Sheet into an online store | ${SITE_NAME}`,
         description: HOME_DESCRIPTION,
         jsonLd: [organization(), website(), software(), sourceCode(ID.front, "looq-store", GITHUB_URL, "Storefront and admin of looq store."), sourceCode(ID.server, "looq-store-server", GITHUB_SERVER_URL, "Platform server of looq store."), faqPage(FAQ.map((f) => [f.q, f.a]))],
       };
@@ -146,7 +147,7 @@ export function routeHead(route) {
     case "signup":
       return {
         ...base,
-        title: `Create your shop · ${SITE_NAME}`,
+        title: `Start your online store | ${SITE_NAME}`,
         description: "Create your looq store shop: choose a store name and address, then add your products from a Google Sheet, Excel, CSV, Medusa or by hand. Hosted plan ₹199/month plus GST, or self-host for free.",
         jsonLd: [{ "@type": "WebPage", name: "Create your shop", url: urlOf(route.path), isPartOf: { "@id": ID.site } }, crumbs([["Home", "/"], ["Create your shop", route.path]])],
       };
@@ -155,7 +156,7 @@ export function routeHead(route) {
     case "blog":
       return {
         ...base,
-        title: `Blog · ${SITE_NAME}`,
+        title: `Guides for selling from a Google Sheet | ${SITE_NAME}`,
         description: "Plain guides and data for small sellers in India: selling online from a spreadsheet, what the tools cost, WhatsApp orders and AI shopping assistants.",
         jsonLd: [
           {
@@ -176,13 +177,30 @@ export function routeHead(route) {
       const p = route.post;
       return {
         ...base,
-        title: `${inlineText(p.title)} · ${SITE_NAME}`,
+        title: p.seoTitle || `${inlineText(p.title)} · ${SITE_NAME}`, // seoTitle is used as written: no site name appended
         description: p.description,
         type: "article",
         image: postImage(p),
         imageAlt: p.cover?.alt || OG_ALT,
+        imageSized: !!p.cover?.src, // covers are 1200x630, like the site card
         article: { published: p.date, modified: p.updated || p.date, author: p.author?.name, tags: p.tags || [] },
         jsonLd: [postNode(p, true), crumbs([["Home", "/"], ["Blog", "/blog"], [inlineText(p.title), route.path]]), ...(p.body || []).filter((b) => b[0] === "faq").map((b) => faqPage(b[1]))],
+      };
+    }
+    case "page": {
+      const { id, name, title, description } = route.page;
+      const type = id === "about" ? "AboutPage" : id === "contact" ? "ContactPage" : "WebPage";
+      return {
+        ...base,
+        title,
+        description,
+        jsonLd: [
+          { "@type": type, name, description, url: urlOf(route.path), isPartOf: { "@id": ID.site }, about: { "@id": ID.org } },
+          organization(),
+          crumbs([["Home", "/"], [name, route.path]]),
+          ...(id === "pricing" ? [software()] : []),
+          ...(PAGE_FAQ[id] ? [faqPage(PAGE_FAQ[id])] : []),
+        ],
       };
     }
     default:
@@ -206,7 +224,7 @@ export function headTags(h) {
     { tag: "meta", key: "property=og:url", attrs: { property: "og:url", content: url } },
     { tag: "meta", key: "property=og:image", attrs: { property: "og:image", content: h.image } },
     { tag: "meta", key: "property=og:image:alt", attrs: { property: "og:image:alt", content: h.imageAlt } },
-    ...(h.image === OG_IMAGE ? [
+    ...(h.image === OG_IMAGE || h.imageSized ? [
       { tag: "meta", key: "property=og:image:width", attrs: { property: "og:image:width", content: "1200" } },
       { tag: "meta", key: "property=og:image:height", attrs: { property: "og:image:height", content: "630" } },
     ] : []),

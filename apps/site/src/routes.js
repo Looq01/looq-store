@@ -1,5 +1,6 @@
 // Which page a URL is. Pure (no React, no window), so the server render, the client and the build scripts all agree.
 import { getPost, POSTS } from "./blog/lib.js";
+import { PAGES } from "./pagesMeta.js";
 
 export const LEGAL_PATHS = { "/privacy": "privacy", "/terms": "terms" };
 
@@ -16,6 +17,7 @@ export function resolveRoute(url) {
   if (path === "/checkout") return { name: "checkout", path };
   if (LEGAL_PATHS[path]) return { name: "legal", path, page: LEGAL_PATHS[path] };
   if (path === "/blog") return { name: "blog", path };
+  if (Object.hasOwn(PAGES, path)) return { name: "page", path, page: PAGES[path] };
   const m = path.match(/^\/blog\/([^/]+)$/);
   if (m) {
     let slug = m[1];
@@ -27,4 +29,4 @@ export function resolveRoute(url) {
 }
 
 /** Every page that gets a static HTML file at build time. */
-export const allRoutes = () => ["/", "/blog", ...POSTS.map((p) => `/blog/${p.slug}`), "/privacy", "/terms", "/signup", "/checkout"].map(resolveRoute);
+export const allRoutes = () => ["/", ...Object.keys(PAGES), "/blog", ...POSTS.map((p) => `/blog/${p.slug}`), "/privacy", "/terms", "/signup", "/checkout"].map(resolveRoute);

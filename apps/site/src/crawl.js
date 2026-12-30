@@ -2,8 +2,9 @@
 // Pure functions of the site data and the blog posts. No React, no DOM.
 import { FAQ, FAQ_CATEGORIES } from "./faqData";
 import { GITHUB_SERVER_URL, GITHUB_URL, SUPPORT_EMAIL } from "./lib";
-import { AI_INTRO, AI_POINTS, DEFINITION, HOW_STEPS, LEGAL_SUMMARIES, LICENSE_URL, ORIGIN, OSS_POINTS, PLANS, SELF_HOST_GUIDE_URL, SITE_NAME, SUMMARY, TAGLINE, WORKS_WITH_TEXT } from "./siteData";
+import { AI_INTRO, AI_POINTS, DEFINITION, HERO_HEADLINE, HOW_STEPS, LEGAL_SUMMARIES, LICENSE_URL, ORIGIN, OSS_POINTS, PLANS, SELF_HOST_GUIDE_URL, SITE_NAME, SUMMARY, WORKS_WITH_TEXT } from "./siteData";
 import { LEGAL_UPDATED_ISO } from "./legalMeta";
+import { HOME_UPDATED, PAGES, SIGNUP_UPDATED } from "./pagesMeta.js";
 import { POSTS } from "./blog/lib.js";
 import { fmtDate, inlineText, postMarkdown, readingMinutes } from "./blog/text.js";
 
@@ -13,10 +14,11 @@ const newest = () => POSTS.map((p) => p.updated || p.date).sort().pop();
 
 export function buildSitemap(buildDate) {
   const pages = [
-    ["/", buildDate],
+    ["/", [HOME_UPDATED, newest() || HOME_UPDATED].sort().pop()], // the home page lists every post
+    ...Object.entries(PAGES).map(([path, p]) => [path, p.updated]),
     ["/blog", newest() || buildDate],
     ...POSTS.map((p) => [`/blog/${p.slug}`, p.updated || p.date]),
-    ["/signup", buildDate],
+    ["/signup", SIGNUP_UPDATED],
     ["/privacy", LEGAL_UPDATED_ISO],
     ["/terms", LEGAL_UPDATED_ISO],
   ];
@@ -50,7 +52,11 @@ export function buildLlms() {
     "## Product",
     "",
     `- [Home](${urlOf("/")}): what looq store is, how it works in three steps, how orders and payments work, the AI assistant, open source and pricing`,
-    `- [Pricing](${urlOf("/")}#pricing): Hosted ₹199/month plus GST (1,000 AI replies a month, no fee per order) or self-host free`,
+    `- [Pricing](${urlOf("/pricing")}): Hosted ₹199/month plus GST (1,000 AI replies a month, no fee per order) or self-host free; how paying and renewal work`,
+    `- [Google Sheets online store](${urlOf("/google-sheets-online-store")}): the columns a sheet needs, how it is connected, what is read and written`,
+    `- [WhatsApp online store](${urlOf("/whatsapp-online-store")}): how an order reaches the seller's WhatsApp, how payment works, what is not automated`,
+    `- [About](${urlOf("/about")}): who builds looq store and where the code is`,
+    `- [Contact](${urlOf("/contact")}): support by e-mail`,
     `- [FAQ](${urlOf("/")}#faq): ${FAQ.length} answers on sign-up, orders and payments, the AI, hosting and pricing, and open source`,
     `- [Create your shop](${urlOf("/signup")}): sign up for the hosted version`,
     "",
@@ -94,7 +100,7 @@ export function buildLlmsFull() {
     "",
     DEFINITION,
     "",
-    `Headline on the home page: "${TAGLINE}"`,
+    `Headline on the home page: "${HERO_HEADLINE}"`,
     "",
     `Works with: ${WORKS_WITH_TEXT}.`,
     "",

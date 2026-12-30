@@ -15,6 +15,8 @@ export const SOURCES = [
 /** "Google Sheet, Excel file, CSV, Medusa store or product list" */
 export const SOURCES_PHRASE = `${SOURCES.slice(0, -1).map((s) => s.word).join(", ")} or ${SOURCES[SOURCES.length - 1].word}`;
 export const TAGLINE = `Your ${SOURCES_PHRASE} is now your store.`;
+/** The home page <h1>, as it reads in the page text (the word after "your" rotates on screen only). */
+export const HERO_HEADLINE = `Turn your ${SOURCES[0].word} into a shop.`;
 /** Tools and services it plugs into (the strip under the source cards). */
 export const INTEGRATIONS = ["WhatsApp", "Telegram", "UPI", "Stripe", "Razorpay", "Cloudflare Workers", "Node.js", "Any LLM"];
 export const WORKS_WITH_TEXT = `${["Google Sheets", "Excel", "CSV", "Medusa", "products added in the admin", ...INTEGRATIONS].slice(0, -1).join(", ")} and any LLM`;

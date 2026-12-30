@@ -5,13 +5,14 @@ import Signup from "./Signup";
 import Checkout from "./Checkout";
 import Faq from "./Faq";
 import Shell from "./Shell";
+import { PAGE_COMPONENTS } from "./pages/index.js";
 import OverlayHost from "./Overlays";
 import AssistantLauncher from "./assistant/Launcher";
 import { BlogIndex, BlogPost } from "./blog/BlogPages.jsx";
 import { installHashLinks } from "./nav";
 import { resolveRoute } from "./routes";
 import { applyHead, routeHead } from "./seo";
-import { Assistant, Branding, FinalCta, Footer, HowItWorks, Hero, OpenSource, Orders, Pricing, Problem, Tour, WorksWith } from "./sections";
+import { Assistant, Branding, FinalCta, Footer, HowItWorks, Hero, Guides, OpenSource, Orders, Pricing, Problem, Tour, WorksWith } from "./sections";
 
 function Home() {
   return (
@@ -25,8 +26,9 @@ function Home() {
       <Branding />
       <Tour />
       <OpenSource />
-      <Pricing />
+      <Pricing details />
       <Faq />
+      <Guides />
       <FinalCta />
     </Shell>
   );
@@ -52,6 +54,7 @@ function Page({ route }) {
     case "legal": return <><Legal page={route.page} /><Footer /></>;
     case "blog": return <BlogIndex />;
     case "post": return <BlogPost post={route.post} />;
+    case "page": { const Landing = PAGE_COMPONENTS[route.page.id]; return <Landing />; }
     case "notfound": return <NotFound />;
     default: return <Home />;
   }

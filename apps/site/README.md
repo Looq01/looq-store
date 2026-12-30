@@ -13,8 +13,9 @@ The public landing page for looq store (`npm run dev:site`, http://localhost:517
 ## SEO, GEO and the blog
 
 - `npm run build` = browser bundle + a server bundle + `scripts/prerender.mjs`, which writes a static HTML file for every route
-  (`/`, `/blog`, `/blog/<slug>`, `/privacy`, `/terms`, `/signup`) with per-page title, description, canonical, Open Graph / Twitter tags and JSON-LD,
+  (`/`, `/pricing`, `/google-sheets-online-store`, `/whatsapp-online-store`, `/about`, `/contact`, `/blog`, `/blog/<slug>`, `/privacy`, `/terms`, `/signup`) with per-page title, description, canonical, Open Graph / Twitter tags and JSON-LD,
   and generates `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt` and `rss.xml` in `dist/`. The React app hydrates the HTML in the browser.
 - Page facts (price, licence, FAQ, steps) live in `src/siteData.js` and `src/faqData.js`, so the visible page, the JSON-LD and llms.txt can't drift.
+- Standalone pages: title, description and `lastmod` date in `src/pagesMeta.js` (bump the date when the page text changes), content in `src/pages/`.
 - Blog: see `src/blog/README.md`.
 - `public/og.png` (1200x630) and the PNG icons were rendered from an HTML card with Playwright; re-render them if the tagline or brand changes.
