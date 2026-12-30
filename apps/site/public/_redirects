@@ -10,3 +10,10 @@
 /how            /#how           301
 /features       /#how           301
 /docs           /#faq           301
+# Shop owners type /login: open the log-in panel on the home page.
+/login          /?login=1       302
+/login/         /?login=1       302
+# Payment reviewers and other sites link to these spellings of the refund policy.
+/refund-policy  /refunds        301
+/refund-policy/ /refunds        301
+/cancellation-policy /refunds   301

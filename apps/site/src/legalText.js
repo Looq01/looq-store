@@ -1,6 +1,6 @@
 /** Privacy policy and terms text. Plain data (no JSX) so scripts/prerender-legal.mjs can write them into static HTML too:
  * Google's OAuth verification reads the raw page and does not run our JavaScript. */
-export const UPDATED = "26 December 2026";
+export const UPDATED = "27 December 2026";
 export const CONTACT = "support@looqstore.com";
 
 export const PRIVACY = [
@@ -41,7 +41,7 @@ export const PRIVACY = [
     "To count a person once a day, we turn the IP address and browser type into a scrambled code using a random key that changes every day. The old key is deleted, so the code cannot be followed from one day to the next. The IP address itself is not saved with these records, which are deleted after 400 days.",
   ]],
   ["Who we share data with", [
-    "The shop you buy from (it needs your order details to deliver). The services that run looq store, only for that purpose: Cloudflare (hosting and storage), Google (sign-in and Sheets, if you use them) and the AI provider behind the assistant (shopper chat messages only). We do not sell personal data to anyone.",
+    "The shop you buy from (it needs your order details to deliver). The services that run looq store, only for that purpose: Cloudflare (hosting and storage), Google (sign-in and Sheets, if you use them), the AI provider behind the assistant (shopper chat messages only) and, when you pay for a hosted plan, the payment provider that takes that payment (Razorpay or Dodo Payments). We never see or store your full card number. We do not sell personal data to anyone.",
   ]],
   ["How long we keep data", [
     "Account and shop data are kept while the account exists. Orders are kept so shops can handle returns and their records. Security logs are deleted after 30 days. When a shop owner deletes their shop or account, we delete its data, including any Google data, within 30 days, except where the law requires us to keep it.",
@@ -79,9 +79,9 @@ export const TERMS = [
     "Prices are shown on looqstore.com. If we change a price for the hosted plan, we will tell you before it applies to you.",
   ]],
   ["Payments, cancellation and refunds", [
-    "The hosted plan is billed monthly in advance through Razorpay. The first month is a one-time payment by card, UPI or QR, and it opens your shop. Automatic renewal by card mandate or UPI AutoPay is optional and is set up after that first payment; if you do not set it up we email you a payment link before each month is due. Prices are shown on looqstore.com. The price is the whole price and no tax is added to it.",
+    "The hosted plan is billed monthly in advance, through Razorpay or Dodo Payments depending on the checkout you are offered. Where Dodo Payments takes the payment, Dodo is the merchant of record: Dodo processes it and appears as the seller on your receipt. The first month is a one-time payment by card, UPI or QR, and it opens your shop. Automatic renewal by card mandate or UPI AutoPay is optional and is set up after that first payment; if you do not set it up we email you a payment link before each month is due. Prices are shown on looqstore.com. The price is the whole price and no tax is added to it.",
     "You can cancel at any time from Plan & billing in the admin. Your shop stays open until the end of the month you have paid for, and you are not charged again.",
-    `Payments are non-refundable. If something went wrong, write to us within 7 days of your first payment and our team will review it case by case. This is not a guarantee of a refund. Write to our sales team through the Contact us form (topic: Sales & pricing) or to ${CONTACT}. If we approve a refund, Razorpay refunds the money to the original payment method, usually in 5 to 7 working days. Later months are not refunded, except where the law requires it.`,
+    `Payments are non-refundable. If something went wrong, write to us within 7 days of your first payment and we will review it case by case. This is not a guarantee of a refund. Write through the Contact us form (topic: Sales & pricing) or to ${CONTACT}. If we approve a refund, it goes back to the original payment method through whichever provider took it, usually in 5 to 7 working days. Later months are not refunded, except where the law requires it.`,
     "If a charge fails, your shop is paused after a short grace period. Your data is kept, and the shop opens again once the payment goes through.",
   ]],
   ["Availability", [

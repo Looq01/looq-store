@@ -41,4 +41,11 @@ export const PAGES = {
     description: "Email support@looqstore.com about your shop, billing, refunds or deleting your data, or use the contact form. What to include so we can help.",
     updated: "2026-12-27",
   },
+  "/refunds": {
+    id: "refunds",
+    name: "Refunds and cancellation",
+    title: "Refund and cancellation policy | looq store",
+    description: "Cancel the looq store hosted plan at any time. Payments are non-refundable; if something went wrong, write within 7 days of your first payment.",
+    updated: "2026-12-27",
+  },
 };
