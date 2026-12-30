@@ -3,6 +3,6 @@
 // To publish: set PUBLISH_DATE to today, turn the flag to true, build and deploy.
 export const PUBLISH_DATE = "2026-12-27";
 /** posts/meesho-amazon-or-own-link-what-each-costs.js */
-export const PUBLISH_MARKETPLACE_POST = false;
+export const PUBLISH_MARKETPLACE_POST = true;
 /** posts/woocommerce-vs-hosted-store-yearly-cost-india.js */
-export const PUBLISH_WOOCOMMERCE_POST = false;
+export const PUBLISH_WOOCOMMERCE_POST = true;
