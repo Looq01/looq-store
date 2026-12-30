@@ -107,3 +107,16 @@ Medusa notes: the browser needs CORS (`STORE_CORS`) for your storefront origin. 
 * Browsing, bag and wishlist never need an account. By default **checkout asks the shopper to log in** (and returns to the same step afterwards, address and step are kept in `sessionStorage`, never card data). Set `VITE_CHECKOUT_LOGIN=optional` to allow guest checkout.
 * The server must recompute prices and totals itself and honour `Idempotency-Key` (the storefront sends one per order attempt). Card numbers must never reach our code in production: use hosted gateway fields; the `mock` card form exists for test mode only.
 * `/api/tenant/public` `features.ai === false` hides the shopping assistant; a 404 from the assistant endpoint hides it too.
+
+## 9. Search engines (Cloudflare Workers only)
+
+`wrangler.jsonc` puts `worker/index.js` in front of the static files, so each shop's pages can be read without JavaScript:
+
+* home, `/shop`, `/c/*`, `/categories`, `/product/*` and `/p/*` get their own title, description, canonical, Open Graph / Twitter tags, JSON-LD and visible HTML inside `#root` (React replaces it when it loads);
+* every shop gets its own `/robots.txt` and `/sitemap.xml` (up to 2,400 products);
+* unknown shops, products, categories and paths answer `404`;
+* cart, checkout, account, sign-in and search pages, sample shops and `demo.` send `X-Robots-Tag: noindex`.
+
+It reads the shop over the `API` service binding, so **deploy `looq-store-api` first**. If the API is slow or down, visitors get the plain app shell as before. Pages are cached at the edge for 60 s, sitemaps for 1 h.
+
+**A new route in `src/App.jsx` must also be added to `worker/routes.js`, or it answers 404.**

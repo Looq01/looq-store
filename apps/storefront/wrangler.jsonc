@@ -7,8 +7,17 @@
   // Every shop: acme.looqstore.com, shoes.looqstore.com ... (needs the proxied wildcard DNS record `*`).
   // More specific routes win: api.looqstore.com and <shop>.looqstore.com/api/* go to looq-store-api, <shop>-admin.looqstore.com to looq-admin.
   "routes": [{ "pattern": "*.looqstore.com/*", "zone_name": "looqstore.com" }],
+  // worker/index.js adds per-shop titles, meta, JSON-LD, HTML, robots.txt, sitemap.xml and real 404s, so search engines can
+  // read the shops without JavaScript. Hashed bundles (/assets/*) are served straight from the asset store.
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/*", "!/assets/*"]
+  },
+  // Shop data comes from the API Worker over a service binding (deploy looq-store-api first).
+  "services": [{ "binding": "API", "service": "looq-store-api" }],
+  // Part of the edge cache key, so a new deploy never serves HTML that points at the old bundles.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" }
 }
