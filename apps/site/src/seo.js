@@ -57,7 +57,7 @@ const software = () => ({
       description: "Hosted on yourname.looqstore.com with HTTPS, unlimited products and 1,000 AI replies a month. No tax added. Cancel any time.",
       price: String(PRICE_HOSTED_INR),
       priceCurrency: "INR",
-      priceSpecification: { "@type": "UnitPriceSpecification", price: String(PRICE_HOSTED_INR), priceCurrency: "INR", billingDuration: "P1M", unitText: "month", valueAddedTaxIncluded: false },
+      priceSpecification: { "@type": "UnitPriceSpecification", price: String(PRICE_HOSTED_INR), priceCurrency: "INR", billingDuration: "P1M", unitText: "month", valueAddedTaxIncluded: true },
       availability: "https://schema.org/InStock",
       url: `${ORIGIN}/pricing`,
     },

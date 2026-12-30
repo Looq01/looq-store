@@ -9,6 +9,9 @@ import sellOnWhatsappWithoutPaymentGatewayIndia from "./posts/sell-on-whatsapp-w
 import shopifyVsLooqStoreIndia from "./posts/shopify-vs-looq-store-india.js";
 import trueCostOfSellingOnlineIndia2026 from "./posts/true-cost-of-selling-online-india-2026.js";
 import upiMdr2026SmallOnlineSellers from "./posts/upi-mdr-2026-small-online-sellers.js";
+import meeshoAmazonOrOwnLink from "./posts/meesho-amazon-or-own-link-what-each-costs.js";
+import woocommerceVsHostedStore from "./posts/woocommerce-vs-hosted-store-yearly-cost-india.js";
+import { PUBLISH_MARKETPLACE_POST, PUBLISH_WOOCOMMERCE_POST } from "./drafts.js";
 
 const posts = [
   dukaanInstamojoZohoCommerceLooqStoreCompared,
@@ -17,6 +20,9 @@ const posts = [
   shopifyVsLooqStoreIndia,
   trueCostOfSellingOnlineIndia2026,
   upiMdr2026SmallOnlineSellers,
+  // drafts: switched on in drafts.js
+  ...(PUBLISH_MARKETPLACE_POST ? [meeshoAmazonOrOwnLink] : []),
+  ...(PUBLISH_WOOCOMMERCE_POST ? [woocommerceVsHostedStore] : []),
 ];
 
 export const POSTS = posts.slice().sort((a, b) => (b.date + b.slug).localeCompare(a.date + a.slug));

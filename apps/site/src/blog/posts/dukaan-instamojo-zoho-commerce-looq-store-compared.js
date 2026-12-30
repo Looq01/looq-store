@@ -1,11 +1,13 @@
+import { PUBLISH_DATE, PUBLISH_WOOCOMMERCE_POST } from "../drafts.js";
+
 export default {
   slug: "dukaan-instamojo-zoho-commerce-looq-store-compared",
   title: "Dukaan vs Instamojo vs Zoho Commerce vs looq store: Indian store builders compared (2026)",
   seoTitle: "Compare Dukaan, Instamojo and Zoho store fees",
   description: "Prices, per-order fees and honest trade-offs for four low-cost Indian store builders, with a worked cost example for ₹1 lakh of monthly sales (Dec 2026).",
   date: "2026-12-22",
-  updated: "2026-12-27",
-  author: { name: "looq store team" },
+  updated: PUBLISH_WOOCOMMERCE_POST ? PUBLISH_DATE : "2026-12-27",
+  author: { name: "looq store", url: "https://looqstore.com" },
   cover: { src: "/media/blog/dukaan-instamojo-zoho-commerce-looq-store-compared.png", alt: "Indian store builders compared. Dukaan, Instamojo, Zoho Commerce and looq store." },
   tags: ["Dukaan", "Instamojo", "Zoho Commerce", "comparison", "India"],
   sources: [
@@ -80,7 +82,7 @@ export default {
     ["h2", "What are looq store's weak spots?"],
     ["p", "We would rather you know before you sign up."],
     ["ul", [
-      "**New and small.** It is brand new and made by a small team. We have no customer numbers, ratings or testimonials to show.",
+      "**New and small.** It is brand new and built by one person in India. We have no customer numbers, ratings or testimonials to show.",
       "**No app or plugin store.** What you see is what you get. Dukaan, Zoho and Shopify offer more integrations.",
       "**No built-in shipping.** There is no courier integration. You book shipping yourself.",
       "**Subdomain on hosted.** The hosted plan uses yourshop.looqstore.com. A custom domain is only possible when you self-host.",
@@ -101,6 +103,7 @@ export default {
     }],
     ["p", "If looq store fits you, you can [sign up](/signup) or see [pricing](/pricing). The code is open on GitHub ([store](https://github.com/Looq01/looq-store), [server](https://github.com/Looq01/looq-store-server)), and self-hosting is free. If another builder fits better, use it. All of these have free plans or trials, so test with a few products first."],
     ["p", "If you are still working out your budget, [the true cost of selling online in India](/blog/true-cost-of-selling-online-india-2026) adds marketplace and gateway fees. If you plan to take orders in chat, read [how to sell on WhatsApp without a payment gateway](/blog/sell-on-whatsapp-without-payment-gateway-india), and check [whether the announced UPI fee would apply to you](/blog/upi-mdr-2026-small-online-sellers)."],
+    ...(PUBLISH_WOOCOMMERCE_POST ? [["p", "Comparing these with running your own WordPress shop? See [WooCommerce vs a hosted store: yearly cost in India](/blog/woocommerce-vs-hosted-store-yearly-cost-india)."]] : []),
     ["h2", "Questions people ask"],
     ["faq", [
       ["Which Indian store builder has the lowest fees per order?", "On published prices, Zoho Commerce charges 0% on paid plans and looq store charges no commission on orders. You still pay any payment gateway's fee, such as Razorpay's 2.36%.[^3][^5] Dukaan's fee falls from 4.99% on Free to 0.99% on Infinity.[^1]"],

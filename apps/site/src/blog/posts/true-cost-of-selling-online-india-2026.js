@@ -1,11 +1,13 @@
+import { PUBLISH_DATE, PUBLISH_MARKETPLACE_POST, PUBLISH_WOOCOMMERCE_POST } from "../drafts.js";
+
 export default {
   slug: "true-cost-of-selling-online-india-2026",
   title: "The true cost of selling online in India (2026): fees, plans and a worked example",
   seoTitle: "Cost of Selling Online in India 2026: Fees Compared",
   description: "On ₹1 lakh of monthly sales, selling online can cost from about ₹199 to over ₹6,000 a month. Marketplace, gateway and store fees, with the maths shown.",
   date: "2026-12-22",
-  updated: "2026-12-27",
-  author: { name: "looq store team" },
+  updated: PUBLISH_MARKETPLACE_POST || PUBLISH_WOOCOMMERCE_POST ? PUBLISH_DATE : "2026-12-27",
+  author: { name: "looq store", url: "https://looqstore.com" },
   cover: { src: "/media/blog/true-cost-of-selling-online-india-2026.png", alt: "The true cost of selling online in India, with a worked example." },
   tags: ["fees", "pricing", "payment gateway", "marketplaces", "India"],
   sources: [
@@ -36,6 +38,7 @@ export default {
       "**Flipkart** reported zero commission on eligible products under ₹1,000, and Shopsy as commission-free. This comes from press coverage that we could only read in part.[^5] Rates above ₹1,000 are not verified here.",
     ]],
     ["p", "What you still pay on marketplaces is mostly shipping, returns, ads and fees tied to fulfilment. Those vary by item and weight, which is why we do not put a marketplace row in the worked example below. You also get something real in return: ready-made shoppers, logistics and payments handled for you. If you sell low-priced goods and want traffic fast, a marketplace is often the better choice. The cost is that the customer belongs to the platform, not to you."],
+    ...(PUBLISH_MARKETPLACE_POST ? [["p", "For the charges behind \"zero commission\", order by order, see [Meesho, Amazon or your own link: what each costs](/blog/meesho-amazon-or-own-link-what-each-costs)."]] : []),
     ["h2", "How much does a payment gateway cost?"],
     ["p", "Razorpay's standard rate is 2% plus 18% GST on that fee, so 2.36% in effect. The page shows the same 2% for cards, UPI, netbanking and wallets, and up to 3% for international cards.[^1] The page also labels UPI \"Zero MDR\" while listing a 2% platform fee and a UPI QR rate of 0.99%. We could not reconcile those from the page alone, so we use 2.36% as the standard rate and suggest you confirm your own UPI rate with Razorpay."],
     ["p", "Instamojo's payment gateway lists 2% plus ₹3 on UPI, cards and netbanking.[^7] On a ₹1,000 order, ₹3 is another 0.3 percentage points. Small orders feel the flat part more."],
@@ -89,6 +92,7 @@ export default {
     ["h2", "What about hiring someone to build a website?"],
     ["p", "A custom store is a different level of cost. Hostinger India's guide (updated 5 March 2026) lists freelancers at ₹500 to ₹5,000 an hour, shared hosting at ₹69 to ₹799 a month, DIY builders at ₹129 to ₹25,000 a month, and agency-built custom e-commerce from ₹80,000 up to ₹40 lakh or more.[^9] The guide is from a hosting company, so treat the ranges as rough. For a tiny seller, a custom build rarely makes sense at the start."],
     ["p", "Most small businesses have not started selling online yet: see [the 2026 numbers on Indian MSMEs](/blog/india-msme-online-selling-numbers-2026)."],
+    ...(PUBLISH_WOOCOMMERCE_POST ? [["p", "If you are weighing a WordPress shop, see [WooCommerce vs a hosted store: yearly cost in India](/blog/woocommerce-vs-hosted-store-yearly-cost-india)."]] : []),
     ["h2", "How to pick the cheapest route for you"],
     ["ol", [
       "Write down your real monthly orders and average order value.",

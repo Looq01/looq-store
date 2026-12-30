@@ -1,11 +1,13 @@
+import { PUBLISH_DATE, PUBLISH_MARKETPLACE_POST } from "../drafts.js";
+
 export default {
   slug: "sell-on-whatsapp-without-payment-gateway-india",
   title: "How to sell on WhatsApp in India without a payment gateway (2026 guide)",
   seoTitle: "Sell on WhatsApp in India without a payment gateway",
   description: "Yes, a small seller can take orders on WhatsApp and get paid by UPI QR with no payment gateway. How it works, what it costs, and when a gateway is worth it.",
   date: "2026-12-22",
-  updated: "2026-12-27",
-  author: { name: "looq store team" },
+  updated: PUBLISH_MARKETPLACE_POST ? PUBLISH_DATE : "2026-12-27",
+  author: { name: "looq store", url: "https://looqstore.com" },
   cover: { src: "/media/blog/sell-on-whatsapp-without-payment-gateway-india.png", alt: "Sell on WhatsApp without a payment gateway, a 2026 guide for India." },
   tags: ["WhatsApp", "UPI", "payments", "how-to"],
   sources: [
@@ -83,6 +85,7 @@ export default {
     ["h2", "How can you set this up with looq store?"],
     ["p", "looq store is a new, open-source (AGPL-3.0) shop builder. Your shop lives at yourshop.looqstore.com and the admin at yourshop-admin.looqstore.com. An AI shopping assistant answers shoppers from your real catalogue and can prepare a cart, but it never pays for anything."],
     ["p", "The hosted plan is ₹199 a month, with unlimited products and 1,000 AI replies a month. You can self-host for free from GitHub. There are limits you should know: the hosted plan uses a looqstore.com subdomain (a custom domain is only possible when self-hosting), there is no app or plugin store, and it is new, built by one person, with no customers to point to yet. [Sign up](/signup) if you want to try it, or see [pricing](/pricing) and [how a WhatsApp order works](/whatsapp-online-store)."],
+    ...(PUBLISH_MARKETPLACE_POST ? [["p", "Also selling on a marketplace, or thinking about it? Compare [Meesho, Amazon or your own link: what each costs](/blog/meesho-amazon-or-own-link-what-each-costs)."]] : []),
     ["h2", "Questions people ask"],
     ["faq", [
       ["Can I accept payments on WhatsApp without Razorpay or another gateway?", "Yes. Share your own UPI QR or UPI ID in the chat and confirm the credit in your bank or UPI app before shipping. NPCI's FAQ lists 0% MDR for merchants receiving up to ₹1 lakh a month through UPI QR.[^2]"],

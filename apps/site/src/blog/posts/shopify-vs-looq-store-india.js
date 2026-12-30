@@ -1,11 +1,13 @@
+import { PUBLISH_DATE, PUBLISH_WOOCOMMERCE_POST } from "../drafts.js";
+
 export default {
   slug: "shopify-vs-looq-store-india",
   title: "Shopify vs looq store: an honest comparison for small Indian sellers (2026)",
   seoTitle: "Shopify vs looq store for Small Indian Sellers (2026)",
   description: "Shopify suits brands that want to scale. looq store is a lighter, cheaper option for tiny sellers who take orders on WhatsApp. Prices and trade-offs.",
   date: "2026-12-22",
-  updated: "2026-12-27",
-  author: { name: "looq store team" },
+  updated: PUBLISH_WOOCOMMERCE_POST ? PUBLISH_DATE : "2026-12-27",
+  author: { name: "looq store", url: "https://looqstore.com" },
   cover: { src: "/media/blog/shopify-vs-looq-store-india.png", alt: "Shopify vs looq store for small Indian sellers." },
   tags: ["Shopify", "comparison", "pricing", "India"],
   sources: [
@@ -63,7 +65,7 @@ export default {
     ["ul", [
       "**Apps and themes.** Shopify has a large ecosystem for reviews, shipping, loyalty, email and design. looq store has no app or plugin store and fewer themes and integrations.",
       "**Shipping.** looq store has no built-in courier integration. You book couriers yourself. With Shopify you can add shipping apps.",
-      "**Scale and reliability.** Shopify is a mature product with years of operation. looq store is brand new and run by a small team, and we have no track record to show yet.",
+      "**Scale and reliability.** Shopify is a mature product with years of operation. looq store is brand new and run by one person in India, with no track record to show yet.",
       "**Custom domain on a hosted plan.** Shopify lets you use your own domain. On looq store's hosted plan you use a looqstore.com subdomain. A custom domain is possible only if you self-host.",
       "**Multi-channel, staff accounts, POS and international selling.** These are Shopify strengths. They are not what looq store is built for.",
     ]],
@@ -80,6 +82,7 @@ export default {
     ]],
     ["h2", "What about the cost of building a custom store instead?"],
     ["p", "If neither tool fits, a freelancer or agency is the other route. Hostinger India's guide (updated 5 March 2026) lists freelancer rates of ₹500 to ₹5,000 an hour, domains at ₹600 to ₹2,500 a year, shared hosting at ₹69 to ₹799 a month, and agency-built custom stores from ₹80,000 up to ₹40 lakh or more.[^4] That is a hosting company's guide, so the ranges are wide and it sells some of those services itself."],
+    ...(PUBLISH_WOOCOMMERCE_POST ? [["p", "A WordPress shop is another route. See [what WooCommerce costs a year against a hosted store](/blog/woocommerce-vs-hosted-store-yearly-cost-india)."]] : []),
     ["h2", "How do you switch from Shopify, or try looq store alongside it?"],
     ["p", "looq store reads product lists from a Sheet, Excel or CSV file link, so the main job is getting your products into a spreadsheet with a row for each item. You can run both shops at the same time while you test, since they are separate. There is no commitment: the code is open and the self-hosted version is free."],
     ["p", "If you want to try it, you can [sign up](/signup) or look at [pricing](/pricing). If your products are in a sheet, here is [how to set up a Google Sheet as a store](/google-sheets-online-store). We would rather you pick the right tool than ours."],
