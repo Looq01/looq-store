@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { ArrowSquareOut, ChatCircleText, CreditCard, ShieldCheck, Storefront } from "@phosphor-icons/react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowSquareOut, CaretRight, ChatCircleText, CreditCard, ShieldCheck, Storefront } from "@phosphor-icons/react";
 import { Button, Input, SkeletonBlock, Switch, toast } from "@looq-store/shared/ui";
 import { api } from "../../lib/api";
 import { useAdmin } from "../../lib/context";
@@ -13,8 +13,39 @@ import { Card, ErrorState, Labeled, MiniSelect, Notice, PageHeader, Pill, Segmen
 import TemplateField from "../../components/orders/TemplateField";
 import MessageBuilder from "../../components/orders/MessageBuilder";
 
-const SHEET_SOURCES = ["gsheet", "excel", "csv"];
-const toPayload = (d) => ({ orderModes: d.orderModes });
+// demo included: the server allows chat orders there and the setup wizard can turn them on, so they must be editable here
+const SHEET_SOURCES = ["gsheet", "excel", "csv", "demo"];
+
+/**
+ * What an owner types -> digits with country code. A 10-digit Indian mobile number gets 91; other countries start with +.
+ * `{ number: "", error: "" }` for an empty value.
+ */
+export function normaliseWhatsapp(input) {
+  const raw = String(input ?? "").trim();
+  if (!raw) return { number: "", error: "" };
+  const bad = (error) => ({ number: "", error });
+  const help = "Enter your 10-digit mobile number. Outside India, start with + and your country code.";
+  if (!/^\+?[\d\s().-]+$/.test(raw)) return bad(help);
+  let d = digitsOnly(raw);
+  let international = raw.startsWith("+");
+  if (!international && d.startsWith("00")) { international = true; d = d.slice(2); }
+  if (!international) {
+    if (/^0[6-9]\d{9}$/.test(d)) d = d.slice(1);
+    if (/^[6-9]\d{9}$/.test(d)) d = `91${d}`;
+    return /^91[6-9]\d{9}$/.test(d) ? { number: d, error: "" } : bad(help);
+  }
+  if (d.startsWith("91") && !/^91[6-9]\d{9}$/.test(d)) return bad("An Indian mobile number is +91 followed by 10 digits.");
+  return isWhatsappNumber(d) ? { number: d, error: "" } : bad(help);
+}
+
+export const prettyWhatsapp = (n) => (/^91\d{10}$/.test(n) ? `+91 ${n.slice(2, 7)} ${n.slice(7)}` : `+${n}`);
+
+// an unusable typed value is kept in the draft so it shows as an error, but is never sent
+const toPayload = (d) => {
+  const { chat } = d.orderModes;
+  const number = /^\d{8,15}$/.test(chat.whatsapp.number) ? chat.whatsapp.number : "";
+  return { orderModes: { ...d.orderModes, chat: { ...chat, whatsapp: { ...chat.whatsapp, number } } } };
+};
 
 /** All blocking problems for the enabled modes. */
 export function modeErrors(om) {
@@ -22,7 +53,7 @@ export function modeErrors(om) {
   const c = om.chat;
   if (c.enabled) {
     if (!c.whatsapp.enabled && !c.telegram.enabled) e.chatChannel = "Turn on WhatsApp or Telegram for chat orders.";
-    if (c.whatsapp.enabled && !isWhatsappNumber(c.whatsapp.number)) e.whatsapp = "Enter digits with the country code, for example 919876543210.";
+    if (c.whatsapp.enabled && !isWhatsappNumber(c.whatsapp.number)) e.whatsapp = "Enter your 10-digit mobile number. Outside India, start with + and your country code.";
     if (c.telegram.enabled && !isTelegramUsername(c.telegram.username)) e.telegram = "Enter your Telegram username (5 to 32 letters, numbers or underscores).";
     if (!c.template.trim()) e.template = "The message template can't be empty.";
     if (!c.confirmation.trim()) e.confirmation = "Write a short confirmation message.";
@@ -65,26 +96,58 @@ function ChatConfig({ chat, setChat, errors, storeName, siteUrl }) {
   const data = useMemo(() => sampleChatData(storeName, siteUrl, chat.collect), [storeName, siteUrl, chat.collect]);
   const msg = renderTemplate(chat.template, data);
   const confirmation = renderTemplate(chat.confirmation, data);
-  const waNum = digitsOnly(chat.whatsapp.number);
-  const waOk = isWhatsappNumber(waNum);
+  const number = chat.whatsapp.number;
+  const waOk = isWhatsappNumber(number);
   const tgOk = isTelegramUsername(chat.telegram.username);
+
+  // the box shows what the owner typed; the draft holds the normalised digits
+  const [typed, setTyped] = useState(null); // { text, number }
+  const bare = /^[6-9]\d{9}$/.test(number); // saved earlier without a country code (or a short foreign number)
+  const shown = typed && typed.number === number ? typed.text : !number || bare || number.startsWith("+") ? number : `+${number}`;
+  const setNumber = (text) => {
+    const next = !text.trim() ? "" : normaliseWhatsapp(text).number || `+${digitsOnly(text)}`;
+    setTyped({ text, number: next });
+    setChat({ whatsapp: { ...chat.whatsapp, number: next } });
+  };
+
+  // never leave a problem hidden behind the closed disclosure
+  const hiddenError = !!(errors.chatChannel || errors.telegram || errors.template || errors.confirmation);
+  const [more, setMore] = useState(hiddenError);
+  useEffect(() => { if (hiddenError) setMore(true); }, [hiddenError]);
+
   return (
     <>
+      {chat.whatsapp.enabled ? (
+        <div className="flex max-w-md flex-col gap-3">
+          <Input label="WhatsApp number for orders" type="tel" inputMode="tel" placeholder="98765 43210" value={shown}
+            onChange={(e) => setNumber(e.target.value.slice(0, 24))} error={errors.whatsapp}
+            hint={waOk && !bare ? `Orders go to ${prettyWhatsapp(number)}.` : "10-digit mobile number — we add +91. Outside India, start with + and your country code."} />
+          {bare && !(typed && typed.number === number) && (
+            <Notice tone="warning" title="Is this an Indian number? It has no country code" action={<Button size="sm" variant="secondary" onClick={() => setNumber(number)}>Use {prettyWhatsapp(`91${number}`)}</Button>}>
+              Without the country code the WhatsApp link will not reach you.
+            </Notice>
+          )}
+          {waOk && !bare && (
+            <a href={waLink(number, `Test message from ${storeName || "my store"} admin`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-label font-medium text-ink underline underline-offset-2">
+              Test link: wa.me/{number} <ArrowSquareOut size={14} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      ) : (
+        <p className="text-body text-ink-muted">WhatsApp is switched off for chat orders. You can turn it on under “Customise the message”.</p>
+      )}
+
+      <button type="button" aria-expanded={more} onClick={() => setMore((o) => !o)}
+        className="inline-flex items-center gap-2 self-start rounded-tile text-label font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink">
+        <CaretRight size={16} className={`transition-transform duration-200 ${more ? "rotate-90" : ""}`} aria-hidden="true" />
+        Customise the message
+      </button>
+
+      {more && (
+      <>
       <div className="grid gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-3 rounded-card border border-border p-4">
           <Switch label="WhatsApp" description="Opens WhatsApp (app on phones, WhatsApp Web on computers)." checked={chat.whatsapp.enabled} onChange={(v) => setChat({ whatsapp: { ...chat.whatsapp, enabled: v } })} />
-          {chat.whatsapp.enabled && (
-            <>
-              <Input label="WhatsApp number" inputMode="tel" prefix="+" placeholder="919876543210" value={chat.whatsapp.number}
-                onChange={(e) => setChat({ whatsapp: { ...chat.whatsapp, number: digitsOnly(e.target.value).slice(0, 15) } })}
-                error={errors.whatsapp} hint="Digits only, with the country code and no leading zero." />
-              {waOk && (
-                <a href={waLink(waNum, `Test message from ${storeName || "my store"} admin`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-label font-medium text-ink underline underline-offset-2">
-                  Test link: wa.me/{waNum} <ArrowSquareOut size={14} aria-hidden="true" />
-                </a>
-              )}
-            </>
-          )}
         </div>
         <div className="flex flex-col gap-3 rounded-card border border-border p-4">
           <Switch label="Telegram" description="Opens Telegram with the order text ready to send." checked={chat.telegram.enabled} onChange={(v) => setChat({ telegram: { ...chat.telegram, enabled: v } })} />
@@ -135,6 +198,8 @@ function ChatConfig({ chat, setChat, errors, storeName, siteUrl }) {
           <p className="whitespace-pre-wrap break-words rounded-card border border-success/30 bg-success/10 px-3.5 py-2.5 text-body text-ink">{confirmation || "Nothing to show yet."}</p>
         </div>
       </div>
+      </>
+      )}
     </>
   );
 }

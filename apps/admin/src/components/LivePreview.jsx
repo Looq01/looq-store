@@ -29,7 +29,8 @@ export default function LivePreview({ config, ads, routes: extraRoutes, defaultR
   const base = safeHttpUrl(storeUrl);
   const origin = useMemo(() => { try { return base ? new URL(base).origin : ""; } catch { return ""; } }, [base]);
 
-  const [device, setDevice] = useState("desktop");
+  // on a phone the 1440px desktop frame scales down to an unreadable thumbnail, so start on Mobile
+  const [device, setDevice] = useState(() => (typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)").matches ? "mobile" : "desktop"));
   const [route, setRoute] = useState(defaultRoute);
   const [nonce, setNonce] = useState(0);
   const [state, setState] = useState("loading"); // loading | ready | unreachable | silent
@@ -136,7 +137,7 @@ export default function LivePreview({ config, ads, routes: extraRoutes, defaultR
       <div className="flex flex-wrap items-center gap-2">
         <Segmented label="Device" value={device} onChange={setDevice} options={Object.entries(DEVICES).map(([value, d]) => ({ value, label: d.label }))} />
         <MiniSelect aria-label="Preview page" value={route} onChange={setRoute} options={routes.some((r) => r.value === route) ? routes : [...routes, { value: route, label: route }]} className="!w-auto min-w-[9rem] max-w-[14rem] flex-1" />
-        <div className="ml-auto flex items-center">
+        <div className="ml-auto flex items-center gap-1.5">
           <IconButton icon={ArrowClockwise} label="Reload preview" size="sm" onClick={() => setNonce((n) => n + 1)} />
           {base && <a href={src || base} target="_blank" rel="noopener noreferrer" aria-label="Open in a new tab" className="ls-hit ls-apart grid h-8 w-8 place-items-center rounded-pill text-ink hover:bg-tile focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"><ArrowSquareOut size={18} aria-hidden="true" /></a>}
         </div>
@@ -182,8 +183,9 @@ export default function LivePreview({ config, ads, routes: extraRoutes, defaultR
         {state === "unreachable" && <Unreachable base={base} origin={origin} onRetry={() => setNonce((n) => n + 1)} />}
         {state === "silent" && (
           <div className="absolute inset-x-3 bottom-3 z-10 rounded-card border border-warning/30 bg-surface/95 p-3 text-caption text-ink shadow-float backdrop-blur">
-            <p className="font-semibold">The storefront loaded but isn't answering the preview.</p>
-            <p className="mt-0.5 text-ink-muted">Changes will show after you save. Make sure the storefront is up to date, allows embedding from this admin (<code>frame-ancestors</code>, no <code>X-Frame-Options</code>) and was built with <code>VITE_ADMIN_ORIGIN</code> set to this admin address.</p>
+            <p className="font-semibold">Your shop opened, but live changes aren't showing here.</p>
+            <p className="mt-0.5 text-ink-muted">Save your changes, then press Reload to see them.</p>
+            {import.meta.env.DEV && <p className="mt-1 text-ink-muted">Developers: the storefront must be up to date, allow embedding from this admin (<code>frame-ancestors</code>, no <code>X-Frame-Options</code>) and be built with <code>VITE_ADMIN_ORIGIN</code> set to this admin address.</p>}
             <div className="mt-2 flex gap-2"><Button size="sm" variant="secondary" icon={ArrowClockwise} onClick={() => setNonce((n) => n + 1)}>Reload</Button></div>
           </div>
         )}
@@ -193,19 +195,46 @@ export default function LivePreview({ config, ads, routes: extraRoutes, defaultR
 }
 
 function Unreachable({ base, origin, onRetry }) {
+  // in the normal flow (not absolute) so the preview box grows with it and "Try again" is never clipped
   return (
-    <div className="absolute inset-0 grid place-items-center p-6 text-center">
+    <div className="grid min-h-[260px] place-items-center p-6 text-center">
       <div className="flex max-w-sm flex-col items-center gap-3">
         <span className="grid h-14 w-14 place-items-center rounded-card bg-danger/10 text-danger" aria-hidden="true"><PlugsConnected size={26} /></span>
-        <h3 className="text-title text-ink">Can't reach the storefront{origin ? <> at <span className="break-all font-mono text-[0.85em]">{origin}</span></> : ""}</h3>
+        <h3 className="text-title text-ink">{base ? "We can't open your shop right now" : "Add your shop's web address"}</h3>
         <p className="text-body text-ink-muted">
-          {base ? "Start it with" : "Set your storefront address on the Storefront page, then start it with"} <code className="rounded bg-tile px-1.5 py-0.5 text-[12.5px] text-ink">npm run dev:web</code>
-          {" "}(it runs on <span className="font-mono text-[0.9em]">http://localhost:5173</span> by default), or fix the address under <em>Storefront → Your storefront link</em>.
+          {base
+            ? <>So there is nothing to preview. Check your internet connection, and that the address under <em>Storefront → Your storefront link</em> is right{origin ? <> (<span className="break-all">{origin}</span>)</> : ""}.</>
+            : <>Enter it under <em>Storefront → Your storefront link</em> to see your shop here.</>}
         </p>
+        {import.meta.env.DEV && (
+          <p className="text-caption text-ink-muted">Developers: start the storefront with <code className="rounded bg-tile px-1.5 py-0.5 text-ink">npm run dev:web</code> (http://localhost:5173 by default).</p>
+        )}
         <Button variant="secondary" icon={ArrowClockwise} onClick={onRetry}>Try again</Button>
       </div>
     </div>
   );
+}
+
+/**
+ * Hides a floating control while the page is scrolled down, so it doesn't sit on the rows and switches
+ * being worked on. It returns on scrolling up, at the top and at the very end of the page.
+ */
+function useHideOnScrollDown(active) {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    if (!active) return undefined;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const atEdge = y <= 8 || y + window.innerHeight >= document.documentElement.scrollHeight - 8;
+      if (!atEdge && Math.abs(y - last) < 6) return; // ignore jitter, but keep accumulating slow scrolls
+      setHidden(!atEdge && y > last);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [active]);
+  return [hidden, setHidden];
 }
 
 /**
@@ -215,10 +244,12 @@ function Unreachable({ base, origin, onRetry }) {
 export function PreviewLayout({ children, previewProps, show = true, title = "Live preview" }) {
   const wide = useMedia("(min-width: 1280px)");
   const [open, setOpen] = useState(false);
+  const [tucked, setTucked] = useHideOnScrollDown(show && !wide);
   useEffect(() => { if (wide) setOpen(false); }, [wide]);
   return (
     <div className={show ? "grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(380px,520px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(440px,620px)]" : ""}>
-      <div className="min-w-0">{children}</div>
+      {/* the bottom padding lets the last controls scroll clear of the floating Preview button */}
+      <div className={`min-w-0 ${show ? "pb-16 xl:pb-0" : ""}`}>{children}</div>
       {!show ? null : wide ? (
         <aside className="min-w-0">
           <div className="sticky top-36 rounded-card border border-border bg-surface p-4">
@@ -231,8 +262,9 @@ export function PreviewLayout({ children, previewProps, show = true, title = "Li
           <motion.button
             type="button"
             onClick={() => setOpen(true)}
-            initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-            className="fixed bottom-24 right-4 z-30 inline-flex h-12 items-center gap-2 rounded-pill bg-ink px-5 text-label font-semibold text-bg shadow-float outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 lg:bottom-6"
+            onFocus={() => setTucked(false)}
+            initial={{ opacity: 0, y: 16 }} animate={tucked ? { opacity: 0, y: 16 } : { opacity: 1, y: 0 }}
+            className={`${tucked ? "pointer-events-none" : ""} fixed bottom-24 right-4 z-30 inline-flex h-12 items-center gap-2 rounded-pill bg-ink px-5 text-label font-semibold text-bg shadow-float outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 lg:bottom-6`}
           >
             <Eye size={18} aria-hidden="true" /> Preview
           </motion.button>

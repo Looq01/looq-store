@@ -15,8 +15,9 @@ import SourceBadge, { CapabilityChips } from "../components/SourceBadge";
 import ValidationReport from "../components/ValidationReport";
 import { ContactFields, LogoField, NewsletterSwitch, SocialFields } from "../components/StorefrontFields";
 import { ConnectionDetails } from "../components/SourceParts";
+import { normaliseWhatsapp, prettyWhatsapp } from "./settings/OrderModes";
 
-const STEPS = ["Name", "Logo", "Connect", "Map columns", "Validate", "Footer", "Done"];
+const STEPS = ["Name", "Logo", "Connect", "Map columns", "Validate", "Contact", "Done"];
 const EASE = [0.22, 1, 0.36, 1];
 
 // Unsaved answers, kept for this tab only. "Connect Google Sheet" (like a Google sign-in) leaves the page
@@ -102,7 +103,7 @@ function MapColumnsStep({ onState }) {
 }
 
 export default function Onboarding() {
-  const { user, info, storefront, setStorefront, refreshInfo } = useAdmin();
+  const { user, info, tenant, storefront, setStorefront, refreshInfo } = useAdmin();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
   // back from Google's consent screen (?google=connected|error): resume at the Connect step, where the picker opens
@@ -118,9 +119,34 @@ export default function Onboarding() {
   const [saveError, setSaveError] = useState("");
   const [mapState, setMapState] = useState(null);
   const [nameErr, setNameErr] = useState("");
+  const [linked, setLinked] = useState(null); // outcome of the last connect attempt on this visit; null = none yet
+  const [waInput, setWaInput] = useState(draft?.waInput ?? null); // null = not typed yet, show the saved number
+  const [waErr, setWaErr] = useState("");
+  const [waSaved, setWaSaved] = useState(""); // the number that will really receive orders, from the save response
 
   const src = useAsync(() => api.source(), []);
   const live = src.data?.info || info;
+
+  // A returning owner whose own source already reads fine need not reconnect. The demo catalogue only counts once chosen.
+  const alreadyConnected = !!live?.source && live.source !== "demo" && !!src.data?.report
+    && !src.data.connection?.["Last error"] && !src.data.report.issues?.some((i) => i.code === "source_error");
+  const connected = linked ?? alreadyConnected;
+
+  // Medusa stores use the platform checkout only: the server refuses chat ordering for them.
+  const canChat = live?.source !== "medusa" && tenant?.backend !== "medusa";
+  const savedWa = form.orderModes.chat.whatsapp.number;
+  const waText = waInput ?? (!savedWa ? "" : /^[6-9]\d{9}$/.test(savedWa) ? savedWa : `+${savedWa}`);
+  const wa = normaliseWhatsapp(waText);
+
+  const onConnected = (report, _kind, error) => {
+    refreshInfo().catch(() => {});
+    src.reload();
+    setLinked(!error);
+    if (error) return; // stay here: SourceConnect is showing what went wrong
+    if (report) setReport(report);
+    setDir(1);
+    setStep((s) => (s === 2 ? 3 : s));
+  };
 
   useEffect(() => {
     if (!seeded && storefront) { setForm({ ...mergeConfig(storefront), ...edits }); setSeeded(true); }
@@ -130,8 +156,8 @@ export default function Onboarding() {
   const set = (patch) => { setForm((f) => ({ ...f, ...patch })); setEdits((e) => ({ ...e, ...patch })); };
   useEffect(() => {
     if (step === STEPS.length - 1) dropDraft(); // saved: nothing left to keep
-    else writeDraft({ email: user?.email, step, edits });
-  }, [step, edits, user?.email]);
+    else writeDraft({ email: user?.email, step, edits, waInput });
+  }, [step, edits, waInput, user?.email]);
   // Leaving the wizard inside the app (skip, dashboard, sign out) unmounts it: forget the answers. A redirect
   // or a reload does not unmount, so they are still there on the way back.
   useEffect(() => dropDraft, []);
@@ -150,11 +176,24 @@ export default function Onboarding() {
   };
 
   const finish = async () => {
+    if (canChat && wa.error) { setWaErr(wa.error); return; }
+    let { orderModes } = form;
+    if (canChat && wa.number) {
+      const { chat } = orderModes;
+      // a half-filled Telegram setting would make the server reject the whole save
+      const telegram = chat.telegram.username ? chat.telegram : { ...chat.telegram, enabled: false };
+      orderModes = { ...orderModes, chat: { ...chat, enabled: true, whatsapp: { enabled: true, number: wa.number }, telegram } };
+    }
     setSaving(true);
     setSaveError("");
     try {
-      const res = await api.saveStorefront({ ...form, onboarded: true });
-      setStorefront(mergeConfig(res));
+      const res = await api.saveStorefront({ ...form, orderModes, onboarded: true });
+      const merged = mergeConfig(res);
+      const { chat } = merged.orderModes;
+      setForm(merged);
+      setWaInput(null);
+      setWaSaved(chat.enabled && chat.whatsapp.enabled ? chat.whatsapp.number : "");
+      setStorefront(merged);
       go(6);
     } catch (e) {
       setSaveError(errMsg(e));
@@ -171,6 +210,7 @@ export default function Onboarding() {
       if (!form.storeName.trim()) { setNameErr("Give your store a name"); return; }
       setNameErr("");
     }
+    if (step === 2 && !connected) return;
     if (step === 3) { validate(true); return; }
     if (step === 5) { finish(); return; }
     go(step + 1);
@@ -179,6 +219,9 @@ export default function Onboarding() {
   const blocked = step === 4 && report && !report.live;
   const warn = step === 4 && report?.live && (report.issues?.length || 0) > 0;
   const last = step === 6;
+  const unconnected = step === 2 && !connected;
+  // The connect step has its own <form> (SourceConnect). Forms can't nest: its submit would also press the wizard's Continue.
+  const Panel = step === 2 ? motion.div : motion.form;
 
   const primaryLabel = step === 3 ? (mapState === "needs_mapping" || mapState === "needs_remap" ? "Skip for now & validate" : "Validate & continue") : step === 4 ? (warn ? "Continue anyway" : "Continue") : step === 5 ? "Finish setup" : "Continue";
   const progress = ((step + 1) / STEPS.length) * 100;
@@ -206,10 +249,10 @@ export default function Onboarding() {
         <div className="flex flex-1 flex-col rounded-sheet border border-border bg-surface p-5 shadow-float sm:p-8">
           <div className="flex-1">
             <AnimatePresence mode="wait" initial={false} custom={dir}>
-              <motion.form
+              <Panel
                 key={step}
                 custom={dir}
-                onSubmit={(e) => { e.preventDefault(); if (!last) next(); }}
+                onSubmit={step === 2 ? undefined : (e) => { e.preventDefault(); if (!last) next(); }}
                 variants={{
                   enter: (d) => ({ opacity: 0, x: reduced ? 0 : d * 36 }),
                   center: { opacity: 1, x: 0 },
@@ -250,7 +293,7 @@ export default function Onboarding() {
                           <ConnectionDetails connection={src.data?.connection} />
                         </div>
                         <SourceConnect currentKind={live?.source} connection={src.data?.connection} submitLabel="Connect & check"
-                          onConnected={(r) => { if (r) setReport(r); refreshInfo().catch(() => {}); src.reload(); go(3); }} onChanged={() => { refreshInfo().catch(() => {}); src.reload(); }} />
+                          onConnected={onConnected} onChanged={() => { setLinked(null); refreshInfo().catch(() => {}); src.reload(); }} />
                         {SOURCES[live?.source]?.explain?.[0] && (
                           <div className="flex items-start gap-2 rounded-card bg-tile px-4 py-3 text-body text-ink"><ShieldCheck size={20} className="mt-0.5 shrink-0" aria-hidden="true" /><p>{SOURCES[live.source].explain[0]}</p></div>
                         )}
@@ -281,8 +324,13 @@ export default function Onboarding() {
 
                 {step === 5 && (
                   <>
-                    <StepHead eyebrow="Step 6" title="Footer basics" text="Shoppers look here for ways to reach you. Everything is optional." />
+                    <StepHead eyebrow="Step 6" title={canChat ? "Where should orders go?" : "Footer basics"} text={canChat ? "Then add the ways shoppers can reach you. Those footer details are all optional." : "Shoppers look here for ways to reach you. Everything is optional."} />
                     <div className="flex flex-col gap-6">
+                      {canChat && (
+                        <Input label="Which WhatsApp number should get your orders?" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210"
+                          value={waText} onChange={(e) => { setWaInput(e.target.value); setWaErr(""); }} error={waErr}
+                          hint={wa.number ? `Orders will go to ${prettyWhatsapp(wa.number)}.` : "10-digit mobile number — we add +91. Outside India, start with + and your country code. Leave empty to skip WhatsApp orders."} />
+                      )}
                       <ContactFields contact={form.contact} onChange={(contact) => set({ contact })} />
                       <div>
                         <h2 className="mb-2 text-label font-semibold text-ink">Social links</h2>
@@ -300,17 +348,20 @@ export default function Onboarding() {
                     <DoneMark />
                     <h1 className="mt-4 text-display text-ink">You're all set</h1>
                     <p className="mx-auto mt-2 max-w-sm text-body text-ink-muted">{form.storeName} is configured. You can change any of this later under Storefront and Source.</p>
+                    {canChat && (
+                      <p className="mx-auto mt-2 max-w-sm text-body text-ink">{waSaved ? `Shoppers can send their order to your WhatsApp, ${prettyWhatsapp(waSaved)}.` : "WhatsApp ordering is off, so orders won't reach your WhatsApp. You can turn it on under Settings → Orders."}</p>
+                    )}
                     <Button size="lg" className="mt-6" icon={ArrowRight} onClick={() => navigate("/", { replace: true })}>Go to dashboard</Button>
                   </div>
                 )}
-              </motion.form>
+              </Panel>
             </AnimatePresence>
           </div>
 
           {!last && (
             <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-5">
               <Button variant="ghost" icon={ArrowLeft} onClick={() => go(step - 1)} disabled={step === 0 || saving || validating}>Back</Button>
-              <Button type="button" size="lg" loading={saving || (validating && step === 3)} disabled={blocked || (step === 4 && !report)} disabledReason={blocked ? "Add the missing columns, then re-validate" : undefined} onClick={next}>
+              <Button type="button" size="lg" loading={saving || (validating && step === 3)} disabled={unconnected || blocked || (step === 4 && !report)} disabledReason={unconnected ? "Connect your products above first" : blocked ? "Add the missing columns, then re-validate" : undefined} onClick={next}>
                 {primaryLabel}
               </Button>
             </div>
