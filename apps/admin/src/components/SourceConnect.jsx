@@ -37,15 +37,15 @@ function takeGoogleReturn() {
 function GoogleConnectCard({ gs, auth, sheetUrl, connecting, picking, disconnecting, onConnect, onPick, onDisconnect }) {
   const usingGoogleSheet = auth === "oauth" && !!sheetUrl;
   return (
-    <div className="rounded-card border border-border bg-tile/60 p-4">
-      <p className="flex items-center gap-2 text-label font-semibold text-ink"><GoogleLogo size={18} weight="bold" aria-hidden="true" /> Connect with Google <span className="rounded-pill bg-accent-soft px-2 py-0.5 text-caption font-semibold text-ink">Easiest</span></p>
+    <div className="rounded-card border-2 border-accent bg-accent-soft/40 p-5">
+      <p className="flex items-center gap-2 text-[1.0625rem] font-semibold text-ink"><GoogleLogo size={22} weight="bold" aria-hidden="true" /> Connect with Google <span className="rounded-pill bg-accent px-2 py-0.5 text-caption font-semibold text-ink">Recommended</span></p>
       {gs.needsReconnect && !gs.connected && (
         <Notice tone="warning" title="Your Google account is disconnected" className="mt-3">We can't read your sheet until you reconnect. Connect again and pick the same sheet.</Notice>
       )}
       {!gs.connected ? (
         <>
-          <p className="mt-1 text-body text-ink-muted">Sign in with Google and pick your sheet. We can open <strong className="text-ink">only the sheet you pick</strong> — nothing else in your Drive.</p>
-          <div className="mt-3"><Button type="button" icon={GoogleLogo} loading={connecting} onClick={onConnect}>{gs.needsReconnect ? "Reconnect Google Sheet" : "Connect Google Sheet"}</Button></div>
+          <p className="mt-1.5 text-body text-ink">Sign in with Google and pick your sheet from a list. Nothing to copy, nothing to paste. We can open <strong>only the sheet you pick</strong> — nothing else in your Drive.</p>
+          <div className="mt-4"><Button type="button" size="lg" icon={GoogleLogo} loading={connecting} onClick={onConnect}>{gs.needsReconnect ? "Reconnect Google Sheet" : "Connect Google Sheet"}</Button></div>
         </>
       ) : (
         <>
@@ -78,6 +78,9 @@ export default function SourceConnect({ currentKind, connection, onConnected, on
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [gs, setGs] = useState({ pickerAvailable: false, connected: false, googleEmail: "", needsReconnect: false });
+  // The paste-a-link path is the fallback, not the headline: it stays folded away while the
+  // Google picker is available. Opened on demand, or automatically when there is no picker.
+  const [showLink, setShowLink] = useState(false);
   const [auth, setAuth] = useState("service_account");
   const [connecting, setConnecting] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -218,6 +221,9 @@ export default function SourceConnect({ currentKind, connection, onConnected, on
 
   if (state === "loading") return <div role="status" aria-label="Loading" className="flex flex-col gap-3"><SkeletonBlock className="h-9 w-72" rounded="rounded-pill" /><SkeletonBlock className="h-28 w-full" rounded="rounded-card" /></div>;
   const doc = SOURCES[kind];
+  // Fold the paste-a-link path away only when there is a working Google picker to use instead,
+  // and the owner has not asked for it. Without a picker it is the only way in, so it stays open.
+  const linkFolded = kind === "gsheet" && gs.pickerAvailable && !showLink;
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       {state === "unsupported" && <Notice tone="info" title="Connecting from here isn't enabled yet">You can still fill this in, but this server may not accept it yet.</Notice>}
@@ -230,18 +236,18 @@ export default function SourceConnect({ currentKind, connection, onConnected, on
       {kind === "gsheet" && (
         <>
           {gs.pickerAvailable && (
-            <>
-              <GoogleConnectCard gs={gs} auth={auth} sheetUrl={f.sheetUrl} connecting={connecting} picking={picking} disconnecting={disconnecting} onConnect={connectGoogle} onPick={chooseSheet} onDisconnect={disconnectGoogle} />
-              <div className="flex items-center gap-3 text-caption text-ink-muted" role="separator" aria-label="or"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
-              <div>
-                <h3 className="text-label font-semibold text-ink">Share it with our robot</h3>
-                <p className="mt-0.5 text-body text-ink-muted">Prefer not to sign in with Google? Share the sheet with our robot email and paste its link.</p>
-              </div>
-            </>
+            <GoogleConnectCard gs={gs} auth={auth} sheetUrl={f.sheetUrl} connecting={connecting} picking={picking} disconnecting={disconnecting} onConnect={connectGoogle} onPick={chooseSheet} onDisconnect={disconnectGoogle} />
           )}
           {!gs.pickerAvailable && gs.needsReconnect && (
             <Notice tone="warning" title="This sheet was connected with a Google account">That connection isn't available any more. Share the sheet with our robot email below and paste its link to reconnect.</Notice>
           )}
+          {linkFolded && (
+            <button type="button" onClick={() => setShowLink(true)}
+              className="self-start text-body text-ink-muted underline underline-offset-2 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ink">
+              Rather not sign in with Google? Share the sheet and paste its link instead
+            </button>
+          )}
+          {!linkFolded && (<>
           <Input label="Google Sheet link" type="url" inputMode="url" placeholder="https://docs.google.com/spreadsheets/d/…" spellCheck={false} value={f.sheetUrl} onChange={(e) => set({ sheetUrl: e.target.value })} error={errors.sheetUrl} />
           <Input label="Products tab name (optional)" placeholder="Products" hint="Leave empty to use the tab called Products (or the first tab)." value={f.productsTab} onChange={(e) => set({ productsTab: e.target.value })} />
           <div className="rounded-card border border-border bg-tile/60 p-4">
@@ -253,6 +259,7 @@ export default function SourceConnect({ currentKind, connection, onConnected, on
               <p className="mt-2 text-caption text-ink-muted">The service-account email appears here once your platform is configured. Ask your platform administrator if it's missing.</p>
             )}
           </div>
+          </>)}
         </>
       )}
       {(kind === "excel" || kind === "csv") && (
@@ -265,7 +272,7 @@ export default function SourceConnect({ currentKind, connection, onConnected, on
         </>
       )}
       {note && <Notice tone="warning">{note}</Notice>}
-      <div><Button type="submit" icon={PlugsConnected} loading={busy} variant={kind === "gsheet" && gs.pickerAvailable ? "secondary" : "primary"}>{kind === "demo" ? "Use the demo catalogue" : kind === "gsheet" && gs.pickerAvailable ? "Connect with link" : submitLabel}</Button></div>
+      {!linkFolded && <div><Button type="submit" icon={PlugsConnected} loading={busy} variant={kind === "gsheet" && gs.pickerAvailable ? "secondary" : "primary"}>{kind === "demo" ? "Use the demo catalogue" : kind === "gsheet" && gs.pickerAvailable ? "Connect with link" : submitLabel}</Button></div>}
     </form>
   );
 }
